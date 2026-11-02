@@ -13,13 +13,25 @@ const HOME_PATHS = {
   [ROLES.restaurantStaff]: '/owner/dashboard',
 };
 
+export const PERSONALIZATION_PATH = '/personalization';
+
 const AREA_PREFIXES = {
-  [ROLES.customer]: ['/discover', '/chatbot', '/restaurants'],
+  [ROLES.customer]: ['/discover', '/chatbot', '/restaurants', PERSONALIZATION_PATH],
   [ROLES.restaurantStaff]: ['/owner'],
 };
 
 export function homePathFor(role) {
   return HOME_PATHS[role] ?? '/login';
+}
+
+/** Customers must finish food preference onboarding first. Restaurant staff never do. */
+export function needsPersonalization(user) {
+  return user?.role === ROLES.customer && !user.preferences_completed;
+}
+
+/** Where a signed-in user should land: onboarding for new customers, otherwise their role's home. */
+export function homePathForUser(user) {
+  return needsPersonalization(user) ? PERSONALIZATION_PATH : homePathFor(user?.role);
 }
 
 export function canAccessPath(role, pathname) {

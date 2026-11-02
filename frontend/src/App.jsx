@@ -7,12 +7,13 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Chatbot from './pages/customer/Chatbot';
 import Discover from './pages/customer/Discover';
+import Personalization from './pages/customer/Personalization';
 import RestaurantDetails from './pages/customer/RestaurantDetails';
 import Landing from './pages/Landing';
 import NotFound from './pages/NotFound';
 import Dashboard from './pages/owner/Dashboard';
 import Insights from './pages/owner/Insights';
-import { GuestOnly, RequireRole } from './routes/guards';
+import { GuestOnly, RequirePreferences, RequireRole } from './routes/guards';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -37,10 +38,14 @@ export default function App() {
         </Route>
 
         <Route element={<RequireRole role={ROLES.customer} />}>
-          <Route element={<CustomerLayout />}>
-            <Route path="discover" element={<Discover />} />
-            <Route path="chatbot" element={<Chatbot />} />
-            <Route path="restaurants/:id" element={<RestaurantDetails />} />
+          <Route path="personalization" element={<Personalization />} />
+
+          <Route element={<RequirePreferences />}>
+            <Route element={<CustomerLayout />}>
+              <Route path="discover" element={<Discover />} />
+              <Route path="chatbot" element={<Chatbot />} />
+              <Route path="restaurants/:id" element={<RestaurantDetails />} />
+            </Route>
           </Route>
         </Route>
 

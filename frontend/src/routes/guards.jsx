@@ -1,6 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext';
-import { homePathFor, ROLE_LABELS } from '../lib/roles';
+import { homePathFor, homePathForUser, needsPersonalization, PERSONALIZATION_PATH, ROLE_LABELS } from '../lib/roles';
 import Button from '../components/ui/Button';
 import Logo from '../components/ui/Logo';
 import { FullPageLoader } from '../components/ui/PageStates';
@@ -26,12 +26,24 @@ export function RequireRole({ role }) {
   return <Outlet />;
 }
 
+/**
+ * Customers who haven't finished food preference onboarding are sent there first.
+ * Must be nested inside <RequireRole>, so a user is always present.
+ */
+export function RequirePreferences() {
+  const { user } = useAuth();
+
+  if (needsPersonalization(user)) return <Navigate to={PERSONALIZATION_PATH} replace />;
+
+  return <Outlet />;
+}
+
 /** Login and registration are only for signed-out visitors. */
 export function GuestOnly() {
   const { user, isLoading } = useAuth();
 
   if (isLoading) return <FullPageLoader />;
-  if (user) return <Navigate to={homePathFor(user.role)} replace />;
+  if (user) return <Navigate to={homePathForUser(user)} replace />;
 
   return <Outlet />;
 }

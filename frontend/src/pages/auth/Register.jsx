@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
 import { describeApiError } from '../../lib/api';
 import { cn } from '../../lib/cn';
-import { firstName, homePathFor, ROLES } from '../../lib/roles';
+import { firstName, homePathForUser, ROLES } from '../../lib/roles';
 
 /** Only these two account types can be self-registered. Admin access is never offered here. */
 const ACCOUNT_TYPES = [
@@ -41,7 +41,7 @@ export default function Register() {
     try {
       const user = await register(form);
       notify(`Welcome to DineAI, ${firstName(user.name)}! Your account has been created.`, 'success');
-      navigate(homePathFor(user.role), { replace: true });
+      navigate(homePathForUser(user), { replace: true });
     } catch (error) {
       const { message, fieldErrors } = describeApiError(error);
       setErrors(fieldErrors);
