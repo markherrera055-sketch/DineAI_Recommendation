@@ -1,70 +1,42 @@
-# Getting Started with Create React App
+# DineAI — Frontend (React + Vite + Tailwind CSS)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The user interface for DineAI. It talks to the Laravel API in `../backend` using
+Laravel Sanctum's cookie-based SPA authentication.
 
-## Available Scripts
+## Setup
 
-In the project directory, you can run:
+```bash
+npm install
+cp .env.example .env    # PowerShell: Copy-Item .env.example .env
+npm run dev             # http://localhost:5173
+```
 
-### `npm start`
+`VITE_API_BASE_URL` in `.env` must point at the Laravel server (default `http://localhost:8000`).
+Open the app at **http://localhost:5173** (not `127.0.0.1`) so the session cookie is shared with the API.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Scripts
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Command           | Purpose                         |
+| ----------------- | ------------------------------- |
+| `npm run dev`     | Start the dev server on :5173   |
+| `npm run build`   | Production build into `dist/`   |
+| `npm run preview` | Serve the production build      |
+| `npm run lint`    | Run ESLint                      |
 
-### `npm test`
+## Structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+src/
+  components/layout/   CustomerLayout, OwnerLayout, AuthLayout, UserMenu
+  components/ui/       Button, Card, Badge, FormField, Metric, Icons, Logo, PageStates
+  context/             AuthContext (session), NoticeContext (toasts)
+  hooks/               useSampleData (loads role-protected sample data)
+  lib/                 api client, role helpers
+  pages/auth/          Login, Register
+  pages/customer/      Discover, Chatbot, RestaurantDetails
+  pages/owner/         Dashboard, Insights
+  routes/guards.jsx    RequireRole, GuestOnly, HomeRedirect
+```
 
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Only registration, login, logout and role-based access are functional. All other screens are UI
+prototypes filled with sample data served by the API and labelled "Sample data".

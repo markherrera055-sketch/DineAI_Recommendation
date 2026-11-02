@@ -1,7 +1,7 @@
 <?php
 
-test('the application returns a successful response', function () {
+test('visiting the api server root redirects to the react frontend', function () {
     $response = $this->get('/');
 
-    $response->assertStatus(200);
+    $response->assertRedirect(config('app.frontend_url'));
 });

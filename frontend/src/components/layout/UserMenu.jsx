@@ -1,0 +1,92 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useAuth } from '../../context/AuthContext';
+import { useNotice } from '../../context/NoticeContext';
+import { shortName } from '../../lib/roles';
+import { cn } from '../../lib/cn';
+import { ChevronDownIcon, LogOutIcon } from '../ui/Icons';
+
+export function Avatar({ name }) {
+  return (
+    <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-mint text-sm font-semibold text-forest">
+      {(name?.trim()[0] ?? '?').toUpperCase()}
+    </span>
+  );
+}
+
+export default function UserMenu({ className }) {
+  const { user, logout } = useAuth();
+  const { notify } = useNotice();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const close = (event) => {
+      if (event.type === 'keydown' && event.key !== 'Escape') return;
+      if (event.type === 'mousedown' && containerRef.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+
+  async function handleLogout() {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      // Clearing the user already makes the route guard redirect; the toast outlives that redirect.
+      notify('You have been logged out.', 'success');
+      navigate('/login', { replace: true });
+    } catch {
+      notify('Logging out failed. Please try again.');
+      setIsLoggingOut(false);
+    }
+  }
+
+  if (!user) return null;
+
+  return (
+    <div ref={containerRef} className={cn('relative', className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-canvas"
+      >
+        <Avatar name={user.name} />
+        <span className="hidden max-w-[140px] truncate text-sm font-semibold sm:inline">{shortName(user.name)}</span>
+        <ChevronDownIcon size={14} className="text-muted" />
+      </button>
+
+      {open && (
+        <div role="menu" className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-line bg-white p-2 shadow-lg shadow-ink/10">
+          <div className="border-b border-line px-3 pt-2 pb-3">
+            <p className="truncate text-sm font-semibold">{user.name}</p>
+            <p className="truncate text-[13px] text-muted">{user.email}</p>
+            <span className="mt-2 inline-flex rounded-full bg-mint px-2 py-0.5 text-[11px] font-semibold text-forest">{user.role_label}</span>
+          </div>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-canvas disabled:opacity-60"
+          >
+            <LogOutIcon size={16} className="text-forest" />
+            {isLoggingOut ? 'Logging out…' : 'Log out'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,13 +1,41 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import 'tailwindcss';
+
+/* DineAI design tokens — sampled from the reference mockups. */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-forest: #195f49;
+  --color-forest-deep: #134c3a;
+  --color-tangerine: #f58b43;
+  --color-mint: #e8f1e3;
+  --color-mint-strong: #d7e5c4;
+  --color-lime: #c8e58a;
+  --color-lime-deep: #b8d975;
+  --color-mango: #f8d26a;
+  --color-sage: #a8cba9;
+  --color-canvas: #f5f7f4;
+  --color-ink: #1f2b25;
+  --color-muted: #6b7a72;
+  --color-line: #dfe7de;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-forest;
+  }
 }
