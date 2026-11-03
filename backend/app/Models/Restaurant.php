@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Enums\AccountStatus;
 use App\Enums\BudgetRange;
 use App\Enums\Municipality;
+use Database\Factories\RestaurantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -18,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'cuisine', 'description', 'municipality', 'address', 'contact_number', 'latitude', 'longitude'])]
 class Restaurant extends Model
 {
+    /** @use HasFactory<RestaurantFactory> */
+    use HasFactory;
+
     /**
      * Bounding box of the 2nd District's municipal boundaries (NAMRIA/PSA),
      * padded by ~2 km so pins on the coast or outlying islands still count.
@@ -69,6 +74,64 @@ class Restaurant extends Model
     }
 
     /**
+     * Customers who saved this restaurant as a favorite.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function favoritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<Review, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /**
+     * @return HasMany<CustomerInteraction, $this>
+     */
+    public function interactions(): HasMany
+    {
+        return $this->hasMany(CustomerInteraction::class);
+    }
+
+    /**
+     * @return HasMany<RoiRecord, $this>
+     */
+    public function roiRecords(): HasMany
+    {
+        return $this->hasMany(RoiRecord::class);
+    }
+
+    /**
+     * Average rating, number of reviews, and how many reviews gave each star rating.
+     *
+     * @return array{average: float|null, count: int, distribution: array<int, int>}
+     */
+    public function ratingSummary(): array
+    {
+        $totals = $this->reviews()->toBase()
+            ->selectRaw('rating, count(*) as total')
+            ->groupBy('rating')
+            ->pluck('total', 'rating');
+
+        $count = (int) $totals->sum();
+        $stars = $totals->map(fn ($total, $rating) => $rating * $total)->sum();
+
+        return [
+            'average' => $count > 0 ? round($stars / $count, 1) : null,
+            'count' => $count,
+            'distribution' => collect([5, 4, 3, 2, 1])
+                ->mapWithKeys(fn (int $rating) => [$rating => (int) ($totals[$rating] ?? 0)])
+                ->all(),
+        ];
+    }
+
+    /**
      * Restaurants customers may see: DineAI-managed listings, or owners an administrator approved.
      * Pending, rejected and suspended owners' restaurants stay hidden.
      *
@@ -79,6 +142,18 @@ class Restaurant extends Model
         $query->where(fn (Builder $listed) => $listed
             ->whereNull('owner_id')
             ->orWhereHas('owner', fn (Builder $owner) => $owner->where('status', AccountStatus::Approved)));
+    }
+
+    /**
+     * A restaurant customers may see. Hidden restaurants respond as if they didn't exist.
+     */
+    public static function findListedOrFail(int $id): self
+    {
+        $restaurant = self::query()->listed()->find($id);
+
+        abort_if($restaurant === null, 404, 'Restaurant not found.');
+
+        return $restaurant;
     }
 
     /**
