@@ -12,7 +12,7 @@ class EnsureUserHasRole
     /**
      * Allow the request only when the authenticated user has one of the given roles.
      *
-     * Usage: ->middleware('role:customer') or ->middleware('role:customer,restaurant_staff')
+     * Usage: ->middleware('role:customer') or ->middleware('role:customer,restaurant_owner')
      *
      * @param  Closure(Request): (Response)  $next
      */

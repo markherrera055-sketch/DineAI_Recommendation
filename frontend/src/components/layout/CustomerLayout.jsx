@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
 import { useNotice } from '../../context/NoticeContext';
 import { cn } from '../../lib/cn';
 import Logo from '../ui/Logo';
@@ -6,17 +6,19 @@ import UserMenu from './UserMenu';
 
 function NavItems({ className }) {
   const { notifyPreview } = useNotice();
+  const { pathname } = useLocation();
   const item = 'whitespace-nowrap text-sm text-ink transition-colors hover:text-forest';
+  // The mockups keep "Discover" highlighted across the customer area, except on the map.
+  const isExplore = pathname.startsWith('/explore');
 
   return (
     <nav aria-label="Customer" className={className}>
-      {/* The mockups keep "Discover" highlighted across the customer area. */}
-      <Link to="/discover" className={cn(item, 'font-semibold')} aria-current="page">
+      <Link to="/discover" className={cn(item, !isExplore && 'font-semibold')} aria-current={isExplore ? undefined : 'page'}>
         Discover
       </Link>
-      <button type="button" className={item} onClick={() => notifyPreview('Explore map')}>
+      <Link to="/explore" className={cn(item, isExplore && 'font-semibold')} aria-current={isExplore ? 'page' : undefined}>
         Explore map
-      </button>
+      </Link>
       <button type="button" className={item} onClick={() => notifyPreview('Favorites')}>
         Favorites
       </button>

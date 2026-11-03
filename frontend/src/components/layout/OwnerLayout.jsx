@@ -8,7 +8,7 @@ import UserMenu from './UserMenu';
 /** Sidebar entries. Items without `to` are UI previews that aren't built yet. */
 const SIDEBAR_ITEMS = [
   { label: 'Overview', icon: GridIcon, to: '/owner/dashboard', activeOn: '/owner/dashboard' },
-  { label: 'Menu management', icon: ListIcon },
+  { label: 'Menu management', icon: ListIcon, to: '/owner/restaurant', activeOn: '/owner/restaurant' },
   { label: 'Reviews & feedback', icon: StarIcon },
   { label: 'Customer insights', icon: TargetIcon, to: '/owner/insights#customer-insights' },
   { label: 'Performance & ROI', icon: ArrowUpRightIcon, to: '/owner/insights', activeOn: '/owner/insights' },
@@ -19,12 +19,12 @@ const SIDEBAR_ITEMS = [
 const HEADER_ITEMS = {
   '/owner/dashboard': [
     { label: 'Owner dashboard', to: '/owner/dashboard', active: true },
-    { label: 'Menu management' },
+    { label: 'Menu management', to: '/owner/restaurant' },
     { label: 'Insights', to: '/owner/insights' },
   ],
   '/owner/insights': [
     { label: 'Performance & ROI', to: '/owner/insights', active: true },
-    { label: 'Menu management' },
+    { label: 'Menu management', to: '/owner/restaurant' },
     { label: 'Customer insights', to: '/owner/insights#customer-insights' },
   ],
 };

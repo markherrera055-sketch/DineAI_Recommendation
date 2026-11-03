@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AccountStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,61 +20,60 @@ function registrationPayload(array $overrides = []): array
         'email' => 'mark@example.com',
         'password' => 'secret-pass-123',
         'password_confirmation' => 'secret-pass-123',
-        'role' => 'customer',
     ], $overrides);
 }
 
-test('a customer can register and the account is stored with a hashed password', function () {
-    $response = $this->postJson('/api/register', registrationPayload());
+test('a customer can register, is active immediately and the password is hashed', function () {
+    $response = $this->postJson('/api/register/customer', registrationPayload());
 
     $response->assertCreated()
         ->assertJsonPath('data.email', 'mark@example.com')
         ->assertJsonPath('data.role', 'customer')
+        ->assertJsonPath('data.status', 'approved')
+        ->assertJsonPath('data.status_label', 'Active')
         ->assertJsonMissingPath('data.password');
 
     $user = User::firstWhere('email', 'mark@example.com');
 
     expect($user)->not->toBeNull()
         ->and($user->role)->toBe(UserRole::Customer)
+        ->and($user->status)->toBe(AccountStatus::Approved)
         ->and($user->password)->not->toBe('secret-pass-123')
         ->and(Hash::check('secret-pass-123', $user->password))->toBeTrue();
 
     $this->assertAuthenticatedAs($user);
+    $this->getJson('/api/user/preferences')->assertOk();
 });
 
-test('a restaurant owner or staff member can register', function () {
-    $this->postJson('/api/register', registrationPayload(['role' => 'restaurant_staff']))
+test('registration ignores any role or status sent by the client', function () {
+    $this->postJson('/api/register/customer', registrationPayload(['role' => 'admin', 'status' => 'approved']))
         ->assertCreated()
-        ->assertJsonPath('data.role', 'restaurant_staff');
+        ->assertJsonPath('data.role', 'customer');
 
-    expect(User::firstWhere('email', 'mark@example.com')->role)->toBe(UserRole::RestaurantStaff);
+    expect(User::where('role', 'admin')->exists())->toBeFalse();
 });
 
-test('registration cannot assign the administrator role', function () {
-    $this->postJson('/api/register', registrationPayload(['role' => 'admin']))
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors('role');
-
-    expect(User::count())->toBe(0);
+test('the old combined registration endpoint no longer exists', function () {
+    $this->postJson('/api/register', registrationPayload(['role' => 'customer']))->assertNotFound();
 });
 
 test('registration rejects a duplicate email address', function () {
     User::factory()->create(['email' => 'mark@example.com']);
 
-    $this->postJson('/api/register', registrationPayload(['email' => 'MARK@example.com']))
+    $this->postJson('/api/register/customer', registrationPayload(['email' => 'MARK@example.com']))
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['email' => 'An account with this email address already exists.']);
 });
 
 test('registration validates required fields, email format and password confirmation', function () {
-    $this->postJson('/api/register', [
+    $this->postJson('/api/register/customer', [
         'name' => '',
         'email' => 'not-an-email',
         'password' => 'secret-pass-123',
         'password_confirmation' => 'different-pass',
     ])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['name', 'email', 'password', 'role']);
+        ->assertJsonValidationErrors(['name', 'email', 'password']);
 });
 
 test('a user can log in with credentials stored in the database', function () {
@@ -98,13 +98,14 @@ test('login fails with an incorrect password', function () {
 });
 
 test('the current user endpoint returns the signed in user', function () {
-    $user = User::factory()->restaurantStaff()->create();
+    $user = User::factory()->restaurantOwner()->pending()->create();
 
     $this->actingAs($user)
         ->getJson('/api/user')
         ->assertOk()
         ->assertJsonPath('data.email', $user->email)
-        ->assertJsonPath('data.role', 'restaurant_staff');
+        ->assertJsonPath('data.role', 'restaurant_owner')
+        ->assertJsonPath('data.status', 'pending');
 });
 
 test('logging out ends the session', function () {
@@ -122,4 +123,6 @@ test('guests cannot access protected endpoints', function () {
     $this->postJson('/api/logout')->assertUnauthorized();
     $this->getJson('/api/customer/discover')->assertUnauthorized();
     $this->getJson('/api/owner/dashboard')->assertUnauthorized();
+    $this->getJson('/api/owner/application-status')->assertUnauthorized();
+    $this->getJson('/api/admin/dashboard')->assertUnauthorized();
 });

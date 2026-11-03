@@ -5,7 +5,7 @@ import Button from '../../components/ui/Button';
 import { Alert, TextField } from '../../components/ui/FormField';
 import { useAuth } from '../../context/AuthContext';
 import { describeApiError } from '../../lib/api';
-import { canAccessPath, homePathForUser, needsPersonalization } from '../../lib/roles';
+import { canAccessPath, homePathForUser, isApproved, needsPersonalization } from '../../lib/roles';
 
 export default function Login() {
   const { login } = useAuth();
@@ -31,8 +31,9 @@ export default function Login() {
     try {
       const user = await login(form);
       const requested = location.state?.from;
-      // New customers always start with food preference onboarding.
-      const canUseRequested = requested && !needsPersonalization(user) && canAccessPath(user.role, requested.split('#')[0]);
+      // Accounts awaiting review go to their status page; new customers start with onboarding.
+      const canUseRequested =
+        requested && isApproved(user) && !needsPersonalization(user) && canAccessPath(user.role, requested.split('#')[0]);
       const destination = canUseRequested ? requested : homePathForUser(user);
       navigate(destination, { replace: true });
     } catch (error) {

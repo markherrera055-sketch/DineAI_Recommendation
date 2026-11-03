@@ -3,16 +3,23 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\AccountStatus;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+/**
+ * Review fields (approved_by, approved_at, rejection_reason) are deliberately not
+ * fillable: they only change through App\Services\AccountReview.
+ */
+#[Fillable(['name', 'email', 'contact_number', 'password', 'role', 'status'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -30,12 +37,37 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'status' => AccountStatus::class,
+            'approved_at' => 'datetime',
         ];
     }
 
     public function hasRole(UserRole $role): bool
     {
         return $this->role === $role;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(UserRole::Admin);
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === AccountStatus::Approved;
+    }
+
+    public function statusLabel(): string
+    {
+        return $this->status->labelFor($this->role);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeWithRole(Builder $query, UserRole $role): void
+    {
+        $query->where('role', $role);
     }
 
     /**
@@ -46,6 +78,26 @@ class User extends Authenticatable
     public function preference(): HasOne
     {
         return $this->hasOne(UserPreference::class);
+    }
+
+    /**
+     * The restaurant a restaurant owner registered.
+     *
+     * @return HasOne<Restaurant, $this>
+     */
+    public function restaurant(): HasOne
+    {
+        return $this->hasOne(Restaurant::class, 'owner_id');
+    }
+
+    /**
+     * The administrator who approved this account.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     /**
