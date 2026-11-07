@@ -25,8 +25,8 @@ test('customers cannot open restaurant owner screens', function (string $uri) {
     '/api/owner/insights',
 ]);
 
-test('restaurant staff can open restaurant owner screens', function (string $uri) {
-    $this->actingAs(User::factory()->restaurantStaff()->create())
+test('restaurant owners can open restaurant owner screens', function (string $uri) {
+    $this->actingAs(User::factory()->restaurantOwner()->create())
         ->getJson($uri)
         ->assertOk()
         ->assertJsonPath('is_sample', true);
@@ -35,8 +35,8 @@ test('restaurant staff can open restaurant owner screens', function (string $uri
     '/api/owner/insights',
 ]);
 
-test('restaurant staff cannot open customer screens', function (string $uri) {
-    $this->actingAs(User::factory()->restaurantStaff()->create())
+test('restaurant owners cannot open customer screens', function (string $uri) {
+    $this->actingAs(User::factory()->restaurantOwner()->create())
         ->getJson($uri)
         ->assertForbidden();
 })->with([

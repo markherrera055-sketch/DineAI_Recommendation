@@ -23,11 +23,17 @@ export function AuthProvider({ children }) {
   }, []);
 
   // If the session expires while the app is open, drop the user so guards redirect to /login.
+  // If Laravel reports the account is no longer approved (e.g. just suspended), record the
+  // new status so guards send the user to their status page.
   useEffect(() => {
     const interceptor = api.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) setUser(null);
+        const { status, data } = error.response ?? {};
+        if (status === 401) setUser(null);
+        if (status === 403 && data?.account_status) {
+          setUser((current) => (current ? { ...current, status: data.account_status } : current));
+        }
         return Promise.reject(error);
       },
     );
@@ -42,9 +48,17 @@ export function AuthProvider({ children }) {
     return data.data;
   }, []);
 
-  const register = useCallback(async (details) => {
+  /** `accountType` is 'customer' or 'restaurant-owner'; Laravel assigns the role and status. */
+  const register = useCallback(async (details, accountType = 'customer') => {
     await fetchCsrfCookie();
-    const { data } = await api.post('/api/register', details);
+    const { data } = await api.post(`/api/register/${accountType}`, details);
+    setUser(data.data);
+    return data;
+  }, []);
+
+  /** Re-read the signed-in user, e.g. to see whether an application has been approved. */
+  const refreshUser = useCallback(async () => {
+    const { data } = await api.get('/api/user');
     setUser(data.data);
     return data.data;
   }, []);
@@ -63,8 +77,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isLoading, login, register, logout, updateUser }),
-    [user, isLoading, login, register, logout, updateUser],
+    () => ({ user, isLoading, login, register, logout, updateUser, refreshUser }),
+    [user, isLoading, login, register, logout, updateUser, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -48,8 +48,8 @@ test('guests cannot read or save preferences', function () {
     $this->postJson('/api/user/preferences', preferencePayload())->assertUnauthorized();
 });
 
-test('restaurant staff are not part of customer onboarding', function () {
-    $staff = User::factory()->restaurantStaff()->create();
+test('restaurant owners are not part of customer onboarding', function () {
+    $staff = User::factory()->restaurantOwner()->create();
 
     $this->actingAs($staff)->getJson('/api/user/preferences')->assertForbidden();
     $this->actingAs($staff)->postJson('/api/user/preferences', preferencePayload())->assertForbidden();

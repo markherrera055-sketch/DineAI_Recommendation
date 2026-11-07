@@ -6,7 +6,7 @@ import { ArrowRightIcon, CheckIcon, SparkleIcon } from '../components/ui/Icons';
 import Logo from '../components/ui/Logo';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/cn';
-import { homePathFor } from '../lib/roles';
+import { homePathForUser } from '../lib/roles';
 
 const TOWNS = ['Bansud', 'Bongabong', 'Bulalacao', 'Gloria', 'Mansalay', 'Pinamalayan', 'Roxas'];
 
@@ -76,7 +76,7 @@ function PrimaryActions({ user, className }) {
   if (user) {
     return (
       <div className={className}>
-        <Button as={Link} to={homePathFor(user.role)} size="lg">
+        <Button as={Link} to={homePathForUser(user)} size="lg">
           Continue to DineAI <ArrowRightIcon size={15} />
         </Button>
       </div>
@@ -201,7 +201,7 @@ export default function Landing() {
           </nav>
           <div className="ml-auto flex items-center gap-2 lg:ml-6">
             {user ? (
-              <Button as={Link} to={homePathFor(user.role)} size="sm">
+              <Button as={Link} to={homePathForUser(user)} size="sm">
                 Open DineAI
               </Button>
             ) : (
@@ -325,7 +325,7 @@ export default function Landing() {
                 ))}
               </ul>
               {!user && (
-                <Button as={Link} to="/register?role=restaurant_staff" variant="lime" size="lg" className="mt-8">
+                <Button as={Link} to="/register/restaurant-owner" variant="lime" size="lg" className="mt-8">
                   Register your restaurant <ArrowRightIcon size={15} />
                 </Button>
               )}

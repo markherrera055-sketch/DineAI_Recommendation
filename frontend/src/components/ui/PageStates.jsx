@@ -39,10 +39,16 @@ export function LoadingPanel() {
   );
 }
 
-export function ErrorPanel({ error, notFoundTitle = 'Not found', backTo, backLabel = 'Go back' }) {
+export function ErrorPanel({
+  error,
+  notFoundTitle = 'Not found',
+  notFoundMessage = 'The item you’re looking for isn’t in the DineAI sample data.',
+  backTo,
+  backLabel = 'Go back',
+}) {
   const isNotFound = error?.response?.status === 404;
   const title = isNotFound ? notFoundTitle : 'We couldn’t load this page';
-  const message = isNotFound ? 'The item you’re looking for isn’t in the DineAI sample data.' : describeApiError(error).message;
+  const message = isNotFound ? notFoundMessage : describeApiError(error).message;
 
   return (
     <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-line bg-white px-6 py-12 text-center">

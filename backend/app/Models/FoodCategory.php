@@ -18,4 +18,14 @@ class FoodCategory extends Model
     {
         return $this->belongsToMany(UserPreference::class, 'user_preferred_categories')->withTimestamps();
     }
+
+    /**
+     * Restaurants that serve this category.
+     *
+     * @return BelongsToMany<Restaurant, $this>
+     */
+    public function restaurants(): BelongsToMany
+    {
+        return $this->belongsToMany(Restaurant::class)->withTimestamps();
+    }
 }

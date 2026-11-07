@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(FoodCategorySeeder::class);
+        $this->call([FoodCategorySeeder::class, AdminSeeder::class]);
 
         if (! User::where('email', 'test@example.com')->exists()) {
             User::factory()->create([

@@ -27,6 +27,8 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role->value,
             'role_label' => $this->role->label(),
+            'status' => $this->status->value,
+            'status_label' => $this->statusLabel(),
             'preferences_completed' => $this->when(
                 $this->hasRole(UserRole::Customer),
                 fn () => $this->hasCompletedPreferences(),

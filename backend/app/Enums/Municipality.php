@@ -33,4 +33,32 @@ enum Municipality: string
             self::cases(),
         );
     }
+
+    /**
+     * The seven municipalities of the 2nd Legislative District, alphabetically.
+     *
+     * Pola belongs to the 1st District, so restaurants and the Explore Map exclude it.
+     *
+     * @return list<self>
+     */
+    public static function secondDistrict(): array
+    {
+        return [
+            self::Bansud,
+            self::Bongabong,
+            self::Bulalacao,
+            self::Gloria,
+            self::Mansalay,
+            self::Pinamalayan,
+            self::Roxas,
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function secondDistrictValues(): array
+    {
+        return array_map(fn (self $municipality) => $municipality->value, self::secondDistrict());
+    }
 }

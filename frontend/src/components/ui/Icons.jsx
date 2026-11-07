@@ -165,13 +165,6 @@ export function ResetIcon(props) {
   );
 }
 
-
-
-
-
-
-
-
 export function LayersIcon(props) {
   return (
     <Svg {...props}>
@@ -257,6 +250,67 @@ export function CompassIcon(props) {
     <Svg {...props}>
       <path d="M12 2.5 15 12H9l3-9.5z" fill="currentColor" />
       <path d="M9 12h6l-3 9.5L9 12z" />
+    </Svg>
+  );
+}
+
+export function UsersIcon(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
+    </Svg>
+  );
+}
+
+export function StoreIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M4 10v10h16V10M3 6l1.5-3h15L21 6v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z" />
+      <path d="M10 20v-5h4v5" />
+    </Svg>
+  );
+}
+
+export function ClipboardIcon(props) {
+  return (
+    <Svg {...props}>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V3h6v1M9 11h6M9 15h4" />
+    </Svg>
+  );
+}
+
+export function TagIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M3 12V4h8l10 10-8 8L3 12z" />
+      <circle cx="7.5" cy="8" r="1.5" />
+    </Svg>
+  );
+}
+
+export function ActivityIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M3 12h4l3-8 4 16 3-8h4" />
+    </Svg>
+  );
+}
+
+export function ShieldIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3z" />
+    </Svg>
+  );
+}
+
+export function ClockIcon(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </Svg>
   );
 }

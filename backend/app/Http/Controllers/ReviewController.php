@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\SaveReviewRequest;
+use App\Http\Resources\ReviewResource;
+use App\Models\Restaurant;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+
+/**
+ * Customer ratings and reviews of listed restaurants. Each customer has at most one
+ * review per restaurant, always saved for the signed-in user.
+ */
+class ReviewController extends Controller
+{
+    private const PER_PAGE = 10;
+
+    /**
+     * The restaurant's reviews, newest first, with its rating summary and the customer's own review.
+     */
+    public function index(Request $request, int $id): AnonymousResourceCollection
+    {
+        $restaurant = Restaurant::findListedOrFail($id);
+        $myReview = $restaurant->reviews()->with('user')->where('user_id', $request->user()->id)->first();
+
+        return ReviewResource::collection(
+            $restaurant->reviews()->with('user')->latest()->latest('id')->paginate(self::PER_PAGE),
+        )->additional([
+            'summary' => $restaurant->ratingSummary(),
+            'my_review' => $myReview ? new ReviewResource($myReview) : null,
+        ]);
+    }
+
+    /**
+     * Create the customer's review, or replace their rating and comment if they already reviewed.
+     */
+    public function update(SaveReviewRequest $request, int $id): JsonResponse
+    {
+        $restaurant = Restaurant::findListedOrFail($id);
+        $user = $request->user();
+
+        $review = $restaurant->reviews()->where('user_id', $user->id)->first()
+            ?? $restaurant->reviews()->make()->user()->associate($user);
+
+        $review->fill($request->validated())->save();
+
+        return (new ReviewResource($review->load('user')))
+            ->additional([
+                'summary' => $restaurant->ratingSummary(),
+                'message' => $review->wasRecentlyCreated ? 'Thank you! Your review has been posted.' : 'Your review has been updated.',
+            ])
+            ->response()
+            ->setStatusCode($review->wasRecentlyCreated ? Response::HTTP_CREATED : Response::HTTP_OK);
+    }
+
+    public function destroy(Request $request, int $id): JsonResponse
+    {
+        $restaurant = Restaurant::findListedOrFail($id);
+
+        $deleted = $restaurant->reviews()->where('user_id', $request->user()->id)->delete();
+
+        abort_if($deleted === 0, Response::HTTP_NOT_FOUND, 'You have not reviewed this restaurant.');
+
+        return response()->json([
+            'summary' => $restaurant->ratingSummary(),
+            'message' => 'Your review has been deleted.',
+        ]);
+    }
+}

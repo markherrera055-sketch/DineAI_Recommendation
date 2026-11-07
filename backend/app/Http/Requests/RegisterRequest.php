@@ -2,12 +2,17 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * Account fields shared by every public registration form.
+ *
+ * There is no `role` or `status` input: each registration endpoint sets them on
+ * the server, so nobody can register themselves as an administrator.
+ */
 class RegisterRequest extends FormRequest
 {
     /**
@@ -29,7 +34,6 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'confirmed', Password::min(8)],
-            'role' => ['required', Rule::enum(UserRole::class)],
         ];
     }
 
@@ -52,8 +56,6 @@ class RegisterRequest extends FormRequest
     {
         return [
             'email.unique' => 'An account with this email address already exists.',
-            'role.required' => 'Please choose an account type.',
-            'role.enum' => 'Please choose either Customer or Restaurant Owner/Staff.',
         ];
     }
 
@@ -67,7 +69,6 @@ class RegisterRequest extends FormRequest
         return [
             'name' => 'full name',
             'email' => 'email address',
-            'role' => 'account type',
         ];
     }
 }

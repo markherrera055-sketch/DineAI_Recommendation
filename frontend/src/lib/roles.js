@@ -1,36 +1,57 @@
 export const ROLES = {
   customer: 'customer',
-  restaurantStaff: 'restaurant_staff',
+  restaurantOwner: 'restaurant_owner',
+  admin: 'admin',
 };
 
 export const ROLE_LABELS = {
   [ROLES.customer]: 'Customer',
-  [ROLES.restaurantStaff]: 'Restaurant Owner/Staff',
+  [ROLES.restaurantOwner]: 'Restaurant Owner',
+  [ROLES.admin]: 'System Administrator',
+};
+
+/** Mirrors App\Enums\AccountStatus. Laravel decides the status; the UI only reacts to it. */
+export const STATUSES = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  suspended: 'suspended',
 };
 
 const HOME_PATHS = {
   [ROLES.customer]: '/discover',
-  [ROLES.restaurantStaff]: '/owner/dashboard',
+  [ROLES.restaurantOwner]: '/owner/dashboard',
+  [ROLES.admin]: '/admin/dashboard',
 };
 
 export const PERSONALIZATION_PATH = '/personalization';
+export const ACCOUNT_STATUS_PATH = '/account-status';
 
 const AREA_PREFIXES = {
-  [ROLES.customer]: ['/discover', '/chatbot', '/restaurants', PERSONALIZATION_PATH],
-  [ROLES.restaurantStaff]: ['/owner'],
+  [ROLES.customer]: ['/discover', '/explore', '/chatbot', '/restaurants', PERSONALIZATION_PATH],
+  [ROLES.restaurantOwner]: ['/owner'],
+  [ROLES.admin]: ['/admin'],
 };
 
 export function homePathFor(role) {
   return HOME_PATHS[role] ?? '/login';
 }
 
-/** Customers must finish food preference onboarding first. Restaurant staff never do. */
+export function isApproved(user) {
+  return user?.status === STATUSES.approved;
+}
+
+/** Customers must finish food preference onboarding first. Owners and admins never do. */
 export function needsPersonalization(user) {
   return user?.role === ROLES.customer && !user.preferences_completed;
 }
 
-/** Where a signed-in user should land: onboarding for new customers, otherwise their role's home. */
+/**
+ * Where a signed-in user should land: the status page while an account isn't approved,
+ * onboarding for new customers, otherwise their role's home.
+ */
 export function homePathForUser(user) {
+  if (!isApproved(user)) return ACCOUNT_STATUS_PATH;
   return needsPersonalization(user) ? PERSONALIZATION_PATH : homePathFor(user?.role);
 }
 
