@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerInteractionController;
 use App\Http\Controllers\FavoriteController;
@@ -52,7 +53,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
             Route::get('/discover', [CustomerController::class, 'discover'])->name('discover');
-            Route::get('/chatbot', [CustomerController::class, 'chatbot'])->name('chatbot');
+
+            Route::get('/chatbot', [ChatbotController::class, 'show'])->name('chatbot');
+            Route::post('/chatbot/messages', [ChatbotController::class, 'message'])->middleware('throttle:30,1')->name('chatbot.messages');
 
             Route::get('/restaurants', [RestaurantBrowseController::class, 'index'])->name('restaurants.index');
             Route::get('/restaurants/{id}', [CustomerController::class, 'restaurant'])

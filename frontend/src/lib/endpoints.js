@@ -20,6 +20,7 @@ export const customerApi = {
   saveReview: (restaurantId, review) => unwrap(api.put(`/api/customer/restaurants/${restaurantId}/review`, review)),
   deleteReview: (restaurantId) => unwrap(api.delete(`/api/customer/restaurants/${restaurantId}/review`)),
   reportReview: (reviewId, report) => unwrap(api.post(`/api/customer/reviews/${reviewId}/report`, report)),
+  sendChatMessage: (message) => unwrap(api.post('/api/customer/chatbot/messages', { message })),
 };
 
 export const ownerApi = {

@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { label: 'Restaurants', to: '/restaurants' },
   { label: 'Explore map', to: '/explore' },
   { label: 'Favorites', to: '/favorites' },
+  { label: 'Assistant', to: '/chatbot' },
 ];
 
 function NavItems({ className }) {

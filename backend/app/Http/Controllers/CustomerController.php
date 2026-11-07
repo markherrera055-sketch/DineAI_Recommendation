@@ -14,14 +14,12 @@ use App\Models\Restaurant;
 use App\Services\Recommendations\PreferenceRetriever;
 use App\Services\Recommendations\RecommendationEngine;
 use App\Services\Recommendations\RecommendationRecorder;
-use App\Support\SampleData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
  * The customer's Discover feed and restaurant pages, built from database records.
- * The chatbot still returns illustrative sample data.
  */
 class CustomerController extends Controller
 {
@@ -75,11 +73,6 @@ class CustomerController extends Controller
                 'listed_restaurants' => Restaurant::query()->listed()->inSecondDistrict()->count(),
             ],
         ]);
-    }
-
-    public function chatbot(): JsonResponse
-    {
-        return response()->json(SampleData::chatbot());
     }
 
     /**
