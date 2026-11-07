@@ -203,3 +203,15 @@ test('restaurant and dish photos are validated and stored with random names', fu
     $this->actingAs($this->admin)->deleteJson("/api/admin/restaurants/{$restaurant->id}/image")->assertOk()->assertJsonPath('data.image_url', null);
     Storage::disk('public')->assertMissing($path);
 });
+
+test('administrators can open a customer account with its activity', function () {
+    $customer = User::factory()->create();
+    $customer->favoriteRestaurants()->attach(Restaurant::factory()->create());
+
+    $this->actingAs($this->admin)->getJson("/api/admin/users/{$customer->id}")
+        ->assertOk()
+        ->assertJsonPath('data.email', $customer->email)
+        ->assertJsonPath('details.favorites_count', 1);
+
+    $this->actingAs($this->admin)->getJson("/api/admin/users/{$this->admin->id}")->assertNotFound();
+});

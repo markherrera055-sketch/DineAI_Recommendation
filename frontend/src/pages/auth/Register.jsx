@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import AccountTypeSwitch from '../../components/auth/AccountTypeSwitch';
+import { Link, useNavigate } from 'react-router';
 import AuthLayout from '../../components/layout/AuthLayout';
 import Button from '../../components/ui/Button';
 import { Alert, TextField } from '../../components/ui/FormField';
@@ -14,17 +13,11 @@ export default function Register() {
   const { register } = useAuth();
   const { notify } = useNotice();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
 
   const [form, setForm] = useState({ name: '', email: '', password: '', password_confirmation: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Older links such as /register?role=restaurant_staff now have their own page.
-  if (['restaurant_staff', 'restaurant_owner'].includes(searchParams.get('role'))) {
-    return <Navigate to="/register/restaurant-owner" replace />;
-  }
 
   const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
 
@@ -35,7 +28,7 @@ export default function Register() {
     setFormError('');
 
     try {
-      const { data: user } = await register(form, 'customer');
+      const { data: user } = await register(form);
       notify(`Welcome to DineAI, ${firstName(user.name)}! Your account has been created.`, 'success');
       navigate(homePathForUser(user), { replace: true });
     } catch (error) {
@@ -51,9 +44,14 @@ export default function Register() {
       <h1 className="text-[28px] leading-tight font-bold tracking-tight">Create your account</h1>
       <p className="mt-2 text-[15px] text-muted">Join DineAI to find food that fits you.</p>
 
-      <div className="mt-7">
-        <AccountTypeSwitch current="customer" />
-      </div>
+      <p className="mt-5 rounded-xl border border-line bg-canvas px-4 py-3 text-[13px] text-muted">
+        <span className="font-semibold text-ink">Restaurant owner?</span> Owner accounts are set up by the DineAI administrator and linked to your
+        restaurant. Use the sign-in details you were given to{' '}
+        <Link to="/login" className="font-semibold text-forest hover:underline">
+          log in
+        </Link>
+        .
+      </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
         {formError && <Alert>{formError}</Alert>}

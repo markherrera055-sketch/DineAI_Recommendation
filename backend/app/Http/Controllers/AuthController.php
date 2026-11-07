@@ -6,7 +6,6 @@ use App\Enums\AccountStatus;
 use App\Enums\UserRole;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
-use App\Http\Requests\RegisterRestaurantOwnerRequest;
 use App\Http\Resources\UserResource;
 use App\Models\ActivityLog;
 use App\Models\User;
@@ -43,62 +42,36 @@ class AuthController extends Controller
     }
 
     /**
-     * Create a restaurant owner account and its restaurant. The account stays pending
-     * until an administrator approves it, so no owner screens are unlocked here.
-     */
-    public function registerRestaurantOwner(RegisterRestaurantOwnerRequest $request): JsonResponse
-    {
-        $validated = $request->validated();
-
-        $user = DB::transaction(function () use ($validated): User {
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => $validated['password'],
-                'contact_number' => $validated['contact_number'],
-                'role' => UserRole::RestaurantOwner,
-                'status' => AccountStatus::Pending,
-            ]);
-
-            $restaurant = $user->restaurant()->create([
-                'name' => $validated['restaurant_name'],
-                'description' => $validated['restaurant_description'],
-                'address' => $validated['restaurant_address'],
-                'municipality' => $validated['municipality'],
-                'contact_number' => $validated['restaurant_contact_number'],
-            ]);
-
-            ActivityLog::record($user, 'owner.registered', "{$user->name} applied to list {$restaurant->name}.", $user);
-
-            return $user;
-        });
-
-        return $this->signIn(
-            $request,
-            $user,
-            'Your restaurant application has been submitted. An administrator will review it before your dashboard is unlocked.',
-        );
-    }
-
-    /**
      * Verify the credentials against the database and start a session.
      *
-     * Owners who are pending, rejected or suspended may still sign in, but only to read
-     * their application status; the `approved` middleware guards everything else.
+     * Inactive (suspended) accounts are refused here, so a session is never started for them.
+     * Legacy owners whose application is pending or rejected may still sign in, but only to
+     * read their application status; the `approved` middleware guards everything else.
      */
     public function login(LoginRequest $request): UserResource
     {
         $credentials = $request->safe()->only(['email', 'password']);
+        $guard = Auth::guard('web');
 
-        if (! Auth::guard('web')->attempt($credentials, $request->boolean('remember'))) {
+        if (! $guard->validate($credentials)) {
             throw ValidationException::withMessages([
                 'email' => 'These credentials do not match our records.',
             ]);
         }
 
+        /** @var User $user */
+        $user = $guard->getLastAttempted();
+
+        if ($user->status === AccountStatus::Suspended) {
+            throw ValidationException::withMessages([
+                'email' => 'This account is inactive. Please contact a DineAI administrator.',
+            ]);
+        }
+
+        $guard->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return (new UserResource($request->user()))
+        return (new UserResource($user))
             ->additional(['message' => 'Logged in successfully.']);
     }
 

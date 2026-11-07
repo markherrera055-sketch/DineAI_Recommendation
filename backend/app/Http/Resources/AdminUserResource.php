@@ -30,6 +30,7 @@ class AdminUserResource extends JsonResource
             'role_label' => $this->role->label(),
             'status' => $this->status->value,
             'status_label' => $this->statusLabel(),
+            'restaurant_id' => $this->when($this->hasRole(UserRole::RestaurantOwner), fn () => $this->restaurant?->id),
             'restaurant_name' => $this->when($this->hasRole(UserRole::RestaurantOwner), fn () => $this->restaurant?->name),
             'preferences_completed' => $this->when($this->hasRole(UserRole::Customer), fn () => $this->hasCompletedPreferences()),
             'created_at' => $this->created_at?->toIso8601String(),

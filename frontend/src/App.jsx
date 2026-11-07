@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import AdminLayout from './components/layout/AdminLayout';
 import CustomerLayout from './components/layout/CustomerLayout';
 import OwnerLayout from './components/layout/OwnerLayout';
@@ -18,7 +18,6 @@ import ApplicationDetails from './pages/admin/ApplicationDetails';
 import Applications from './pages/admin/Applications';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
-import RegisterOwner from './pages/auth/RegisterOwner';
 import Chatbot from './pages/customer/Chatbot';
 import Discover from './pages/customer/Discover';
 import Personalization from './pages/customer/Personalization';
@@ -53,7 +52,8 @@ export default function App() {
         <Route element={<GuestOnly />}>
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
-          <Route path="register/restaurant-owner" element={<RegisterOwner />} />
+          {/* Owner accounts are created by the System Admin; old links land on the customer form. */}
+          <Route path="register/restaurant-owner" element={<Navigate to="/register" replace />} />
         </Route>
 
         {/* Pending, rejected and suspended accounts land here; approved users are sent home. */}

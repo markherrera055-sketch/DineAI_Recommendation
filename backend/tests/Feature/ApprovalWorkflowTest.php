@@ -18,26 +18,6 @@ beforeEach(function () {
 });
 
 /**
- * @param  array<string, mixed>  $overrides
- * @return array<string, mixed>
- */
-function ownerRegistration(array $overrides = []): array
-{
-    return array_merge([
-        'name' => 'Ana Reyes',
-        'email' => 'ana@example.com',
-        'password' => 'secret-pass-123',
-        'password_confirmation' => 'secret-pass-123',
-        'contact_number' => '0917 123 4567',
-        'restaurant_name' => "Ana's Kainan",
-        'restaurant_description' => 'Home-style Filipino meals and grilled seafood.',
-        'restaurant_address' => 'Rizal St., Poblacion',
-        'municipality' => 'bongabong',
-        'restaurant_contact_number' => '(043) 288-1234',
-    ], $overrides);
-}
-
-/**
  * An owner with a restaurant, in the given status.
  */
 function ownerWithRestaurant(string $state = 'approved', array $restaurant = []): User
@@ -68,50 +48,74 @@ test('a customer can register and immediately use customer features', function (
     $this->getJson('/api/customer/discover')->assertOk();
 });
 
-// 2: owner registration creates a pending account and its restaurant.
-test('a restaurant owner registers with their restaurant and starts pending', function () {
-    $this->postJson('/api/register/restaurant-owner', ownerRegistration())
-        ->assertCreated()
-        ->assertJsonPath('data.role', 'restaurant_owner')
-        ->assertJsonPath('data.status', 'pending')
-        ->assertJsonPath('message', fn (string $message) => str_contains($message, 'administrator will review'));
-
-    $owner = User::firstWhere('email', 'ana@example.com');
-
-    expect($owner->role)->toBe(UserRole::RestaurantOwner)
-        ->and($owner->status)->toBe(AccountStatus::Pending)
-        ->and($owner->contact_number)->toBe('0917 123 4567')
-        ->and($owner->restaurant->name)->toBe("Ana's Kainan")
-        ->and($owner->restaurant->municipality->value)->toBe('bongabong')
-        ->and($owner->restaurant->contact_number)->toBe('(043) 288-1234')
-        ->and(ActivityLog::where('action', 'owner.registered')->count())->toBe(1);
-
-    $this->actingAs($owner)->getJson('/api/owner/application-status')
-        ->assertOk()
-        ->assertJsonPath('data.status', 'pending')
-        ->assertJsonPath('data.restaurant.name', "Ana's Kainan")
-        ->assertJsonMissingPath('data.approved_by');
-});
-
-test('owner registration validates the restaurant details and excludes Pola', function () {
-    $this->postJson('/api/register/restaurant-owner', ownerRegistration([
-        'municipality' => 'pola',
-        'restaurant_name' => '',
-        'contact_number' => 'call me',
-        'restaurant_contact_number' => '',
-    ]))
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors(['municipality', 'restaurant_name', 'contact_number', 'restaurant_contact_number']);
+// 2: restaurant owners can no longer register themselves.
+test('public restaurant owner registration is not available', function () {
+    $this->postJson('/api/register/restaurant-owner', [
+        'name' => 'Ana Reyes',
+        'email' => 'ana@example.com',
+        'password' => 'secret-pass-123',
+        'password_confirmation' => 'secret-pass-123',
+        'contact_number' => '0917 123 4567',
+        'restaurant_name' => "Ana's Kainan",
+        'restaurant_description' => 'Home-style Filipino meals.',
+        'restaurant_address' => 'Rizal St., Poblacion',
+        'municipality' => 'bongabong',
+        'restaurant_contact_number' => '(043) 288-1234',
+    ])->assertNotFound();
 
     expect(User::where('email', 'ana@example.com')->exists())->toBeFalse()
         ->and(Restaurant::count())->toBe(0);
 });
 
-test('owner registration cannot choose its own role or status', function () {
-    $this->postJson('/api/register/restaurant-owner', ownerRegistration(['role' => 'admin', 'status' => 'approved']))
-        ->assertCreated()
-        ->assertJsonPath('data.role', 'restaurant_owner')
-        ->assertJsonPath('data.status', 'pending');
+test('customer registration ignores any attempt to choose a role, status or restaurant', function (string $role) {
+    $this->postJson('/api/register/customer', [
+        'name' => 'Sneaky Owner',
+        'email' => 'sneaky@example.com',
+        'password' => 'secret-pass-123',
+        'password_confirmation' => 'secret-pass-123',
+        'role' => $role,
+        'status' => 'approved',
+        'restaurant_name' => 'Duplicate Kainan',
+        'restaurant_id' => 1,
+    ])->assertCreated()->assertJsonPath('data.role', 'customer');
+
+    $user = User::firstWhere('email', 'sneaky@example.com');
+    expect($user->role)->toBe(UserRole::Customer)
+        ->and($user->restaurant)->toBeNull()
+        ->and(Restaurant::count())->toBe(0);
+
+    $this->getJson('/api/owner/dashboard')->assertForbidden();
+    $this->getJson('/api/admin/dashboard')->assertForbidden();
+})->with(['restaurant_owner', 'admin']);
+
+// Inactive (suspended) accounts are refused at sign-in; legacy pending owners can still read their status.
+test('suspended accounts cannot sign in', function (string $role) {
+    $factory = User::factory()->suspended();
+    $user = ($role === 'owner' ? $factory->restaurantOwner() : $factory)->create(['password' => 'secret-pass-123']);
+
+    $this->postJson('/api/login', ['email' => $user->email, 'password' => 'secret-pass-123'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['email' => 'This account is inactive. Please contact a DineAI administrator.']);
+
+    $this->assertGuest('web');
+    $this->getJson('/api/user')->assertUnauthorized();
+})->with(['customer', 'owner']);
+
+test('a suspended account with a wrong password gets the generic credentials error', function () {
+    $user = User::factory()->suspended()->create(['password' => 'secret-pass-123']);
+
+    $this->postJson('/api/login', ['email' => $user->email, 'password' => 'wrong-password'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['email' => 'These credentials do not match our records.']);
+});
+
+test('a legacy pending owner can still sign in to read their application status', function () {
+    $owner = ownerWithRestaurant('pending');
+    $owner->forceFill(['password' => 'secret-pass-123'])->save();
+
+    $this->postJson('/api/login', ['email' => $owner->email, 'password' => 'secret-pass-123'])->assertOk();
+    $this->getJson('/api/owner/application-status')->assertOk()->assertJsonPath('data.status', 'pending');
+    $this->getJson('/api/owner/dashboard')->assertForbidden();
 });
 
 // 3, 8, 10: only approved owners reach owner features.

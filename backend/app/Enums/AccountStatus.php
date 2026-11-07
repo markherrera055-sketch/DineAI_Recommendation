@@ -3,8 +3,10 @@
 namespace App\Enums;
 
 /**
- * Whether an account may use DineAI. Customers and administrators start approved;
- * restaurant owners start pending until an administrator reviews their application.
+ * Whether an account may use DineAI. Customers and administrators start approved.
+ * Restaurant owner accounts are created by an administrator as approved (Active) or
+ * suspended (Inactive); suspended accounts cannot sign in. Pending and rejected remain
+ * only for owners who applied through the retired public owner registration.
  */
 enum AccountStatus: string
 {

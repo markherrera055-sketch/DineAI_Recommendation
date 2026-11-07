@@ -50,6 +50,44 @@ class AccountReview
     }
 
     /**
+     * A restaurant owner account added by an administrator, who has already vetted the owner,
+     * so it is never pending. It starts Active (approved) or Inactive (suspended), as chosen.
+     * No restaurant is created: linking the owner to an existing restaurant is
+     * RestaurantManager::assignOwner().
+     *
+     * @param  array{name: string, email: string, password: string, contact_number: string, status?: string}  $attributes
+     */
+    public function createOwner(User $admin, array $attributes): User
+    {
+        abort_unless($admin->isAdmin(), Response::HTTP_FORBIDDEN, 'Only system administrators can create owner accounts.');
+
+        $status = AccountStatus::tryFrom($attributes['status'] ?? '') ?? AccountStatus::Approved;
+        abort_unless(
+            in_array($status, [AccountStatus::Approved, AccountStatus::Suspended], true),
+            Response::HTTP_UNPROCESSABLE_ENTITY,
+            'Owner accounts start either active or inactive.',
+        );
+
+        return DB::transaction(function () use ($admin, $attributes, $status): User {
+            $owner = User::create([
+                'name' => $attributes['name'],
+                'email' => $attributes['email'],
+                'password' => $attributes['password'],
+                'contact_number' => $attributes['contact_number'],
+                'role' => UserRole::RestaurantOwner,
+                'status' => $status,
+            ]);
+
+            $owner->forceFill(['approved_by' => $admin->id, 'approved_at' => now()])->save();
+
+            $state = $status === AccountStatus::Approved ? 'active' : 'inactive';
+            ActivityLog::record($admin, 'owner.created', "Created the {$state} restaurant owner account of {$owner->name}.", $owner, ['status' => $status->value]);
+
+            return $owner;
+        });
+    }
+
+    /**
      * Blocks access but keeps the account, its restaurant and its approval history.
      */
     public function suspend(User $admin, User $user): User

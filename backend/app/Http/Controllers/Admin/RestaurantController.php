@@ -186,6 +186,27 @@ class RestaurantController extends Controller
         ])]);
     }
 
+    /**
+     * Restaurants without an owner account, for the "Assign Existing Restaurant" picker on
+     * the new owner form. Archived restaurants are left out; restore them first.
+     */
+    public function assignable(): JsonResponse
+    {
+        $restaurants = Restaurant::query()
+            ->whereNull('owner_id')
+            ->orderBy('name')
+            ->get(['id', 'name', 'municipality', 'address', 'status']);
+
+        return response()->json(['data' => $restaurants->map(fn (Restaurant $restaurant) => [
+            'id' => $restaurant->id,
+            'name' => $restaurant->name,
+            'municipality_label' => $restaurant->municipality->label(),
+            'address' => $restaurant->address,
+            'status' => $restaurant->status->value,
+            'status_label' => $restaurant->status->label(),
+        ])]);
+    }
+
     private function find(int $id): Restaurant
     {
         return Restaurant::withTrashed()

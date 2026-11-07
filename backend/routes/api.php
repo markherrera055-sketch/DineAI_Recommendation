@@ -20,12 +20,12 @@ use App\Http\Controllers\UserPreferenceController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * Public registration only ever creates customers or (pending) restaurant owners.
- * There is deliberately no route that creates an administrator.
+ * Public registration only ever creates customers. Restaurant owner accounts are created
+ * by the System Admin (POST /admin/users/restaurant-owners) and linked to an existing
+ * restaurant; there is deliberately no public route that creates an owner or an administrator.
  */
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/register/customer', [AuthController::class, 'registerCustomer'])->name('register.customer');
-    Route::post('/register/restaurant-owner', [AuthController::class, 'registerRestaurantOwner'])->name('register.restaurant-owner');
     Route::post('/login', [AuthController::class, 'login'])->name('login');
 });
 
@@ -104,6 +104,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
             Route::get('/restaurants', [Admin\RestaurantController::class, 'index'])->name('restaurants.index');
             Route::post('/restaurants', [Admin\RestaurantController::class, 'store'])->name('restaurants.store');
+            Route::get('/restaurants/assignable', [Admin\RestaurantController::class, 'assignable'])->name('restaurants.assignable');
             Route::get('/restaurants/assignable-owners', [Admin\RestaurantController::class, 'assignableOwners'])->name('restaurants.assignable-owners');
             Route::get('/restaurants/{id}', [Admin\RestaurantController::class, 'show'])->whereNumber('id')->name('restaurants.show');
             Route::put('/restaurants/{id}', [Admin\RestaurantController::class, 'update'])->whereNumber('id')->name('restaurants.update');
@@ -124,6 +125,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/menu-items/{id}/image', [Admin\MenuItemController::class, 'deleteImage'])->whereNumber('id')->name('menu-items.image.destroy');
 
             Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+            Route::post('/users/restaurant-owners', [Admin\UserController::class, 'storeOwner'])->middleware('throttle:30,1')->name('users.restaurant-owners.store');
+            Route::get('/users/{id}', [Admin\UserController::class, 'show'])->whereNumber('id')->name('users.show');
             Route::patch('/users/{id}/suspend', [Admin\UserController::class, 'suspend'])->whereNumber('id')->name('users.suspend');
             Route::patch('/users/{id}/reactivate', [Admin\UserController::class, 'reactivate'])->whereNumber('id')->name('users.reactivate');
 

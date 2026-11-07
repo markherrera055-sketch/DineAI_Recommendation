@@ -57,14 +57,14 @@ DineAI uses **Laravel Sanctum SPA (cookie session) authentication**, not bearer 
 | Approved account | `approved` | `403 {"message": "...", "account_status": "pending\|rejected\|suspended"}` |
 | Ownership | `MenuItemPolicy`, `RoiRecordPolicy` | `403` |
 
-Customers and administrators are approved on creation. Restaurant owners start `pending` and can only reach `/api/owner/application-status` until an administrator approves them.
+Customers and administrators are approved on creation. Restaurant owner accounts are created only by the System Admin, as `approved` (Active) or `suspended` (Inactive). Suspended accounts cannot sign in (`POST /api/login` returns `422`). `pending` and `rejected` remain only for owners who applied through the retired public owner registration; they can reach `/api/owner/application-status` but nothing else.
 
 ### Roles (`users.role`, enum `App\Enums\UserRole`)
 
 | Value | Label | Created by |
 |---|---|---|
 | `customer` | Customer | `POST /api/register/customer` |
-| `restaurant_owner` | Restaurant Owner | `POST /api/register/restaurant-owner` |
+| `restaurant_owner` | Restaurant Owner | `POST /api/admin/users/restaurant-owners` (System Admin only) |
 | `admin` | System Administrator | `AdminSeeder` only — never through the API |
 
 ### Responses
@@ -90,7 +90,7 @@ Customers and administrators are approved on creation. Restaurant owners start `
 
 | Routes | Limit |
 |---|---|
-| `POST /register/customer`, `POST /register/restaurant-owner`, `POST /login` | 10 per minute |
+| `POST /register/customer`, `POST /login` | 10 per minute |
 | `PUT /customer/restaurants/{id}/review` | 20 per minute |
 | `POST /customer/interactions` | 120 per minute |
 
@@ -277,7 +277,7 @@ Each endpoint lists **Auth** (sign-in required), **Role**, **Parameters** (path 
 |---|---|---|---|---|---|
 | GET | `/sanctum/csrf-cookie` | Set the CSRF cookie before any write | No | — | Existing (Sanctum) |
 | POST | `/api/register/customer` | Create a customer account and sign in | No | — | Existing |
-| POST | `/api/register/restaurant-owner` | Create a pending owner account and its restaurant, and sign in | No | — | Existing |
+| ~~POST~~ | ~~`/api/register/restaurant-owner`~~ | **Removed.** Returns `404`; owners are created by the System Admin | — | — | Removed |
 | POST | `/api/login` | Sign in | No | — | Existing |
 | GET | `/api/user` | The signed-in user | Yes | Any (any status) | Existing |
 | POST | `/api/logout` | Sign out and rotate the CSRF token | Yes | Any (any status) | Existing |
@@ -286,21 +286,16 @@ Each endpoint lists **Auth** (sign-in required), **Role**, **Parameters** (path 
 
 - Body: `name`, `email`, `password`, `password_confirmation`
 - Validation: `name` required, string, ≤ 255 · `email` required, email, lowercased, ≤ 255, unique in `users` · `password` required, confirmed, ≥ 8
+- Always creates an approved `customer`. Any `role`, `status` or restaurant fields in the body are ignored.
 - Response `201`: `{"data": User, "message": "Your DineAI account has been created."}`
 
 `User` = `{id, name, email, role, role_label, status, status_label, preferences_completed (customers only), created_at}`
-
-**POST `/api/register/restaurant-owner`** — throttle 10/min
-
-- Body: customer fields + `contact_number`, `restaurant_name`, `restaurant_description`, `restaurant_address`, `municipality`, `restaurant_contact_number`
-- Validation: customer rules + `contact_number` / `restaurant_contact_number` required, 7–13 digits (`ContactNumber` rule) · `restaurant_name` ≤ 150 · `restaurant_description` ≤ 2000 · `restaurant_address` ≤ 255 · `municipality` one of the seven 2nd District values
-- Response `201`: `{"data": User (status "pending"), "message": "..."}`
 
 **POST `/api/login`** — throttle 10/min
 
 - Body: `email`, `password`, `remember` (optional boolean)
 - Validation: `email` required, email · `password` required
-- Response `200`: `{"data": User, "message": "Logged in successfully."}` · `422` on bad credentials
+- Response `200`: `{"data": User, "message": "Logged in successfully."}` (owners include `restaurant`; the SPA redirects them to `/owner/dashboard`) · `422` on bad credentials · `422` "This account is inactive…" for a suspended account (only after the password is verified; no session is started)
 
 **GET `/api/user`** → `200 {"data": User}` · **POST `/api/logout`** → `200 {"message": "You have been logged out."}`
 
@@ -311,13 +306,26 @@ Each endpoint lists **Auth** (sign-in required), **Role**, **Parameters** (path 
 | Method | Endpoint | Description | Auth | Role | Status |
 |---|---|---|---|---|---|
 | GET | `/api/admin/users` | List customer or owner accounts | Yes | Admin | Existing |
+| POST | `/api/admin/users/restaurant-owners` | Create an owner account linked to an existing restaurant | Yes | Admin | **New** |
+| GET | `/api/admin/restaurants/assignable` | Restaurants without an owner, for the assignment dropdown | Yes | Admin | **New** |
 | PATCH | `/api/admin/users/{id}/suspend` | Suspend an active account | Yes | Admin | Existing |
 | PATCH | `/api/admin/users/{id}/reactivate` | Reactivate a suspended account | Yes | Admin | Existing |
 
 **GET `/api/admin/users`**
 
 - Query: `role` (required: `customer` \| `restaurant_owner`), `status` (`AccountStatus`), `search` (name or email, ≤ 100), `page`
-- Response `200`: paginated (15) `{id, name, email, contact_number, role, role_label, status, status_label, restaurant_name (owners), preferences_completed (customers), created_at}`
+- Response `200`: paginated (15) `{id, name, email, contact_number, role, role_label, status, status_label, restaurant_id, restaurant_name (owners), preferences_completed (customers), created_at}`
+
+**POST `/api/admin/users/restaurant-owners`** (**new**)
+
+- Body: `name`, `email`, `contact_number`, `password`, `password_confirmation`, `restaurant_id`, `status`
+- Validation: `name` required ≤ 255 · `email` required, lowercase, unique · `contact_number` required (`ContactNumber`) · `password` required, confirmed, ≥ 8 · `restaurant_id` **required**, must be a restaurant with no owner that isn't archived · `status` required, `approved` (Active) or `suspended` (Inactive)
+- Effect: creates a `restaurant_owner` with the chosen status (`approved_by` = the admin) and sets `restaurants.owner_id` on the chosen restaurant. **No restaurant record is created**, so the restaurant's menu, reviews, ratings and favorites carry over. The assignment runs under a row lock, so two admins can't assign the same restaurant at once.
+- Response `201`: `{"data": AdminUser, "message": "..."}` · `422` if the restaurant is already owned or archived · logged as `owner.created` and `restaurant.owner_assigned`
+
+**GET `/api/admin/restaurants/assignable`** (**new**) → `200 {"data": [{id, name, municipality_label, address, status, status_label}]}` (non-archived restaurants with `owner_id` null, by name)
+
+Ownership model: `restaurants.owner_id` → `users.id` (nullable, **unique**). A restaurant has at most one owner and an owner at most one restaurant. `PUT /api/admin/restaurants/{id}/owner` returns `409` if the restaurant already has a different owner; unassign first (`owner_id: null`).
 
 **PATCH `/api/admin/users/{id}/suspend`** · **`/reactivate`**
 
@@ -659,7 +667,7 @@ Customer favorites, reviews and interaction events are not logged: they are cust
 | # | Module | Method | Endpoint | Role | Status |
 |---|---|---|---|---|---|
 | 1 | Authentication | POST | `/api/register/customer` | Guest | Existing |
-| 2 | Authentication | POST | `/api/register/restaurant-owner` | Guest | Existing |
+| 2 | Authentication | ~~POST~~ | ~~`/api/register/restaurant-owner`~~ | — | Removed |
 | 3 | Authentication | POST | `/api/login` | Guest | Existing |
 | 4 | Authentication | GET | `/api/user` | Any | Existing |
 | 5 | Authentication | POST | `/api/logout` | Any | Existing |

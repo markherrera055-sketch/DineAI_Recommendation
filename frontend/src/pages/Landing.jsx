@@ -325,9 +325,12 @@ export default function Landing() {
                 ))}
               </ul>
               {!user && (
-                <Button as={Link} to="/register/restaurant-owner" variant="lime" size="lg" className="mt-8">
-                  Register your restaurant <ArrowRightIcon size={15} />
-                </Button>
+                <>
+                  <Button as={Link} to="/login" variant="lime" size="lg" className="mt-8">
+                    Owner log in <ArrowRightIcon size={15} />
+                  </Button>
+                  <p className="mt-3 text-sm text-white/70">Owner accounts are created by the DineAI administrator for listed restaurants.</p>
+                </>
               )}
             </div>
             <OwnerPreview />

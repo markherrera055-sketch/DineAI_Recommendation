@@ -33,6 +33,22 @@ class UserResource extends JsonResource
                 $this->hasRole(UserRole::Customer),
                 fn () => $this->hasCompletedPreferences(),
             ),
+            // The restaurant an administrator assigned to this owner (restaurants.owner_id),
+            // so the frontend knows it from the moment the owner signs in.
+            'restaurant' => $this->when(
+                $this->hasRole(UserRole::RestaurantOwner),
+                function () {
+                    $restaurant = $this->restaurant()->withTrashed()->first();
+
+                    return $restaurant ? [
+                        'id' => $restaurant->id,
+                        'name' => $restaurant->name,
+                        'municipality_label' => $restaurant->municipality->label(),
+                        'status' => $restaurant->status->value,
+                        'is_archived' => $restaurant->trashed(),
+                    ] : null;
+                },
+            ),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

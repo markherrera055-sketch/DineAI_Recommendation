@@ -34,6 +34,7 @@ export const adminApi = {
   archiveRestaurant: (id) => unwrap(api.delete(`/api/admin/restaurants/${id}`)),
   restoreRestaurant: (id) => unwrap(api.patch(`/api/admin/restaurants/${id}/restore`)),
   assignOwner: (id, ownerId) => unwrap(api.put(`/api/admin/restaurants/${id}/owner`, { owner_id: ownerId })),
+  createOwnerAccount: (account) => unwrap(api.post('/api/admin/users/restaurant-owners', account)),
   uploadRestaurantImage: (id, file) => uploadImage(`/api/admin/restaurants/${id}/image`, file),
   deleteRestaurantImage: (id) => unwrap(api.delete(`/api/admin/restaurants/${id}/image`)),
   saveMenuItem: (id, dish) => unwrap(id ? api.put(`/api/admin/menu-items/${id}`, dish) : api.post('/api/admin/menu-items', dish)),

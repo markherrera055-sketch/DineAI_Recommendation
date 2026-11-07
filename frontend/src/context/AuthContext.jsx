@@ -48,10 +48,13 @@ export function AuthProvider({ children }) {
     return data.data;
   }, []);
 
-  /** `accountType` is 'customer' or 'restaurant-owner'; Laravel assigns the role and status. */
-  const register = useCallback(async (details, accountType = 'customer') => {
+  /**
+   * Public sign-up only creates customers; Laravel assigns the role and status. Restaurant
+   * owner accounts are created by the System Admin under Admin → Restaurant Owners.
+   */
+  const register = useCallback(async (details) => {
     await fetchCsrfCookie();
-    const { data } = await api.post(`/api/register/${accountType}`, details);
+    const { data } = await api.post('/api/register/customer', details);
     setUser(data.data);
     return data;
   }, []);

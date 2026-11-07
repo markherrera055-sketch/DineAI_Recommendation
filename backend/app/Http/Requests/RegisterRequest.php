@@ -8,10 +8,11 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 /**
- * Account fields shared by every public registration form.
+ * Account fields for public (customer) registration, also reused by the admin's
+ * owner account form.
  *
- * There is no `role` or `status` input: each registration endpoint sets them on
- * the server, so nobody can register themselves as an administrator.
+ * There is no `role` or `status` input: the server sets them, so nobody can register
+ * themselves as a restaurant owner or an administrator. Extra fields are ignored.
  */
 class RegisterRequest extends FormRequest
 {
