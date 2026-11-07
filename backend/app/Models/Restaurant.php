@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\AccountStatus;
 use App\Enums\BudgetRange;
 use App\Enums\Municipality;
+use App\Enums\RestaurantStatus;
+use App\Support\OpeningHours;
 use Database\Factories\RestaurantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,15 +15,21 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 /**
- * `owner_id` is not fillable: an owner's restaurant is created through `$user->restaurant()`.
+ * `owner_id`, `status`, `status_reason` and `image_path` are not fillable: owners are
+ * assigned and statuses changed only by administrators (App\Services\RestaurantManager),
+ * and images only through the upload endpoints.
+ *
+ * Archiving is a soft delete, so an archived restaurant keeps its reviews and history.
  */
-#[Fillable(['name', 'cuisine', 'description', 'municipality', 'address', 'contact_number', 'latitude', 'longitude'])]
+#[Fillable(['name', 'cuisine', 'description', 'municipality', 'address', 'contact_number', 'email', 'latitude', 'longitude', 'opening_hours'])]
 class Restaurant extends Model
 {
     /** @use HasFactory<RestaurantFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
      * Bounding box of the 2nd District's municipal boundaries (NAMRIA/PSA),
@@ -36,6 +44,15 @@ class Restaurant extends Model
     ];
 
     /**
+     * The model's default values for attributes.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'active',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -44,8 +61,10 @@ class Restaurant extends Model
     {
         return [
             'municipality' => Municipality::class,
+            'status' => RestaurantStatus::class,
             'latitude' => 'float',
             'longitude' => 'float',
+            'opening_hours' => 'array',
         ];
     }
 
@@ -131,17 +150,47 @@ class Restaurant extends Model
         ];
     }
 
+    public function imageUrl(): ?string
+    {
+        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+    }
+
+    public function hasMapPin(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
+    }
+
     /**
-     * Restaurants customers may see: DineAI-managed listings, or owners an administrator approved.
-     * Pending, rejected and suspended owners' restaurants stay hidden.
+     * Whether customers can currently see this restaurant. Mirrors scopeListed().
+     */
+    public function isListed(): bool
+    {
+        return ! $this->trashed()
+            && $this->status === RestaurantStatus::Active
+            && ($this->owner_id === null || $this->owner?->isApproved());
+    }
+
+    /**
+     * Open right now (Philippine time), or null when the hours weren't provided.
+     */
+    public function isOpenNow(): ?bool
+    {
+        return OpeningHours::isOpenAt($this->opening_hours);
+    }
+
+    /**
+     * Restaurants customers may see: active (not suspended or archived) and either
+     * DineAI-managed or run by an approved owner.
      *
      * @param  Builder<self>  $query
      */
     public function scopeListed(Builder $query): void
     {
-        $query->where(fn (Builder $listed) => $listed
-            ->whereNull('owner_id')
-            ->orWhereHas('owner', fn (Builder $owner) => $owner->where('status', AccountStatus::Approved)));
+        $query
+            ->where('restaurants.status', RestaurantStatus::Active)
+            ->where(fn (Builder $listed) => $listed
+                ->whereNull('owner_id')
+                ->orWhereHas('owner', fn (Builder $owner) => $owner->where('status', AccountStatus::Approved)));
     }
 
     /**
@@ -157,6 +206,16 @@ class Restaurant extends Model
     }
 
     /**
+     * Listed restaurants in one of the seven 2nd District municipalities.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeInSecondDistrict(Builder $query): void
+    {
+        $query->whereIn('municipality', Municipality::secondDistrictValues());
+    }
+
+    /**
      * Listed restaurants in the 2nd District with a usable map pin.
      *
      * @param  Builder<self>  $query
@@ -167,13 +226,13 @@ class Restaurant extends Model
 
         $query
             ->listed()
-            ->whereIn('municipality', Municipality::secondDistrictValues())
+            ->inSecondDistrict()
             ->whereBetween('latitude', [$bounds['south'], $bounds['north']])
             ->whereBetween('longitude', [$bounds['west'], $bounds['east']]);
     }
 
     /**
-     * Restaurants serving at least one available dish within the budget.
+     * Restaurants serving at least one available dish within the budget range.
      *
      * @param  Builder<self>  $query
      */

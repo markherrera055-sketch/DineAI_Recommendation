@@ -1,0 +1,46 @@
+import api from './api';
+
+/**
+ * Reusable Laravel API calls for actions (GET pages use the useApiData hook).
+ * Every function returns Axios' `data` so callers get `{ data, message, ... }`.
+ */
+
+const unwrap = (request) => request.then((response) => response.data);
+
+/** Upload a photo with multipart form data. */
+function uploadImage(path, file) {
+  const body = new FormData();
+  body.append('image', file);
+  return unwrap(api.post(path, body, { headers: { 'Content-Type': 'multipart/form-data' } }));
+}
+
+export const ownerApi = {
+  saveRestaurant: (profile) => unwrap(api.put('/api/owner/restaurant', profile)),
+  saveCategories: (categories) => unwrap(api.put('/api/owner/restaurant/categories', { categories })),
+  uploadRestaurantImage: (file) => uploadImage('/api/owner/restaurant/image', file),
+  deleteRestaurantImage: () => unwrap(api.delete('/api/owner/restaurant/image')),
+  addMenuItem: (dish) => unwrap(api.post('/api/owner/menu-items', dish)),
+  updateMenuItem: (id, dish) => unwrap(api.put(`/api/owner/menu-items/${id}`, dish)),
+  deleteMenuItem: (id) => unwrap(api.delete(`/api/owner/menu-items/${id}`)),
+  uploadMenuItemImage: (id, file) => uploadImage(`/api/owner/menu-items/${id}/image`, file),
+  deleteMenuItemImage: (id) => unwrap(api.delete(`/api/owner/menu-items/${id}/image`)),
+};
+
+export const adminApi = {
+  createRestaurant: (restaurant) => unwrap(api.post('/api/admin/restaurants', restaurant)),
+  updateRestaurant: (id, restaurant) => unwrap(api.put(`/api/admin/restaurants/${id}`, restaurant)),
+  suspendRestaurant: (id, reason) => unwrap(api.patch(`/api/admin/restaurants/${id}/suspend`, { reason })),
+  reactivateRestaurant: (id) => unwrap(api.patch(`/api/admin/restaurants/${id}/reactivate`)),
+  archiveRestaurant: (id) => unwrap(api.delete(`/api/admin/restaurants/${id}`)),
+  restoreRestaurant: (id) => unwrap(api.patch(`/api/admin/restaurants/${id}/restore`)),
+  assignOwner: (id, ownerId) => unwrap(api.put(`/api/admin/restaurants/${id}/owner`, { owner_id: ownerId })),
+  uploadRestaurantImage: (id, file) => uploadImage(`/api/admin/restaurants/${id}/image`, file),
+  deleteRestaurantImage: (id) => unwrap(api.delete(`/api/admin/restaurants/${id}/image`)),
+  saveMenuItem: (id, dish) => unwrap(id ? api.put(`/api/admin/menu-items/${id}`, dish) : api.post('/api/admin/menu-items', dish)),
+  archiveMenuItem: (id) => unwrap(api.delete(`/api/admin/menu-items/${id}`)),
+  restoreMenuItem: (id) => unwrap(api.patch(`/api/admin/menu-items/${id}/restore`)),
+  uploadMenuItemImage: (id, file) => uploadImage(`/api/admin/menu-items/${id}/image`, file),
+  deleteMenuItemImage: (id) => unwrap(api.delete(`/api/admin/menu-items/${id}/image`)),
+  saveCategory: (id, name) => unwrap(id ? api.put(`/api/admin/food-categories/${id}`, { name }) : api.post('/api/admin/food-categories', { name })),
+  deleteCategory: (id) => unwrap(api.delete(`/api/admin/food-categories/${id}`)),
+};

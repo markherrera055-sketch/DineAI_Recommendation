@@ -155,7 +155,23 @@ test('restaurant details show a registered restaurant from the database', functi
         ->assertJsonPath('restaurant.location', 'Bongabong, Oriental Mindoro')
         ->assertJsonPath('restaurant.rating', null)
         ->assertJsonPath('restaurant.menu', [
-            ['name' => 'Pecho meal', 'price' => '₱180'],
             ['name' => 'Halo-halo', 'price' => '₱85.50'],
+            ['name' => 'Pecho meal', 'price' => '₱180'],
         ]);
+});
+
+test('suspended and archived restaurants are left off the map and their pages', function () {
+    $suspended = mapRestaurant(['name' => 'Suspended']);
+    $suspended->forceFill(['status' => 'suspended'])->save();
+    $archived = mapRestaurant(['name' => 'Archived']);
+    $archived->delete();
+    mapRestaurant(['name' => 'Open']);
+
+    $this->actingAs($this->customer)
+        ->getJson('/api/restaurants/map')
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.name', 'Open');
+
+    $this->actingAs($this->customer)->getJson("/api/customer/restaurants/{$suspended->id}")->assertNotFound();
+    $this->actingAs($this->customer)->getJson("/api/customer/restaurants/{$archived->id}")->assertNotFound();
 });

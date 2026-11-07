@@ -45,7 +45,7 @@ test('a customer can favorite and review a restaurant only once', function (Clos
     'review' => [fn ($customer, $restaurant) => Review::factory()->for($customer)->for($restaurant)->create()],
 ])->throws(UniqueConstraintViolationException::class);
 
-test('deleting a restaurant removes its favorites, reviews, interactions and ROI records', function () {
+test('archiving a restaurant keeps its favorites, reviews, interactions and ROI records', function () {
     $restaurant = Restaurant::factory()->create();
     User::factory()->create()->favoriteRestaurants()->attach($restaurant);
     Review::factory()->for($restaurant)->create();
@@ -53,6 +53,21 @@ test('deleting a restaurant removes its favorites, reviews, interactions and ROI
     RoiRecord::factory()->for($restaurant)->create();
 
     $restaurant->delete();
+
+    expect($restaurant->fresh()->trashed())->toBeTrue();
+    foreach (['favorites', 'reviews', 'customer_interactions', 'roi_records'] as $table) {
+        $this->assertDatabaseCount($table, 1);
+    }
+});
+
+test('permanently deleting a restaurant removes its favorites, reviews, interactions and ROI records', function () {
+    $restaurant = Restaurant::factory()->create();
+    User::factory()->create()->favoriteRestaurants()->attach($restaurant);
+    Review::factory()->for($restaurant)->create();
+    CustomerInteraction::factory()->for($restaurant)->create();
+    RoiRecord::factory()->for($restaurant)->create();
+
+    $restaurant->forceDelete();
 
     foreach (['favorites', 'reviews', 'customer_interactions', 'roi_records'] as $table) {
         $this->assertDatabaseCount($table, 0);
@@ -79,6 +94,12 @@ test('deleting a dish keeps its click history', function () {
     ]);
 
     $dish->delete();
+
+    expect($dish->fresh()->trashed())->toBeTrue()
+        ->and($interaction->fresh()->menu_item_id)->toBe($dish->id)
+        ->and($interaction->fresh()->menuItem->name)->toBe('Halo-halo');
+
+    $dish->forceDelete();
 
     expect($interaction->fresh())->not->toBeNull()
         ->and($interaction->fresh()->menu_item_id)->toBeNull();

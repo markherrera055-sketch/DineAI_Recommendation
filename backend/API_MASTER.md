@@ -344,7 +344,7 @@ Each endpoint lists **Auth** (sign-in required), **Role**, **Parameters** (path 
 
 - Body: `name`, `cuisine`, `description`, `municipality`, `address`, `contact_number`, `latitude`, `longitude`
 - Validation: `name` required ≤ 150 · `cuisine` nullable ≤ 100 · `description` required ≤ 2000 · `municipality` required, 2nd District · `address` required ≤ 255 · `contact_number` required (`ContactNumber`) · `latitude` nullable, required with `longitude`, 12.19–13.14 · `longitude` nullable, required with `latitude`, 121.21–121.58
-- Response `200`: restaurant profile + `message` · logged as `restaurant.updated`
+- Response `200`: restaurant profile + `message` · `409` if no restaurant has been assigned to the owner (owners never create restaurant records; administrators assign them) · logged as `restaurant.updated`
 
 **GET `/api/owner/restaurant/categories`** (**new**)
 

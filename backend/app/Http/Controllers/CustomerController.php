@@ -23,29 +23,25 @@ class CustomerController extends Controller
     }
 
     /**
-     * Registered restaurants come from the database; unknown ids fall back to the sample restaurants.
-     * Restaurants whose owner isn't approved are hidden as if they didn't exist.
+     * A listed restaurant's public page. Hidden, suspended and archived restaurants
+     * respond as if they didn't exist; there is no sample-data fallback.
      */
     public function restaurant(int $id): JsonResponse
     {
-        $restaurant = Restaurant::with([
-            'categories' => fn ($query) => $query->orderBy('food_categories.id'),
-            'menuItems' => fn ($query) => $query->available()->orderBy('id'),
-        ])->find($id);
+        $restaurant = Restaurant::query()
+            ->listed()
+            ->inSecondDistrict()
+            ->with([
+                'categories' => fn ($query) => $query->orderBy('food_categories.id'),
+                'menuItems' => fn ($query) => $query->available()->with('category')->orderBy('food_category_id')->orderBy('name'),
+            ])
+            ->find($id);
 
-        if ($restaurant) {
-            abort_unless(Restaurant::query()->listed()->whereKey($id)->exists(), 404, 'Restaurant not found.');
+        abort_if($restaurant === null, 404, 'Restaurant not found.');
 
-            return response()->json([
-                'is_sample' => false,
-                'restaurant' => (new RestaurantDetailsResource($restaurant))->resolve(),
-            ]);
-        }
-
-        $payload = SampleData::restaurant($id);
-
-        abort_if($payload === null, 404, 'Restaurant not found.');
-
-        return response()->json($payload);
+        return response()->json([
+            'is_sample' => false,
+            'restaurant' => (new RestaurantDetailsResource($restaurant))->resolve(),
+        ]);
     }
 }

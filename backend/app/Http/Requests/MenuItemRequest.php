@@ -2,15 +2,20 @@
 
 namespace App\Http\Requests;
 
+use App\Support\RestaurantRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * A dish saved by a restaurant owner. Which restaurant it belongs to is never taken
+ * from the request: it is always the signed-in owner's restaurant.
+ */
 class MenuItemRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      *
-     * Ownership of an existing item is checked by MenuItemPolicy in the controller.
+     * Ownership of an existing dish is checked in the controller with MenuItemPolicy.
      */
     public function authorize(): bool
     {
@@ -24,23 +29,16 @@ class MenuItemRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:150'],
-            'price' => ['required', 'numeric', 'min:0', 'max:99999.99', 'decimal:0,2'],
-            'is_available' => ['required', 'boolean'],
-        ];
+        return RestaurantRules::menuItem();
     }
 
     /**
-     * Get custom attribute names for validator errors.
+     * Get custom messages for validator errors.
      *
      * @return array<string, string>
      */
-    public function attributes(): array
+    public function messages(): array
     {
-        return [
-            'name' => 'dish name',
-            'is_available' => 'availability',
-        ];
+        return RestaurantRules::menuItemMessages();
     }
 }

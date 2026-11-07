@@ -21,7 +21,7 @@ class OwnerReviewController extends Controller
 
         $restaurant = $request->user()->restaurant;
 
-        abort_if($restaurant === null, Response::HTTP_CONFLICT, 'Please save your restaurant profile first.');
+        abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
 
         $reviews = $restaurant->reviews()
             ->with('user')

@@ -3,15 +3,27 @@
 namespace App\Models;
 
 use App\Enums\BudgetRange;
+use Database\Factories\MenuItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'price', 'is_available'])]
+/**
+ * A dish on a restaurant's menu. `restaurant_id` is not fillable: dishes are always
+ * created through a restaurant, so they can't be moved by a crafted request.
+ * Deleting a dish archives it (soft delete) so past interactions keep their reference.
+ */
+#[Fillable(['name', 'description', 'price', 'is_available', 'food_category_id', 'food_attributes'])]
 class MenuItem extends Model
 {
+    /** @use HasFactory<MenuItemFactory> */
+    use HasFactory, SoftDeletes;
+
     /**
      * Get the attributes that should be cast.
      *
@@ -22,6 +34,7 @@ class MenuItem extends Model
         return [
             'price' => 'decimal:2',
             'is_available' => 'boolean',
+            'food_attributes' => 'array',
         ];
     }
 
@@ -34,6 +47,14 @@ class MenuItem extends Model
     }
 
     /**
+     * @return BelongsTo<FoodCategory, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(FoodCategory::class, 'food_category_id');
+    }
+
+    /**
      * @return HasMany<CustomerInteraction, $this>
      */
     public function interactions(): HasMany
@@ -41,12 +62,17 @@ class MenuItem extends Model
         return $this->hasMany(CustomerInteraction::class);
     }
 
+    public function imageUrl(): ?string
+    {
+        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+    }
+
     /**
      * @param  Builder<self>  $query
      */
     public function scopeAvailable(Builder $query): void
     {
-        $query->where('is_available', true);
+        $query->where('menu_items.is_available', true);
     }
 
     /**

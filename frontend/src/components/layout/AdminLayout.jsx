@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
 import { cn } from '../../lib/cn';
-import { ActivityIcon, ClipboardIcon, GearIcon, GridIcon, LogOutIcon, StoreIcon, TagIcon, UsersIcon } from '../ui/Icons';
+import { ActivityIcon, ClipboardIcon, GearIcon, GridIcon, ListIcon, LogOutIcon, StoreIcon, TagIcon, UsersIcon } from '../ui/Icons';
 import Logo from '../ui/Logo';
 import UserMenu from './UserMenu';
 
@@ -11,6 +11,7 @@ const SIDEBAR_ITEMS = [
   { label: 'Dashboard', icon: GridIcon, to: '/admin/dashboard' },
   { label: 'Restaurant Applications', icon: ClipboardIcon, to: '/admin/applications' },
   { label: 'Restaurants', icon: StoreIcon, to: '/admin/restaurants' },
+  { label: 'Menu Items', icon: ListIcon, to: '/admin/menu-items' },
   { label: 'Customers', icon: UsersIcon, to: '/admin/customers' },
   { label: 'Restaurant Owners', icon: UsersIcon, to: '/admin/owners' },
   { label: 'Food Categories', icon: TagIcon, to: '/admin/food-categories' },

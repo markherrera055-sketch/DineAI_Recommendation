@@ -11,6 +11,8 @@ import Accounts from './pages/admin/Accounts';
 import ActivityLogs from './pages/admin/ActivityLogs';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminFoodCategories from './pages/admin/AdminFoodCategories';
+import AdminMenuItems from './pages/admin/AdminMenuItems';
+import AdminRestaurantDetails from './pages/admin/AdminRestaurantDetails';
 import AdminRestaurants from './pages/admin/AdminRestaurants';
 import ApplicationDetails from './pages/admin/ApplicationDetails';
 import Applications from './pages/admin/Applications';
@@ -98,6 +100,8 @@ export default function App() {
               <Route path="applications" element={<Applications />} />
               <Route path="applications/:id" element={<ApplicationDetails />} />
               <Route path="restaurants" element={<AdminRestaurants />} />
+              <Route path="restaurants/:id" element={<AdminRestaurantDetails />} />
+              <Route path="menu-items" element={<AdminMenuItems />} />
               <Route path="customers" element={<Accounts key="customers" role={ROLES.customer} />} />
               <Route path="owners" element={<Accounts key="owners" role={ROLES.restaurantOwner} />} />
               <Route path="food-categories" element={<AdminFoodCategories />} />

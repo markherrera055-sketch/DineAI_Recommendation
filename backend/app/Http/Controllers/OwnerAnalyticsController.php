@@ -32,7 +32,7 @@ class OwnerAnalyticsController extends Controller
 
         $restaurant = $request->user()->restaurant;
 
-        abort_if($restaurant === null, Response::HTTP_CONFLICT, 'Please save your restaurant profile first.');
+        abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
 
         $days = (int) ($filters['days'] ?? 30);
         $from = now()->subDays($days - 1)->startOfDay();

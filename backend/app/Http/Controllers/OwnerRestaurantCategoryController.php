@@ -20,7 +20,7 @@ class OwnerRestaurantCategoryController extends Controller
     {
         $restaurant = $request->user()->restaurant;
 
-        abort_if($restaurant === null, Response::HTTP_CONFLICT, 'Please save your restaurant profile first.');
+        abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
 
         return FoodCategoryResource::collection($restaurant->categories()->orderBy('food_categories.id')->get());
     }
@@ -30,7 +30,7 @@ class OwnerRestaurantCategoryController extends Controller
         $user = $request->user();
         $restaurant = $user->restaurant;
 
-        abort_if($restaurant === null, Response::HTTP_CONFLICT, 'Please save your restaurant profile first.');
+        abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
 
         $restaurant->categories()->sync($request->validated('categories'));
 

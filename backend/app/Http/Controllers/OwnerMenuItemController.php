@@ -6,13 +6,17 @@ use App\Http\Requests\MenuItemRequest;
 use App\Http\Resources\MenuItemResource;
 use App\Models\ActivityLog;
 use App\Models\MenuItem;
+use App\Services\ImageStore;
+use App\Support\RestaurantRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Menu items of the signed-in owner's restaurant. MenuItemPolicy blocks items of other restaurants.
+ * The owner's menu. New dishes always go to the owner's own restaurant; changes to an
+ * existing dish are checked with MenuItemPolicy, so a dish id from another restaurant
+ * is refused (403) even if guessed.
  */
 class OwnerMenuItemController extends Controller
 {
@@ -21,13 +25,13 @@ class OwnerMenuItemController extends Controller
         $user = $request->user();
         $restaurant = $user->restaurant;
 
-        abort_if($restaurant === null, Response::HTTP_CONFLICT, 'Please save your restaurant profile before adding dishes.');
+        abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
 
-        $item = $restaurant->menuItems()->create($request->validated());
+        $item = $restaurant->menuItems()->create(RestaurantRules::menuItemAttributes($request->validated()));
 
         ActivityLog::record($user, 'menu_item.created', "{$user->name} added {$item->name} to the menu of {$restaurant->name}.", $restaurant);
 
-        return (new MenuItemResource($item))
+        return (new MenuItemResource($item->load('category')))
             ->additional(['message' => 'The dish has been added to your menu.'])
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
@@ -37,11 +41,14 @@ class OwnerMenuItemController extends Controller
     {
         Gate::authorize('manage', $menuItem);
 
-        $menuItem->update($request->validated());
+        $menuItem->update(RestaurantRules::menuItemAttributes($request->validated()));
 
-        return (new MenuItemResource($menuItem))->additional(['message' => 'The dish has been updated.']);
+        return (new MenuItemResource($menuItem->load('category')))->additional(['message' => 'The dish has been updated.']);
     }
 
+    /**
+     * Archive (soft delete) the dish: it leaves the menu but its click history stays valid.
+     */
     public function destroy(Request $request, MenuItem $menuItem): JsonResponse
     {
         Gate::authorize('manage', $menuItem);
@@ -52,5 +59,25 @@ class OwnerMenuItemController extends Controller
         ActivityLog::record($user, 'menu_item.deleted', "{$user->name} removed {$menuItem->name} from the menu.", $menuItem->restaurant);
 
         return response()->json(['message' => 'The dish has been removed from your menu.']);
+    }
+
+    public function uploadImage(Request $request, ImageStore $images, MenuItem $menuItem): MenuItemResource
+    {
+        Gate::authorize('manage', $menuItem);
+        $request->validate(RestaurantRules::image());
+
+        $menuItem->forceFill(['image_path' => $images->replace($request->file('image'), 'menu-items', $menuItem->image_path)])->save();
+
+        return (new MenuItemResource($menuItem->load('category')))->additional(['message' => 'The dish photo has been updated.']);
+    }
+
+    public function deleteImage(ImageStore $images, MenuItem $menuItem): MenuItemResource
+    {
+        Gate::authorize('manage', $menuItem);
+
+        $images->delete($menuItem->image_path);
+        $menuItem->forceFill(['image_path' => null])->save();
+
+        return (new MenuItemResource($menuItem->load('category')))->additional(['message' => 'The dish photo has been removed.']);
     }
 }

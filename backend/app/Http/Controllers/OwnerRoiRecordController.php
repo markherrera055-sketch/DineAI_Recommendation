@@ -24,7 +24,7 @@ class OwnerRoiRecordController extends Controller
     {
         $restaurant = $request->user()->restaurant;
 
-        abort_if($restaurant === null, Response::HTTP_CONFLICT, 'Please save your restaurant profile first.');
+        abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
 
         $records = $restaurant->roiRecords()->orderByDesc('period_start')->orderByDesc('id')->get();
         $cost = round((float) $records->sum('campaign_cost'), 2);
@@ -47,7 +47,7 @@ class OwnerRoiRecordController extends Controller
         $user = $request->user();
         $restaurant = $user->restaurant;
 
-        abort_if($restaurant === null, Response::HTTP_CONFLICT, 'Please save your restaurant profile before adding ROI records.');
+        abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
 
         $record = $restaurant->roiRecords()->create($request->validated());
 

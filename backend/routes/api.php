@@ -72,9 +72,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
             Route::get('/restaurant', [OwnerRestaurantController::class, 'show'])->name('restaurant.show');
             Route::put('/restaurant', [OwnerRestaurantController::class, 'update'])->name('restaurant.update');
+            Route::post('/restaurant/image', [OwnerRestaurantController::class, 'uploadImage'])->middleware('throttle:20,1')->name('restaurant.image.store');
+            Route::delete('/restaurant/image', [OwnerRestaurantController::class, 'deleteImage'])->name('restaurant.image.destroy');
+
             Route::post('/menu-items', [OwnerMenuItemController::class, 'store'])->name('menu-items.store');
             Route::put('/menu-items/{menuItem}', [OwnerMenuItemController::class, 'update'])->whereNumber('menuItem')->name('menu-items.update');
             Route::delete('/menu-items/{menuItem}', [OwnerMenuItemController::class, 'destroy'])->whereNumber('menuItem')->name('menu-items.destroy');
+            Route::post('/menu-items/{menuItem}/image', [OwnerMenuItemController::class, 'uploadImage'])->whereNumber('menuItem')->middleware('throttle:30,1')->name('menu-items.image.store');
+            Route::delete('/menu-items/{menuItem}/image', [OwnerMenuItemController::class, 'deleteImage'])->whereNumber('menuItem')->name('menu-items.image.destroy');
 
             Route::get('/restaurant/categories', [OwnerRestaurantCategoryController::class, 'show'])->name('restaurant.categories.show');
             Route::put('/restaurant/categories', [OwnerRestaurantCategoryController::class, 'update'])->name('restaurant.categories.update');
@@ -98,12 +103,35 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::patch('/applications/{id}/reject', [Admin\ApplicationController::class, 'reject'])->whereNumber('id')->name('applications.reject');
 
             Route::get('/restaurants', [Admin\RestaurantController::class, 'index'])->name('restaurants.index');
+            Route::post('/restaurants', [Admin\RestaurantController::class, 'store'])->name('restaurants.store');
+            Route::get('/restaurants/assignable-owners', [Admin\RestaurantController::class, 'assignableOwners'])->name('restaurants.assignable-owners');
+            Route::get('/restaurants/{id}', [Admin\RestaurantController::class, 'show'])->whereNumber('id')->name('restaurants.show');
+            Route::put('/restaurants/{id}', [Admin\RestaurantController::class, 'update'])->whereNumber('id')->name('restaurants.update');
+            Route::delete('/restaurants/{id}', [Admin\RestaurantController::class, 'destroy'])->whereNumber('id')->name('restaurants.destroy');
+            Route::patch('/restaurants/{id}/restore', [Admin\RestaurantController::class, 'restore'])->whereNumber('id')->name('restaurants.restore');
+            Route::patch('/restaurants/{id}/suspend', [Admin\RestaurantController::class, 'suspend'])->whereNumber('id')->name('restaurants.suspend');
+            Route::patch('/restaurants/{id}/reactivate', [Admin\RestaurantController::class, 'reactivate'])->whereNumber('id')->name('restaurants.reactivate');
+            Route::put('/restaurants/{id}/owner', [Admin\RestaurantController::class, 'assignOwner'])->whereNumber('id')->name('restaurants.owner');
+            Route::post('/restaurants/{id}/image', [Admin\RestaurantController::class, 'uploadImage'])->whereNumber('id')->name('restaurants.image.store');
+            Route::delete('/restaurants/{id}/image', [Admin\RestaurantController::class, 'deleteImage'])->whereNumber('id')->name('restaurants.image.destroy');
+
+            Route::get('/menu-items', [Admin\MenuItemController::class, 'index'])->name('menu-items.index');
+            Route::post('/menu-items', [Admin\MenuItemController::class, 'store'])->name('menu-items.store');
+            Route::put('/menu-items/{id}', [Admin\MenuItemController::class, 'update'])->whereNumber('id')->name('menu-items.update');
+            Route::delete('/menu-items/{id}', [Admin\MenuItemController::class, 'destroy'])->whereNumber('id')->name('menu-items.destroy');
+            Route::patch('/menu-items/{id}/restore', [Admin\MenuItemController::class, 'restore'])->whereNumber('id')->name('menu-items.restore');
+            Route::post('/menu-items/{id}/image', [Admin\MenuItemController::class, 'uploadImage'])->whereNumber('id')->name('menu-items.image.store');
+            Route::delete('/menu-items/{id}/image', [Admin\MenuItemController::class, 'deleteImage'])->whereNumber('id')->name('menu-items.image.destroy');
 
             Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
             Route::patch('/users/{id}/suspend', [Admin\UserController::class, 'suspend'])->whereNumber('id')->name('users.suspend');
             Route::patch('/users/{id}/reactivate', [Admin\UserController::class, 'reactivate'])->whereNumber('id')->name('users.reactivate');
 
             Route::get('/food-categories', [Admin\FoodCategoryController::class, 'index'])->name('food-categories.index');
+            Route::post('/food-categories', [Admin\FoodCategoryController::class, 'store'])->name('food-categories.store');
+            Route::put('/food-categories/{id}', [Admin\FoodCategoryController::class, 'update'])->whereNumber('id')->name('food-categories.update');
+            Route::delete('/food-categories/{id}', [Admin\FoodCategoryController::class, 'destroy'])->whereNumber('id')->name('food-categories.destroy');
+
             Route::get('/activity-logs', [Admin\ActivityLogController::class, 'index'])->name('activity-logs.index');
 
             Route::get('/reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');

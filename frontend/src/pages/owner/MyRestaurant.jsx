@@ -1,173 +1,80 @@
 import { useState } from 'react';
+import RestaurantStatusBanner from '../../components/owner/RestaurantStatusBanner';
+import MenuItemForm from '../../components/restaurant/MenuItemForm';
+import RestaurantForm from '../../components/restaurant/RestaurantForm';
 import Button from '../../components/ui/Button';
 import Card, { CardTitle } from '../../components/ui/Card';
+import ChipGroup from '../../components/ui/ChipGroup';
 import { ConfirmDialog } from '../../components/ui/Dialog';
-import { Alert, SelectField, TextAreaField, TextField } from '../../components/ui/FormField';
+import EmptyState from '../../components/ui/EmptyState';
+import { StoreIcon } from '../../components/ui/Icons';
+import ImageUploader from '../../components/ui/ImageUploader';
 import { ErrorPanel, LoadingPanel, PageHeader } from '../../components/ui/PageStates';
 import { useNotice } from '../../context/NoticeContext';
 import { useApiData } from '../../hooks/useApiData';
-import api, { describeApiError } from '../../lib/api';
+import { describeApiError } from '../../lib/api';
 import { cn } from '../../lib/cn';
-import { SECOND_DISTRICT_MUNICIPALITIES } from '../../lib/municipalities';
+import { ownerApi } from '../../lib/endpoints';
 import { formatPrice } from '../../lib/restaurants';
 
-const PROFILE_FIELDS = ['name', 'cuisine', 'description', 'municipality', 'address', 'contact_number', 'latitude', 'longitude'];
-
-function toProfileForm(restaurant) {
-  return Object.fromEntries(PROFILE_FIELDS.map((field) => [field, restaurant?.[field] ?? '']));
-}
-
-function ProfileForm({ restaurant, onSaved }) {
+function CategoriesEditor({ restaurant, categories, onSaved }) {
   const { notify } = useNotice();
-  const [form, setForm] = useState(() => toProfileForm(restaurant));
-  const [errors, setErrors] = useState({});
-  const [formError, setFormError] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
+  const [selected, setSelected] = useState(() => restaurant.categories.map((category) => category.id));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  const field = (name) => ({
-    name,
-    value: form[name],
-    error: errors[name],
-    onChange: (event) => setForm((current) => ({ ...current, [name]: event.target.value })),
-  });
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setIsSaving(true);
-    setErrors({});
-    setFormError('');
-
-    // Blank coordinates mean "no map pin".
-    const payload = { ...form, latitude: form.latitude === '' ? null : form.latitude, longitude: form.longitude === '' ? null : form.longitude };
-
+  async function save() {
+    setBusy(true);
+    setError('');
     try {
-      const { data } = await api.put('/api/owner/restaurant', payload);
-      notify(data.message, 'success');
-      onSaved(data.data);
-    } catch (error) {
-      const { message, fieldErrors } = describeApiError(error);
-      setErrors(fieldErrors);
-      setFormError(message);
+      const response = await ownerApi.saveCategories(selected);
+      notify(response.message, 'success');
+      onSaved(response.data);
+    } catch (requestError) {
+      const { message, fieldErrors } = describeApiError(requestError);
+      setError(fieldErrors.categories ?? message);
     } finally {
-      setIsSaving(false);
+      setBusy(false);
     }
   }
 
   return (
-    <Card as="section" className="p-5 sm:p-6">
-      <CardTitle>Restaurant profile</CardTitle>
-      <p className="mt-1 text-sm text-muted">This is what customers see on your restaurant page and the Explore Map.</p>
-
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-        {formError && <Alert>{formError}</Alert>}
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TextField label="Restaurant name" required {...field('name')} />
-          <TextField label="Cuisine" placeholder="e.g. Filipino, Seafood" {...field('cuisine')} />
-        </div>
-        <TextAreaField label="Description" required {...field('description')} />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <SelectField label="Municipality" options={SECOND_DISTRICT_MUNICIPALITIES} placeholder="Choose a municipality" required {...field('municipality')} />
-          <TextField label="Contact number" type="tel" required {...field('contact_number')} />
-        </div>
-        <TextField label="Address" required {...field('address')} />
-
-        <fieldset className="rounded-xl bg-mint/60 p-4">
-          <legend className="sr-only">Map location</legend>
-          <p className="text-sm font-semibold text-forest">Map pin (optional)</p>
-          <p className="mt-1 text-[13px] text-muted">
-            On openstreetmap.org, right-click your storefront and choose “Show address”, then copy the two numbers. Leave both blank to stay off the map.
-          </p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <TextField label="Latitude" inputMode="decimal" placeholder="e.g. 12.7446" {...field('latitude')} />
-            <TextField label="Longitude" inputMode="decimal" placeholder="e.g. 121.4883" {...field('longitude')} />
-          </div>
-        </fieldset>
-
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? 'Saving…' : 'Save profile'}
-        </Button>
-      </form>
-    </Card>
-  );
-}
-
-const EMPTY_DISH = { name: '', price: '', is_available: true };
-
-function DishForm({ initial = EMPTY_DISH, submitLabel, onSubmit, onCancel }) {
-  const [dish, setDish] = useState(initial);
-  const [errors, setErrors] = useState({});
-  const [isSaving, setIsSaving] = useState(false);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setIsSaving(true);
-    setErrors({});
-    try {
-      await onSubmit(dish);
-      if (!onCancel) setDish(EMPTY_DISH);
-    } catch (error) {
-      const { message, fieldErrors } = describeApiError(error);
-      setErrors(Object.keys(fieldErrors).length ? fieldErrors : { name: message });
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  return (
-    <form onSubmit={handleSubmit} noValidate className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_140px_auto]">
-      <TextField label="Dish name" value={dish.name} onChange={(event) => setDish({ ...dish, name: event.target.value })} error={errors.name} required />
-      <TextField
-        label="Price (₱)"
-        inputMode="decimal"
-        value={dish.price}
-        onChange={(event) => setDish({ ...dish, price: event.target.value })}
-        error={errors.price}
-        required
+    <div>
+      <ChipGroup
+        label="Food categories"
+        hint="Customers who prefer these categories will see your restaurant recommended."
+        options={categories.map((category) => ({ value: category.id, label: category.name }))}
+        value={selected}
+        onChange={setSelected}
+        error={error}
       />
-      <div className="flex flex-wrap items-center gap-3 sm:pt-[30px]">
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={dish.is_available}
-            onChange={(event) => setDish({ ...dish, is_available: event.target.checked })}
-            className="size-4 accent-forest"
-          />
-          Available
-        </label>
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? 'Saving…' : submitLabel}
-        </Button>
-        {onCancel && (
-          <Button variant="ghost" onClick={onCancel}>
-            Cancel
-          </Button>
-        )}
-      </div>
-    </form>
+      <Button size="sm" className="mt-3" onClick={save} disabled={busy}>
+        {busy ? 'Saving…' : 'Save categories'}
+      </Button>
+    </div>
   );
 }
 
-function MenuManager({ items, onChange }) {
+function MenuManager({ items, categories, onChange }) {
   const { notify } = useNotice();
   const [editingId, setEditingId] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  async function addDish(dish) {
-    const { data } = await api.post('/api/owner/menu-items', dish);
-    notify(data.message, 'success');
-    onChange([...items, data.data]);
-  }
-
-  async function saveDish(id, dish) {
-    const { data } = await api.put(`/api/owner/menu-items/${id}`, dish);
-    onChange(items.map((item) => (item.id === id ? data.data : item)));
-    return data;
-  }
+  const replace = (item) => onChange(items.map((current) => (current.id === item.id ? item : current)));
 
   async function toggleAvailability(item) {
     try {
-      await saveDish(item.id, { ...item, is_available: !item.is_available });
+      const response = await ownerApi.updateMenuItem(item.id, {
+        name: item.name,
+        description: item.description,
+        price: item.price,
+        is_available: !item.is_available,
+        food_category_id: item.food_category_id,
+        food_attributes: item.food_attributes.map((attribute) => attribute.value),
+      });
+      replace(response.data);
+      notify(response.data.is_available ? `${item.name} is available again.` : `${item.name} is marked unavailable.`, 'success');
     } catch (error) {
       notify(describeApiError(error).message);
     }
@@ -176,8 +83,8 @@ function MenuManager({ items, onChange }) {
   async function confirmDelete() {
     setIsDeleting(true);
     try {
-      const { data } = await api.delete(`/api/owner/menu-items/${deleting.id}`);
-      notify(data.message, 'success');
+      const response = await ownerApi.deleteMenuItem(deleting.id);
+      notify(response.message, 'success');
       onChange(items.filter((item) => item.id !== deleting.id));
       setDeleting(null);
     } catch (error) {
@@ -190,12 +97,22 @@ function MenuManager({ items, onChange }) {
   return (
     <Card as="section" className="p-5 sm:p-6">
       <CardTitle>Menu</CardTitle>
-      <p className="mt-1 text-sm text-muted">Prices power the Explore Map budget filter. Unavailable dishes are hidden from customers.</p>
+      <p className="mt-1 text-sm text-muted">Prices, categories and attributes power recommendations and filters. Unavailable dishes are hidden from customers.</p>
 
-      <div className="mt-5 rounded-xl border border-dashed border-line p-4">
-        <p className="mb-3 text-sm font-semibold">Add a dish</p>
-        <DishForm submitLabel="Add dish" onSubmit={addDish} />
-      </div>
+      <details className="mt-5 rounded-xl border border-dashed border-line p-4" open={items.length === 0}>
+        <summary className="cursor-pointer text-sm font-semibold text-forest">Add a dish</summary>
+        <div className="mt-4">
+          <MenuItemForm
+            categories={categories}
+            submitLabel="Add dish"
+            onSubmit={async (dish) => {
+              const response = await ownerApi.addMenuItem(dish);
+              notify(response.message, 'success');
+              onChange([...items, response.data]);
+            }}
+          />
+        </div>
+      </details>
 
       {items.length === 0 ? (
         <p className="mt-6 text-sm text-muted">No dishes yet.</p>
@@ -203,21 +120,36 @@ function MenuManager({ items, onChange }) {
         <ul className="mt-5 divide-y divide-line border-y border-line">
           {items.map((item) =>
             editingId === item.id ? (
-              <li key={item.id} className="py-4">
-                <DishForm
-                  initial={{ name: item.name, price: String(item.price), is_available: item.is_available }}
-                  submitLabel="Save"
+              <li key={item.id} className="space-y-5 py-5">
+                <MenuItemForm
+                  item={item}
+                  categories={categories}
                   onSubmit={async (dish) => {
-                    const data = await saveDish(item.id, dish);
-                    notify(data.message, 'success');
+                    const response = await ownerApi.updateMenuItem(item.id, dish);
+                    notify(response.message, 'success');
+                    replace(response.data);
                     setEditingId(null);
                   }}
                   onCancel={() => setEditingId(null)}
                 />
+                <ImageUploader
+                  label="Dish photo"
+                  aspect="aspect-[16/9] max-w-xs"
+                  imageUrl={item.image_url}
+                  onUpload={(file) => ownerApi.uploadMenuItemImage(item.id, file)}
+                  onRemove={() => ownerApi.deleteMenuItemImage(item.id)}
+                  onChanged={replace}
+                />
               </li>
             ) : (
               <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                <span className={cn('min-w-0 flex-1 font-medium', !item.is_available && 'text-muted line-through')}>{item.name}</span>
+                {item.image_url && <img src={item.image_url} alt="" className="size-11 rounded-lg object-cover" />}
+                <span className="min-w-0 flex-1">
+                  <span className={cn('block font-medium', !item.is_available && 'text-muted line-through')}>{item.name}</span>
+                  <span className="block text-[12px] text-muted">
+                    {[item.category?.name, ...item.food_attributes.map((attribute) => attribute.label)].filter(Boolean).join(' · ') || 'No category'}
+                  </span>
+                </span>
                 <span className="font-semibold text-forest">{formatPrice(item.price)}</span>
                 <span className="flex gap-1">
                   <Button size="sm" variant="ghost" onClick={() => toggleAvailability(item)} aria-pressed={item.is_available}>
@@ -243,7 +175,7 @@ function MenuManager({ items, onChange }) {
         busy={isDeleting}
         tone="danger"
         title={`Remove ${deleting?.name ?? 'this dish'}?`}
-        description="It will disappear from your menu and from customer searches."
+        description="It will disappear from your menu and from customer searches. Its past click statistics are kept."
         confirmLabel="Remove dish"
         busyLabel="Removing…"
       />
@@ -252,31 +184,80 @@ function MenuManager({ items, onChange }) {
 }
 
 export default function MyRestaurant() {
+  const { notify } = useNotice();
   const { data, error, isLoading } = useApiData('/api/owner/restaurant');
+  const { data: categoryData } = useApiData('/api/food-categories');
   const [saved, setSaved] = useState(null);
   const restaurant = saved ?? data?.data ?? null;
+  const categories = categoryData?.data ?? [];
+
+  if (isLoading && !data) return <LoadingPanel />;
+  if (error && !data) return <ErrorPanel error={error} />;
+
+  // Restaurants are created by administrators and assigned to owners, so an owner
+  // without an assignment has nothing to edit (and can't create a duplicate listing).
+  if (!restaurant) {
+    return (
+      <>
+        <PageHeader title="Restaurant & menu" subtitle="Keep your restaurant details, hours, photos and dishes up to date." />
+        <EmptyState
+          className="mt-7"
+          icon={StoreIcon}
+          title="No restaurant assigned yet"
+          message="A DineAI administrator links your account to your restaurant. Once it’s assigned, you can edit its profile, photos, categories and menu here."
+        />
+      </>
+    );
+  }
+
+  const locked = Boolean(restaurant.is_archived);
 
   return (
     <>
-      <PageHeader title="Restaurant & menu" subtitle="Keep your restaurant details, map pin and dishes up to date." />
+      <PageHeader title="Restaurant & menu" subtitle="Keep your restaurant details, hours, photos and dishes up to date." />
+      <RestaurantStatusBanner restaurant={restaurant} className="mt-6" />
 
-      {isLoading && !data && <LoadingPanel />}
-      {error && (
-        <div className="mt-7">
-          <ErrorPanel error={error} />
+      <div className={cn('mt-7 grid gap-6 xl:grid-cols-2', locked && 'pointer-events-none opacity-60')} aria-disabled={locked}>
+        <div className="space-y-6">
+          <Card as="section" className="p-5 sm:p-6">
+            <CardTitle>Restaurant profile</CardTitle>
+            <p className="mt-1 text-sm text-muted">This is what customers see on your restaurant page and the Explore Map.</p>
+            <div className="mt-6">
+              <RestaurantForm
+                key={restaurant.id}
+                restaurant={restaurant}
+                submitLabel="Save profile"
+                onSubmit={async (payload) => {
+                  const response = await ownerApi.saveRestaurant(payload);
+                  notify(response.message, 'success');
+                  setSaved(response.data);
+                }}
+              />
+            </div>
+          </Card>
         </div>
-      )}
 
-      {data && (
-        <div className="mt-7 grid gap-6 xl:grid-cols-2">
-          <ProfileForm key={restaurant?.id ?? 'new'} restaurant={restaurant} onSaved={setSaved} />
-          {restaurant ? (
-            <MenuManager items={restaurant.menu_items ?? []} onChange={(menuItems) => setSaved({ ...restaurant, menu_items: menuItems })} />
-          ) : (
-            <Card className="p-6 text-sm text-muted">Save your restaurant profile first, then you can add dishes.</Card>
-          )}
+        <div className="space-y-6">
+          <Card as="section" className="grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
+            <ImageUploader
+              label="Restaurant photo"
+              imageUrl={restaurant.image_url}
+              onUpload={ownerApi.uploadRestaurantImage}
+              onRemove={ownerApi.deleteRestaurantImage}
+              onChanged={setSaved}
+            />
+            {categories.length > 0 && (
+              <CategoriesEditor
+                key={restaurant.categories.map((category) => category.id).join(',')}
+                restaurant={restaurant}
+                categories={categories}
+                onSaved={(selected) => setSaved({ ...restaurant, categories: selected })}
+              />
+            )}
+          </Card>
+          <MenuManager items={restaurant.menu_items ?? []} categories={categories} onChange={(menuItems) => setSaved({ ...restaurant, menu_items: menuItems })} />
         </div>
-      )}
+      </div>
     </>
   );
 }
