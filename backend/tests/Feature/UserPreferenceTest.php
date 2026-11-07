@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BudgetRange;
+use App\Enums\FoodAttribute;
 use App\Enums\Municipality;
 use App\Models\FoodCategory;
 use App\Models\User;
@@ -66,7 +67,7 @@ test('a new customer has not completed personalization', function () {
         ->assertJsonPath('data', null)
         ->assertJsonPath('is_completed', false)
         ->assertJsonCount(count(BudgetRange::cases()), 'options.budget_ranges')
-        ->assertJsonCount(count(Municipality::cases()), 'options.locations');
+        ->assertJsonCount(count(Municipality::secondDistrict()), 'options.locations');
 
     $this->actingAs($customer)->getJson('/api/user')->assertJsonPath('data.preferences_completed', false);
 });
@@ -161,6 +162,29 @@ test('invalid preferences are rejected and nothing is saved', function (array $o
     'unknown category' => [['categories' => [999]], 'categories.0'],
     'no budget' => [['budget_range' => null], 'budget_range'],
     'unknown budget' => [['budget_range' => 'cheap'], 'budget_range'],
-    'no location' => [['preferred_location' => null], 'preferred_location'],
+    'Pola is outside the 2nd District' => [['preferred_location' => 'pola'], 'preferred_location'],
+    'unknown dish preference' => [['food_attributes' => ['gluten_free']], 'food_attributes.0'],
     'unknown location' => [['preferred_location' => 'manila'], 'preferred_location'],
 ]);
+
+test('the municipality and dish preferences are optional and dish preferences are saved', function () {
+    $customer = User::factory()->create();
+
+    $this->actingAs($customer)
+        ->postJson('/api/user/preferences', preferencePayload(['preferred_location' => null, 'food_attributes' => ['spicy', 'vegetarian']]))
+        ->assertCreated()
+        ->assertJsonPath('data.preferred_location', null)
+        ->assertJsonPath('data.food_attributes.0.value', 'spicy')
+        ->assertJsonPath('data.food_attributes.1.label', 'Vegetarian');
+
+    expect($customer->preference->fresh()->food_attributes)->toBe(['spicy', 'vegetarian'])
+        ->and($customer->preference->fresh()->is_completed)->toBeTrue();
+});
+
+test('the preference options never offer Pola', function () {
+    $this->actingAs(User::factory()->create())
+        ->getJson('/api/user/preferences')
+        ->assertOk()
+        ->assertJsonMissing(['value' => 'pola'])
+        ->assertJsonCount(count(FoodAttribute::cases()), 'options.food_attributes');
+});

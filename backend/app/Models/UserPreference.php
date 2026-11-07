@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 /**
  * A customer's food personalization answers. Each user has at most one record.
  */
-#[Fillable(['budget_range', 'preferred_location', 'is_completed'])]
+#[Fillable(['budget_range', 'preferred_location', 'food_attributes', 'is_completed'])]
 class UserPreference extends Model
 {
     /**
@@ -25,6 +25,7 @@ class UserPreference extends Model
         return [
             'budget_range' => BudgetRange::class,
             'preferred_location' => Municipality::class,
+            'food_attributes' => 'array',
             'is_completed' => 'boolean',
         ];
     }

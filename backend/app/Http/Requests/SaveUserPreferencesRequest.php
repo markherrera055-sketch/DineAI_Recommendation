@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\BudgetRange;
+use App\Enums\FoodAttribute;
 use App\Enums\Municipality;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,7 +32,10 @@ class SaveUserPreferencesRequest extends FormRequest
             'categories' => ['required', 'array', 'min:1'],
             'categories.*' => ['required', 'integer', 'distinct', Rule::exists('food_categories', 'id')],
             'budget_range' => ['required', Rule::enum(BudgetRange::class)],
-            'preferred_location' => ['required', Rule::enum(Municipality::class)],
+            // Optional: no municipality means "anywhere in the 2nd District".
+            'preferred_location' => ['nullable', Rule::in(Municipality::secondDistrictValues())],
+            'food_attributes' => ['nullable', 'array'],
+            'food_attributes.*' => ['string', 'distinct', Rule::in(FoodAttribute::values())],
         ];
     }
 
@@ -48,8 +52,8 @@ class SaveUserPreferencesRequest extends FormRequest
             'categories.*.exists' => 'One of the selected food categories is no longer available.',
             'budget_range.required' => 'Please select your usual food budget.',
             'budget_range.enum' => 'Please select one of the listed budget ranges.',
-            'preferred_location.required' => 'Please select your preferred municipality.',
-            'preferred_location.enum' => 'Please select one of the listed municipalities.',
+            'preferred_location.in' => 'Please select one of the 2nd District municipalities.',
+            'food_attributes.*.in' => 'One of the selected dish preferences is not available.',
         ];
     }
 
@@ -65,6 +69,7 @@ class SaveUserPreferencesRequest extends FormRequest
             'categories.*' => 'food category',
             'budget_range' => 'budget',
             'preferred_location' => 'preferred municipality',
+            'food_attributes' => 'dish preferences',
         ];
     }
 }

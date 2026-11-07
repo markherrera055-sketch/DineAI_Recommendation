@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BudgetRange;
+use App\Enums\FoodAttribute;
 use App\Enums\Municipality;
 use App\Http\Requests\SaveUserPreferencesRequest;
 use App\Http\Resources\UserPreferenceResource;
@@ -31,6 +32,7 @@ class UserPreferenceController extends Controller
             'options' => [
                 'budget_ranges' => BudgetRange::options(),
                 'locations' => Municipality::options(),
+                'food_attributes' => FoodAttribute::options(),
             ],
         ]);
     }
@@ -48,7 +50,8 @@ class UserPreferenceController extends Controller
                 [],
                 [
                     'budget_range' => $validated['budget_range'],
-                    'preferred_location' => $validated['preferred_location'],
+                    'preferred_location' => $validated['preferred_location'] ?? null,
+                    'food_attributes' => array_values($validated['food_attributes'] ?? []) ?: null,
                 ],
             );
 

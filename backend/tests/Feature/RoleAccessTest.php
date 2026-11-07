@@ -15,6 +15,7 @@ test('customers can open customer screens, which return database records', funct
         ->assertJsonMissingPath('is_sample')
         ->assertJsonStructure([$path]);
 })->with([
+    ['/api/customer/discover', 'recommendations'],
     ['/api/customer/restaurants', 'data'],
     ['/api/customer/restaurants/1', 'restaurant'],
     ['/api/customer/favorites', 'data'],
@@ -26,7 +27,6 @@ test('customers can open the screens that still return sample data', function (s
         ->assertOk()
         ->assertJsonPath('is_sample', true);
 })->with([
-    '/api/customer/discover',
     '/api/customer/chatbot',
 ]);
 

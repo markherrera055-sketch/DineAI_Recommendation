@@ -255,6 +255,19 @@ class Restaurant extends Model
     }
 
     /**
+     * Restaurants serving at least one available dish the budget can afford (price at or
+     * below the range's upper limit). Used by recommendations and browsing.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeAffordableWith(Builder $query, ?float $maxPrice): void
+    {
+        $query->whereHas('menuItems', fn (Builder $items) => $items
+            ->available()
+            ->when($maxPrice !== null, fn (Builder $priced) => $priced->where('price', '<=', $maxPrice)));
+    }
+
+    /**
      * Restaurants tagged with the category, or serving an available dish in it.
      *
      * @param  Builder<self>  $query

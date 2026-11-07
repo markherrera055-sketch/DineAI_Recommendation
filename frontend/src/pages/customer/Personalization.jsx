@@ -5,6 +5,7 @@ import BudgetOption from '../../components/personalization/BudgetOption';
 import CategoryCard from '../../components/personalization/CategoryCard';
 import LocationOption from '../../components/personalization/LocationOption';
 import ProgressIndicator from '../../components/personalization/ProgressIndicator';
+import ChipGroup from '../../components/ui/ChipGroup';
 import Button from '../../components/ui/Button';
 import { Alert } from '../../components/ui/FormField';
 import { ArrowRightIcon, CheckIcon, SparkleIcon } from '../../components/ui/Icons';
@@ -19,13 +20,15 @@ import { homePathFor, ROLES } from '../../lib/roles';
 const REDIRECT_DELAY_MS = 900;
 
 /** Client-side mirror of the Laravel rules, so obvious gaps are flagged before a request is sent. */
-function validate({ categories, budgetRange, location }) {
+function validate({ categories, budgetRange }) {
   const errors = {};
   if (categories.length === 0) errors.categories = 'Please select at least one food category.';
   if (!budgetRange) errors.budget_range = 'Please select your usual food budget.';
-  if (!location) errors.preferred_location = 'Please select your preferred municipality.';
   return errors;
 }
+
+/** Choosing no municipality is allowed: recommendations then cover the whole district. */
+const ANYWHERE = { value: '', label: 'Anywhere in the district' };
 
 /** Laravel reports array items as `categories.0`; show those under the categories section. */
 function groupFieldErrors(fieldErrors) {
@@ -75,6 +78,7 @@ export default function Personalization() {
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [budgetRange, setBudgetRange] = useState('');
   const [location, setLocation] = useState('');
+  const [attributes, setAttributes] = useState([]);
 
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -98,6 +102,7 @@ export default function Personalization() {
           setSelectedCategories(saved.categories.map((category) => category.id));
           setBudgetRange(saved.budget_range ?? '');
           setLocation(saved.preferred_location ?? '');
+          setAttributes((saved.food_attributes ?? []).map((attribute) => attribute.value));
         }
       })
       .catch((error) => active && setLoadError(error))
@@ -130,7 +135,7 @@ export default function Personalization() {
   async function handleSave() {
     setFormError('');
 
-    const clientErrors = validate({ categories: selectedCategories, budgetRange, location });
+    const clientErrors = validate({ categories: selectedCategories, budgetRange });
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
       setFormError('Please complete the highlighted sections before saving.');
@@ -144,7 +149,8 @@ export default function Personalization() {
       const { data } = await api.post('/api/user/preferences', {
         categories: selectedCategories,
         budget_range: budgetRange,
-        preferred_location: location,
+        preferred_location: location || null,
+        food_attributes: attributes,
       });
 
       // Only move on once Laravel confirms the record is saved and completed.
@@ -252,14 +258,24 @@ export default function Personalization() {
               id="location-heading"
               number={3}
               title="Where do you usually look for food?"
-              subtitle="Choose your main municipality in Oriental Mindoro’s 2nd District."
+              subtitle="Optional. Restaurants in or near this municipality rank higher. Choose “Anywhere” to skip."
               error={errors.preferred_location}
             >
               <div role="radiogroup" aria-labelledby="location-heading" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {options.locations.map((option) => (
-                  <LocationOption key={option.value} option={option} selected={location === option.value} onSelect={selectLocation} />
+                {[...options.locations, ANYWHERE].map((option) => (
+                  <LocationOption key={option.value || 'anywhere'} option={option} selected={location === option.value} onSelect={selectLocation} />
                 ))}
               </div>
+            </Section>
+
+            <Section
+              id="attributes-heading"
+              number={4}
+              title="Any dish preferences?"
+              subtitle="Optional. Dishes tagged with these are matched first. You can skip this."
+              error={errors.food_attributes}
+            >
+              <ChipGroup options={options.food_attributes ?? []} value={attributes} onChange={setAttributes} />
             </Section>
           </div>
         )}
@@ -277,7 +293,7 @@ export default function Personalization() {
                 <>
                   <strong className="text-ink">{selectedCount}</strong> {selectedCount === 1 ? 'category' : 'categories'} ·{' '}
                   {options.budget_ranges.find((option) => option.value === budgetRange)?.label ?? 'No budget'} ·{' '}
-                  {options.locations.find((option) => option.value === location)?.label ?? 'No location'}
+                  {options.locations.find((option) => option.value === location)?.label ?? 'Anywhere'}
                 </>
               )}
             </p>

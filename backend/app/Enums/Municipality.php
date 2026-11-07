@@ -22,7 +22,9 @@ enum Municipality: string
     }
 
     /**
-     * Every option in display order, ready for the frontend.
+     * The selectable 2nd District municipalities, alphabetically, ready for the frontend.
+     *
+     * Pola stays a case only so older rows still load; it is never offered.
      *
      * @return list<array{value: string, label: string}>
      */
@@ -30,8 +32,35 @@ enum Municipality: string
     {
         return array_map(
             fn (self $municipality) => ['value' => $municipality->value, 'label' => $municipality->label()],
-            self::cases(),
+            self::secondDistrict(),
         );
+    }
+
+    public function isInSecondDistrict(): bool
+    {
+        return in_array($this, self::secondDistrict(), true);
+    }
+
+    /**
+     * Approximate coordinates of the town proper (poblacion), used to estimate how far
+     * a restaurant is from a customer's preferred municipality.
+     *
+     * @return array{latitude: float, longitude: float}
+     */
+    public function townCenter(): array
+    {
+        [$latitude, $longitude] = match ($this) {
+            self::Pinamalayan => [13.0360, 121.4880],
+            self::Gloria => [12.9720, 121.4780],
+            self::Bansud => [12.8620, 121.4570],
+            self::Bongabong => [12.7446, 121.4883],
+            self::Roxas => [12.5858, 121.5216],
+            self::Mansalay => [12.5205, 121.4386],
+            self::Bulalacao => [12.3236, 121.3437],
+            self::Pola => [13.1440, 121.4400],
+        };
+
+        return ['latitude' => $latitude, 'longitude' => $longitude];
     }
 
     /**

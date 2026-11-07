@@ -25,6 +25,23 @@ enum BudgetRange: string
     }
 
     /**
+     * The most a customer with this budget would pay for one dish, or null for no limit.
+     *
+     * Used as the recommendation eligibility cap: a ₱201–₱300 customer can also afford a
+     * ₱95 dish, so cheaper dishes stay eligible.
+     */
+    public function maxPrice(): ?float
+    {
+        return match ($this) {
+            self::Below100 => 99.99,
+            self::From100To200 => 200.0,
+            self::From201To300 => 300.0,
+            self::From301To500 => 500.0,
+            self::Above500 => null,
+        };
+    }
+
+    /**
      * Every option in display order, ready for the frontend.
      *
      * @return list<array{value: string, label: string}>
