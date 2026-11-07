@@ -9,3 +9,12 @@ export const FOOD_ATTRIBUTES = [
   { value: 'for_sharing', label: 'Good for sharing' },
   { value: 'kid_friendly', label: 'Kid-friendly' },
 ];
+
+/** Mirrors App\Enums\ReviewReportReason. */
+export const REPORT_REASONS = [
+  { value: 'spam', label: 'Spam or advertising' },
+  { value: 'offensive', label: 'Offensive or abusive language' },
+  { value: 'off_topic', label: 'Not about this restaurant' },
+  { value: 'false_information', label: 'False or misleading' },
+  { value: 'other', label: 'Something else' },
+];

@@ -21,8 +21,10 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Chatbot from './pages/customer/Chatbot';
 import Discover from './pages/customer/Discover';
+import Favorites from './pages/customer/Favorites';
 import Personalization from './pages/customer/Personalization';
 import RestaurantDetails from './pages/customer/RestaurantDetails';
+import Restaurants from './pages/customer/Restaurants';
 import Landing from './pages/Landing';
 import NotFound from './pages/NotFound';
 import Dashboard from './pages/owner/Dashboard';
@@ -79,7 +81,9 @@ export default function App() {
                   }
                 />
                 <Route path="chatbot" element={<Chatbot />} />
+                <Route path="restaurants" element={<Restaurants />} />
                 <Route path="restaurants/:id" element={<RestaurantDetails />} />
+                <Route path="favorites" element={<Favorites />} />
               </Route>
             </Route>
           </Route>

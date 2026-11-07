@@ -28,7 +28,7 @@ export const PERSONALIZATION_PATH = '/personalization';
 export const ACCOUNT_STATUS_PATH = '/account-status';
 
 const AREA_PREFIXES = {
-  [ROLES.customer]: ['/discover', '/explore', '/chatbot', '/restaurants', PERSONALIZATION_PATH],
+  [ROLES.customer]: ['/discover', '/explore', '/chatbot', '/restaurants', '/favorites', PERSONALIZATION_PATH],
   [ROLES.restaurantOwner]: ['/owner'],
   [ROLES.admin]: ['/admin'],
 };

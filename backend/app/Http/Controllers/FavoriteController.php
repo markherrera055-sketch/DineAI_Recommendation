@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\MapRestaurantResource;
+use App\Enums\InteractionType;
+use App\Http\Resources\RestaurantSummaryResource;
 use App\Models\Restaurant;
+use App\Services\InteractionRecorder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +14,7 @@ use Illuminate\Http\Response;
 /**
  * The signed-in customer's saved restaurants. Saving and removing are idempotent,
  * so the frontend can toggle the heart without first checking the current state.
+ * Duplicates are impossible: `favorites` has a unique (user_id, restaurant_id) index.
  */
 class FavoriteController extends Controller
 {
@@ -26,25 +29,34 @@ class FavoriteController extends Controller
             ->listed()
             ->withMin(['menuItems as min_price' => $available], 'price')
             ->withMax(['menuItems as max_price' => $available], 'price')
+            ->withCount('visibleReviews as reviews_count')
+            ->withAvg('visibleReviews as rating_average', 'rating')
             ->with(['categories' => fn ($query) => $query->orderBy('food_categories.id')])
             ->orderByPivot('created_at', 'desc')
-            ->get();
+            ->get()
+            ->each(fn (Restaurant $restaurant) => $restaurant->setAttribute('is_favorite', true));
 
-        return MapRestaurantResource::collection($restaurants)
+        return RestaurantSummaryResource::collection($restaurants)
             ->additional(['meta' => ['count' => $restaurants->count()]])
             ->response();
     }
 
-    public function store(Request $request, int $id): JsonResponse
+    public function store(Request $request, InteractionRecorder $recorder, int $id): JsonResponse
     {
         $restaurant = Restaurant::findListedOrFail($id);
+        $customer = $request->user();
 
-        $changes = $request->user()->favoriteRestaurants()->syncWithoutDetaching([$restaurant->id]);
+        $changes = $customer->favoriteRestaurants()->syncWithoutDetaching([$restaurant->id]);
+        $added = $changes['attached'] !== [];
+
+        if ($added) {
+            $recorder->record($customer, InteractionType::FavoriteAdded, $restaurant);
+        }
 
         return response()->json([
             'data' => ['restaurant_id' => $restaurant->id, 'is_favorite' => true],
             'message' => "{$restaurant->name} has been saved to your favorites.",
-        ], $changes['attached'] === [] ? Response::HTTP_OK : Response::HTTP_CREATED);
+        ], $added ? Response::HTTP_CREATED : Response::HTTP_OK);
     }
 
     public function destroy(Request $request, int $id): JsonResponse

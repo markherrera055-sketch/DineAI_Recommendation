@@ -2,14 +2,14 @@
 
 namespace App\Http\Resources;
 
-use App\Models\MenuItem;
 use App\Models\Restaurant;
+use App\Support\OpeningHours;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A registered restaurant in the same shape as the sample restaurant details payload.
- * Fields DineAI doesn't record yet (badge, rating, match) are null rather than invented.
+ * A listed restaurant's public page. Expects `categories` and the available `menuItems`
+ * (with their category) to be loaded. Owner and moderation details are never exposed.
  *
  * @mixin Restaurant
  */
@@ -22,32 +22,31 @@ class RestaurantDetailsResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $prices = $this->menuItems->pluck('price')->map(fn ($price) => (float) $price);
+
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'tags' => collect([$this->cuisine])
-                ->merge($this->categories->pluck('name'))
-                ->filter()
-                ->unique()
-                ->values(),
+            'cuisine' => $this->cuisine,
+            'description' => $this->description,
+            'categories' => FoodCategoryResource::collection($this->categories),
+            'municipality' => $this->municipality->value,
+            'municipality_label' => $this->municipality->label(),
             'location' => $this->municipality->label().', Oriental Mindoro',
             'address' => $this->address,
+            'contact_number' => $this->contact_number,
+            'email' => $this->email,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
-            'badge' => null,
-            'rating' => null,
-            'match' => null,
-            'emoji' => null,
-            'menu' => $this->menuItems->map(fn (MenuItem $item) => [
-                'name' => $item->name,
-                'price' => self::peso((float) $item->price),
-            ]),
+            'image_url' => $this->imageUrl(),
+            'opening_hours' => OpeningHours::schedule($this->opening_hours),
+            'has_opening_hours' => ! empty($this->opening_hours),
+            'is_open_now' => $this->isOpenNow(),
+            'price_range' => $prices->isEmpty() ? null : ['min' => $prices->min(), 'max' => $prices->max()],
+            'rating' => $this->ratingSummary(),
+            'favorites_count' => $this->favoritedBy()->count(),
+            'is_favorite' => (bool) $request->user()?->favoriteRestaurants()->whereKey($this->id)->exists(),
+            'menu' => MenuItemResource::collection($this->menuItems),
         ];
-    }
-
-    /** "₱150" for whole amounts, "₱85.50" otherwise. */
-    private static function peso(float $amount): string
-    {
-        return '₱'.number_format($amount, fmod($amount, 1.0) === 0.0 ? 0 : 2);
     }
 }

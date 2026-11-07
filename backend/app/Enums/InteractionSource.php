@@ -12,6 +12,7 @@ enum InteractionSource: string
     case Map = 'map';
     case RestaurantPage = 'restaurant_page';
     case Favorites = 'favorites';
+    case Browse = 'browse';
 
     public function label(): string
     {
@@ -21,6 +22,7 @@ enum InteractionSource: string
             self::Map => 'Explore Map',
             self::RestaurantPage => 'Restaurant page',
             self::Favorites => 'Favorites',
+            self::Browse => 'Browse restaurants',
         };
     }
 }

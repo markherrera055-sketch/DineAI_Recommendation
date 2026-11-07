@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * One engagement event: a customer viewed a restaurant, clicked a dish, or opened
  * a recommendation. Events are append-only, so there is no `updated_at`.
  */
-#[Fillable(['type', 'source', 'menu_item_id'])]
+#[Fillable(['type', 'source', 'menu_item_id', 'search_query'])]
 class CustomerInteraction extends Model
 {
     /** @use HasFactory<CustomerInteractionFactory> */

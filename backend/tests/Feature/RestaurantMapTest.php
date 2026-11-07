@@ -144,20 +144,22 @@ test('the map rejects unknown filters, including Pola', function () {
 });
 
 test('restaurant details show a registered restaurant from the database', function () {
-    $restaurant = mapRestaurant(['name' => 'Inasal Corner'], ['chicken'], [['Pecho meal', 180, true], ['Halo-halo', 85.5, true]]);
+    $restaurant = mapRestaurant(['name' => 'Inasal Corner'], ['chicken'], [['Pecho meal', 180, true], ['Halo-halo', 85.5, true], ['Sold out', 50, false]]);
 
     $this->actingAs($this->customer)
         ->getJson("/api/customer/restaurants/{$restaurant->id}")
         ->assertOk()
-        ->assertJsonPath('is_sample', false)
         ->assertJsonPath('restaurant.name', 'Inasal Corner')
-        ->assertJsonPath('restaurant.tags', ['Filipino', 'Chicken'])
+        ->assertJsonPath('restaurant.categories.0.slug', 'chicken')
         ->assertJsonPath('restaurant.location', 'Bongabong, Oriental Mindoro')
-        ->assertJsonPath('restaurant.rating', null)
-        ->assertJsonPath('restaurant.menu', [
-            ['name' => 'Halo-halo', 'price' => '₱85.50'],
-            ['name' => 'Pecho meal', 'price' => '₱180'],
-        ]);
+        ->assertJsonPath('restaurant.rating.average', null)
+        ->assertJsonPath('restaurant.rating.count', 0)
+        ->assertJsonPath('restaurant.is_favorite', false)
+        ->assertJsonPath('restaurant.price_range', ['min' => 85.5, 'max' => 180])
+        ->assertJsonCount(2, 'restaurant.menu')
+        ->assertJsonPath('restaurant.menu.0.name', 'Halo-halo')
+        ->assertJsonPath('restaurant.menu.1.price', 180)
+        ->assertJsonMissingPath('restaurant.owner');
 });
 
 test('suspended and archived restaurants are left off the map and their pages', function () {

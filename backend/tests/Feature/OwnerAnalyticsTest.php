@@ -82,7 +82,7 @@ test('analytics count the owner’s restaurant engagement in the period', functi
         ->assertJsonPath('data.top_menu_items', [['id' => $dish->id, 'name' => 'Pecho meal', 'clicks' => 1]]);
 
     $sources = collect($response->json('data.sources'))->pluck('total', 'source');
-    expect($sources->all())->toBe(['discover' => 0, 'chatbot' => 1, 'map' => 2, 'restaurant_page' => 1, 'favorites' => 0])
+    expect($sources->all())->toBe(['discover' => 0, 'chatbot' => 1, 'map' => 2, 'restaurant_page' => 1, 'favorites' => 0, 'browse' => 0])
         ->and($quiet->interactions()->count())->toBe(0);
 });
 

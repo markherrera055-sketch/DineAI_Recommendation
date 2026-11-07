@@ -255,10 +255,37 @@ class Restaurant extends Model
     }
 
     /**
+     * Restaurants tagged with the category, or serving an available dish in it.
+     *
      * @param  Builder<self>  $query
      */
     public function scopeInCategory(Builder $query, string $slug): void
     {
-        $query->whereHas('categories', fn (Builder $categories) => $categories->where('slug', $slug));
+        $query->where(fn (Builder $match) => $match
+            ->whereHas('categories', fn (Builder $categories) => $categories->where('slug', $slug))
+            ->orWhereHas('menuItems', fn (Builder $items) => $items
+                ->available()
+                ->whereHas('category', fn (Builder $category) => $category->where('slug', $slug))));
+    }
+
+    /**
+     * Matches the restaurant's name, cuisine, description, address, food categories,
+     * or the name and description of its available dishes.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        $like = '%'.addcslashes($term, '%_\\').'%';
+
+        $query->where(fn (Builder $match) => $match
+            ->where('restaurants.name', 'like', $like)
+            ->orWhere('restaurants.cuisine', 'like', $like)
+            ->orWhere('restaurants.description', 'like', $like)
+            ->orWhere('restaurants.address', 'like', $like)
+            ->orWhereHas('categories', fn (Builder $categories) => $categories->where('name', 'like', $like))
+            ->orWhereHas('menuItems', fn (Builder $items) => $items
+                ->available()
+                ->where(fn (Builder $dish) => $dish->where('name', 'like', $like)->orWhere('description', 'like', $like))));
     }
 }

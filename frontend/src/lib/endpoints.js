@@ -14,6 +14,14 @@ function uploadImage(path, file) {
   return unwrap(api.post(path, body, { headers: { 'Content-Type': 'multipart/form-data' } }));
 }
 
+export const customerApi = {
+  addFavorite: (restaurantId) => unwrap(api.put(`/api/customer/restaurants/${restaurantId}/favorite`)),
+  removeFavorite: (restaurantId) => unwrap(api.delete(`/api/customer/restaurants/${restaurantId}/favorite`)),
+  saveReview: (restaurantId, review) => unwrap(api.put(`/api/customer/restaurants/${restaurantId}/review`, review)),
+  deleteReview: (restaurantId) => unwrap(api.delete(`/api/customer/restaurants/${restaurantId}/review`)),
+  reportReview: (reviewId, report) => unwrap(api.post(`/api/customer/reviews/${reviewId}/report`, report)),
+};
+
 export const ownerApi = {
   saveRestaurant: (profile) => unwrap(api.put('/api/owner/restaurant', profile)),
   saveCategories: (categories) => unwrap(api.put('/api/owner/restaurant/categories', { categories })),
@@ -48,4 +56,29 @@ export const adminApi = {
   unhideReview: (id) => unwrap(api.patch(`/api/admin/reviews/${id}/unhide`)),
   dismissReports: (id) => unwrap(api.patch(`/api/admin/reviews/${id}/dismiss-reports`)),
   removeReview: (id) => unwrap(api.delete(`/api/admin/reviews/${id}`)),
+};
+
+/**
+ * Record a customer engagement event (restaurant view, dish click, recommendation click).
+ * Fire-and-forget: analytics must never break the page, so failures are ignored.
+ */
+export function trackInteraction({ restaurantId, type, source, menuItemId }) {
+  api
+    .post('/api/customer/interactions', {
+      restaurant_id: restaurantId,
+      type,
+      source: source ?? null,
+      ...(menuItemId ? { menu_item_id: menuItemId } : {}),
+    })
+    .catch(() => {});
+}
+
+/** Mirrors App\Enums\InteractionSource values the frontend sends. */
+export const SOURCES = {
+  discover: 'discover',
+  chatbot: 'chatbot',
+  map: 'map',
+  restaurantPage: 'restaurant_page',
+  favorites: 'favorites',
+  browse: 'browse',
 };

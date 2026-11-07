@@ -12,8 +12,10 @@ test('customers can open customer screens, which return database records', funct
     $this->actingAs(User::factory()->create())
         ->getJson($uri)
         ->assertOk()
+        ->assertJsonMissingPath('is_sample')
         ->assertJsonStructure([$path]);
 })->with([
+    ['/api/customer/restaurants', 'data'],
     ['/api/customer/restaurants/1', 'restaurant'],
     ['/api/customer/favorites', 'data'],
 ]);
@@ -58,6 +60,7 @@ test('restaurant owners cannot open customer or administrator screens', function
 })->with([
     '/api/customer/discover',
     '/api/customer/chatbot',
+    '/api/customer/restaurants',
     '/api/customer/restaurants/1',
     '/api/admin/dashboard',
     '/api/admin/restaurants',

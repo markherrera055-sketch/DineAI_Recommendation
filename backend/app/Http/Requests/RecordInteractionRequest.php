@@ -32,7 +32,7 @@ class RecordInteractionRequest extends FormRequest
     {
         return [
             'restaurant_id' => ['required', 'integer'],
-            'type' => ['required', Rule::enum(InteractionType::class)],
+            'type' => ['required', Rule::enum(InteractionType::class)->only(InteractionType::clientReportable())],
             'source' => ['nullable', Rule::enum(InteractionSource::class)],
             'menu_item_id' => [
                 Rule::requiredIf($this->input('type') === InteractionType::MenuItemClick->value),

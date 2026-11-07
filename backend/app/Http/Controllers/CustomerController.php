@@ -24,7 +24,7 @@ class CustomerController extends Controller
 
     /**
      * A listed restaurant's public page. Hidden, suspended and archived restaurants
-     * respond as if they didn't exist; there is no sample-data fallback.
+     * respond as if they didn't exist.
      */
     public function restaurant(int $id): JsonResponse
     {
@@ -40,7 +40,6 @@ class CustomerController extends Controller
         abort_if($restaurant === null, 404, 'Restaurant not found.');
 
         return response()->json([
-            'is_sample' => false,
             'restaurant' => (new RestaurantDetailsResource($restaurant))->resolve(),
         ]);
     }

@@ -13,6 +13,7 @@ use App\Http\Controllers\OwnerRestaurantCategoryController;
 use App\Http\Controllers\OwnerRestaurantController;
 use App\Http\Controllers\OwnerReviewController;
 use App\Http\Controllers\OwnerRoiRecordController;
+use App\Http\Controllers\RestaurantBrowseController;
 use App\Http\Controllers\RestaurantController;
 use App\Http\Controllers\RestaurantMapController;
 use App\Http\Controllers\ReviewController;
@@ -52,6 +53,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
             Route::get('/discover', [CustomerController::class, 'discover'])->name('discover');
             Route::get('/chatbot', [CustomerController::class, 'chatbot'])->name('chatbot');
+
+            Route::get('/restaurants', [RestaurantBrowseController::class, 'index'])->name('restaurants.index');
             Route::get('/restaurants/{id}', [CustomerController::class, 'restaurant'])
                 ->whereNumber('id')
                 ->name('restaurants.show');

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InteractionType;
 use App\Http\Requests\SaveReviewRequest;
 use App\Http\Resources\ReviewResource;
 use App\Models\Restaurant;
+use App\Services\InteractionRecorder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -47,7 +49,7 @@ class ReviewController extends Controller
     /**
      * Create the customer's review, or replace their rating and comment if they already reviewed.
      */
-    public function update(SaveReviewRequest $request, int $id): JsonResponse
+    public function update(SaveReviewRequest $request, InteractionRecorder $recorder, int $id): JsonResponse
     {
         $restaurant = Restaurant::findListedOrFail($id);
         $user = $request->user();
@@ -56,6 +58,10 @@ class ReviewController extends Controller
             ?? $restaurant->reviews()->make()->user()->associate($user);
 
         $review->fill($request->validated())->save();
+
+        if ($review->wasRecentlyCreated) {
+            $recorder->record($user, InteractionType::ReviewPosted, $restaurant);
+        }
 
         return (new ReviewResource($review->load('user')))
             ->additional([

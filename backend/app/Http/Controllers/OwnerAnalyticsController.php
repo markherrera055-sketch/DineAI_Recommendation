@@ -107,7 +107,7 @@ class OwnerAnalyticsController extends Controller
      */
     private static function countsByType(array $totals): array
     {
-        return collect(InteractionType::cases())
+        return collect(InteractionType::engagement())
             ->mapWithKeys(fn (InteractionType $type) => [$type->value.'s' => (int) ($totals[$type->value] ?? 0)])
             ->all();
     }
