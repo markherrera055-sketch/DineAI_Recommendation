@@ -86,6 +86,17 @@ export default function UserMenu({ className }) {
               Food preferences
             </Link>
           )}
+          {(user.role === ROLES.customer || user.role === ROLES.restaurantOwner) && user.status === 'approved' && (
+            <Link
+              to={user.role === ROLES.customer ? '/account' : '/owner/account'}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-canvas"
+            >
+              <GearIcon size={16} className="text-forest" />
+              Account settings
+            </Link>
+          )}
           {user.role === ROLES.admin && (
             <Link
               to="/admin/account"

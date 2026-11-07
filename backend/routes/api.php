@@ -14,6 +14,7 @@ use App\Http\Controllers\OwnerRestaurantCategoryController;
 use App\Http\Controllers\OwnerRestaurantController;
 use App\Http\Controllers\OwnerReviewController;
 use App\Http\Controllers\OwnerRoiRecordController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RestaurantBrowseController;
 use App\Http\Controllers\RestaurantController;
 use App\Http\Controllers\RestaurantMapController;
@@ -45,6 +46,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('approved')->group(function () {
         Route::get('/food-categories', [FoodCategoryController::class, 'index'])->name('food-categories.index');
         Route::get('/restaurants/map', [RestaurantMapController::class, 'index'])->name('restaurants.map');
+
+        // Customers' and owners' own account details. Administrators use /admin/account.
+        Route::middleware(['role:customer,restaurant_owner', 'throttle:20,1'])->prefix('user')->name('user.')->group(function () {
+            Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+            Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
+        });
 
         Route::middleware('role:customer')->prefix('user/preferences')->name('user.preferences.')->group(function () {
             Route::get('/', [UserPreferenceController::class, 'show'])->name('show');

@@ -23,6 +23,11 @@ export const customerApi = {
   sendChatMessage: (message) => unwrap(api.post('/api/customer/chatbot/messages', { message })),
 };
 
+export const accountApi = {
+  updateProfile: (details) => unwrap(api.put('/api/user/profile', details)),
+  updatePassword: (passwords) => unwrap(api.put('/api/user/password', passwords)),
+};
+
 export const ownerApi = {
   saveRestaurant: (profile) => unwrap(api.put('/api/owner/restaurant', profile)),
   saveCategories: (categories) => unwrap(api.put('/api/owner/restaurant/categories', { categories })),

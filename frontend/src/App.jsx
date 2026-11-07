@@ -5,6 +5,7 @@ import CustomerLayout from './components/layout/CustomerLayout';
 import OwnerLayout from './components/layout/OwnerLayout';
 import { LoadingPanel } from './components/ui/PageStates';
 import { ROLES } from './lib/roles';
+import AccountSettings from './pages/AccountSettings';
 import AccountStatus from './pages/AccountStatus';
 import AdminAccount from './pages/admin/AdminAccount';
 import Accounts from './pages/admin/Accounts';
@@ -86,6 +87,7 @@ export default function App() {
                 <Route path="restaurants" element={<Restaurants />} />
                 <Route path="restaurants/:id" element={<RestaurantDetails />} />
                 <Route path="favorites" element={<Favorites />} />
+                <Route path="account" element={<AccountSettings />} />
               </Route>
             </Route>
           </Route>
@@ -99,6 +101,7 @@ export default function App() {
               <Route path="restaurant" element={<MyRestaurant />} />
               <Route path="reviews" element={<OwnerReviews />} />
               <Route path="performance" element={<Performance />} />
+              <Route path="account" element={<AccountSettings />} />
             </Route>
           </Route>
         </Route>
