@@ -103,11 +103,23 @@ class Restaurant extends Model
     }
 
     /**
+     * Every review, including ones hidden by moderators.
+     *
      * @return HasMany<Review, $this>
      */
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    /**
+     * Reviews customers can see and that count toward the rating.
+     *
+     * @return HasMany<Review, $this>
+     */
+    public function visibleReviews(): HasMany
+    {
+        return $this->reviews()->whereNull('hidden_at');
     }
 
     /**
@@ -128,12 +140,13 @@ class Restaurant extends Model
 
     /**
      * Average rating, number of reviews, and how many reviews gave each star rating.
+     * Hidden (moderated) reviews are not counted.
      *
      * @return array{average: float|null, count: int, distribution: array<int, int>}
      */
     public function ratingSummary(): array
     {
-        $totals = $this->reviews()->toBase()
+        $totals = $this->visibleReviews()->toBase()
             ->selectRaw('rating, count(*) as total')
             ->groupBy('rating')
             ->pluck('total', 'rating');

@@ -16,6 +16,7 @@ use App\Http\Controllers\OwnerRoiRecordController;
 use App\Http\Controllers\RestaurantController;
 use App\Http\Controllers\RestaurantMapController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewReportController;
 use App\Http\Controllers\UserPreferenceController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +63,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/restaurants/{id}/reviews', [ReviewController::class, 'index'])->whereNumber('id')->name('reviews.index');
             Route::put('/restaurants/{id}/review', [ReviewController::class, 'update'])->whereNumber('id')->middleware('throttle:20,1')->name('reviews.update');
             Route::delete('/restaurants/{id}/review', [ReviewController::class, 'destroy'])->whereNumber('id')->name('reviews.destroy');
+            Route::post('/reviews/{id}/report', [ReviewReportController::class, 'store'])->whereNumber('id')->middleware('throttle:10,1')->name('reviews.report');
 
             Route::post('/interactions', [CustomerInteractionController::class, 'store'])->middleware('throttle:120,1')->name('interactions.store');
         });
@@ -138,6 +140,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/activity-logs', [Admin\ActivityLogController::class, 'index'])->name('activity-logs.index');
 
             Route::get('/reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');
+            Route::patch('/reviews/{id}/hide', [Admin\ReviewController::class, 'hide'])->whereNumber('id')->name('reviews.hide');
+            Route::patch('/reviews/{id}/unhide', [Admin\ReviewController::class, 'unhide'])->whereNumber('id')->name('reviews.unhide');
+            Route::patch('/reviews/{id}/dismiss-reports', [Admin\ReviewController::class, 'dismissReports'])->whereNumber('id')->name('reviews.dismiss-reports');
             Route::delete('/reviews/{id}', [Admin\ReviewController::class, 'destroy'])->whereNumber('id')->name('reviews.destroy');
         });
     });

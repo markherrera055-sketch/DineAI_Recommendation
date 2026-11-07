@@ -12,23 +12,33 @@ use Illuminate\Http\Response;
 
 /**
  * Customer ratings and reviews of listed restaurants. Each customer has at most one
- * review per restaurant, always saved for the signed-in user.
+ * review per restaurant, always saved for the signed-in user, so nobody can change
+ * another customer's review by changing an id.
+ *
+ * Reviews hidden by a moderator are left out of the list and the rating; their author
+ * still sees their own review, marked as hidden.
  */
 class ReviewController extends Controller
 {
     private const PER_PAGE = 10;
 
     /**
-     * The restaurant's reviews, newest first, with its rating summary and the customer's own review.
+     * The restaurant's visible reviews, newest first, with its rating summary and the customer's own review.
      */
     public function index(Request $request, int $id): AnonymousResourceCollection
     {
         $restaurant = Restaurant::findListedOrFail($id);
-        $myReview = $restaurant->reviews()->with('user')->where('user_id', $request->user()->id)->first();
+        $customer = $request->user();
+        $myReview = $restaurant->reviews()->with('user')->where('user_id', $customer->id)->first();
 
-        return ReviewResource::collection(
-            $restaurant->reviews()->with('user')->latest()->latest('id')->paginate(self::PER_PAGE),
-        )->additional([
+        $reviews = $restaurant->visibleReviews()
+            ->with('user')
+            ->withExists(['reports as reported_by_me' => fn ($reports) => $reports->where('user_id', $customer->id)])
+            ->latest()
+            ->latest('id')
+            ->paginate(self::PER_PAGE);
+
+        return ReviewResource::collection($reviews)->additional([
             'summary' => $restaurant->ratingSummary(),
             'my_review' => $myReview ? new ReviewResource($myReview) : null,
         ]);

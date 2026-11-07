@@ -14,6 +14,7 @@ import AdminFoodCategories from './pages/admin/AdminFoodCategories';
 import AdminMenuItems from './pages/admin/AdminMenuItems';
 import AdminRestaurantDetails from './pages/admin/AdminRestaurantDetails';
 import AdminRestaurants from './pages/admin/AdminRestaurants';
+import AdminReviews from './pages/admin/AdminReviews';
 import ApplicationDetails from './pages/admin/ApplicationDetails';
 import Applications from './pages/admin/Applications';
 import Login from './pages/auth/Login';
@@ -27,6 +28,7 @@ import NotFound from './pages/NotFound';
 import Dashboard from './pages/owner/Dashboard';
 import Insights from './pages/owner/Insights';
 import MyRestaurant from './pages/owner/MyRestaurant';
+import OwnerReviews from './pages/owner/Reviews';
 import { GuestOnly, RequireApproved, RequirePreferences, RequireRole, RequireUser } from './routes/guards';
 
 // Leaflet is only downloaded when the map is opened.
@@ -89,6 +91,7 @@ export default function App() {
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="insights" element={<Insights />} />
               <Route path="restaurant" element={<MyRestaurant />} />
+              <Route path="reviews" element={<OwnerReviews />} />
             </Route>
           </Route>
         </Route>
@@ -102,6 +105,7 @@ export default function App() {
               <Route path="restaurants" element={<AdminRestaurants />} />
               <Route path="restaurants/:id" element={<AdminRestaurantDetails />} />
               <Route path="menu-items" element={<AdminMenuItems />} />
+              <Route path="reviews" element={<AdminReviews />} />
               <Route path="customers" element={<Accounts key="customers" role={ROLES.customer} />} />
               <Route path="owners" element={<Accounts key="owners" role={ROLES.restaurantOwner} />} />
               <Route path="food-categories" element={<AdminFoodCategories />} />

@@ -44,4 +44,8 @@ export const adminApi = {
   deleteMenuItemImage: (id) => unwrap(api.delete(`/api/admin/menu-items/${id}/image`)),
   saveCategory: (id, name) => unwrap(id ? api.put(`/api/admin/food-categories/${id}`, { name }) : api.post('/api/admin/food-categories', { name })),
   deleteCategory: (id) => unwrap(api.delete(`/api/admin/food-categories/${id}`)),
+  hideReview: (id, reason) => unwrap(api.patch(`/api/admin/reviews/${id}/hide`, { reason })),
+  unhideReview: (id) => unwrap(api.patch(`/api/admin/reviews/${id}/unhide`)),
+  dismissReports: (id) => unwrap(api.patch(`/api/admin/reviews/${id}/dismiss-reports`)),
+  removeReview: (id) => unwrap(api.delete(`/api/admin/reviews/${id}`)),
 };

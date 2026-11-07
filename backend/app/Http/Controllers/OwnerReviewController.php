@@ -23,7 +23,7 @@ class OwnerReviewController extends Controller
 
         abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
 
-        $reviews = $restaurant->reviews()
+        $reviews = $restaurant->visibleReviews()
             ->with('user')
             ->when($filters['rating'] ?? null, fn ($query, int $rating) => $query->where('rating', $rating))
             ->latest()
