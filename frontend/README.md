@@ -16,22 +16,23 @@ Open the app at **http://localhost:5173** (not `127.0.0.1`) so the session cooki
 
 ## Explore Map
 
-The map (`src/components/map/DistrictMap.jsx`) is 2D Leaflet by default, with a lazy-loaded
-3D view built on MapLibre GL. All map types need no keys:
+The map (`src/components/map/DistrictMap.jsx`) is built on Leaflet and needs no API keys:
 
-| Map type  | Tiles                                            |
-| --------- | ------------------------------------------------ |
-| Roadmap   | OpenStreetMap                                    |
-| Satellite | Esri World Imagery                               |
-| Hybrid    | Esri World Imagery + Esri roads and place labels |
-| Terrain   | OpenTopoMap                                      |
+| Base map  | Tiles                                                |
+| --------- | ---------------------------------------------------- |
+| Map       | OpenStreetMap (slightly desaturated so pins stand out) |
+| Satellite | Esri World Imagery + Esri roads and place labels       |
 
-The 3D view adds AWS Terrain Tiles (elevation) and OpenFreeMap building heights.
+**Your location and distances.** "Use My Current Location" asks the browser for permission and
+then follows the device's GPS position (`src/hooks/useGeolocation.js`). The distance from the
+customer to each restaurant is calculated in the browser from the restaurant's stored
+`latitude`/`longitude` with the Haversine formula (`src/lib/geo.js`). It is a **straight-line**
+distance, not a road or travel distance, and the UI labels it that way. The customer's position
+is never sent to the server.
 
-**Street View** uses Google's Maps JavaScript API and is off until `VITE_GOOGLE_MAPS_API_KEY`
-is set in `.env`. It needs a Google Cloud project with billing enabled and the
-*Maps JavaScript API* turned on. The key reaches the browser by design, so restrict it to that
-API and to your site's HTTP referrers. Never commit `.env`.
+Browsers only allow location access on secure origins: `https://…` or `http://localhost`.
+Opening the app from another HTTP address (e.g. a LAN IP on a phone) shows an explanation
+instead of asking for location.
 
 ## Scripts
 

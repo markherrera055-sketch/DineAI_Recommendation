@@ -1,10 +1,14 @@
 import { Link } from 'react-router';
 import { cn } from '../../lib/cn';
+import { formatDistance, formatDuration } from '../../lib/geo';
 import { formatPriceRange, restaurantTags } from '../../lib/restaurants';
 import { ArrowRightIcon, MapPinIcon } from '../ui/Icons';
 
-/** A restaurant in the Explore Map results. Selecting it highlights its pin on the map. */
-export default function RestaurantListItem({ restaurant, selected, onSelect, ref }) {
+/**
+ * A restaurant in the Explore Map results. Selecting it focuses its pin on the map.
+ * `road` is `{ distance, duration }` by road from the customer (from the routing service), when known.
+ */
+export default function RestaurantListItem({ restaurant, selected, road, onSelect, ref }) {
   const tags = restaurantTags(restaurant);
   const priceRange = formatPriceRange(restaurant.price_range);
 
@@ -28,10 +32,17 @@ export default function RestaurantListItem({ restaurant, selected, onSelect, ref
               {restaurant.address}
             </span>
           )}
+          {road && (
+            <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-gps-soft px-2.5 py-1 text-[12px] font-semibold text-gps-deep">
+              <span className="size-2 rounded-full bg-gps" aria-hidden="true" />
+              {formatDistance(road.distance)} by road
+              <span className="font-normal text-muted">· about {formatDuration(road.duration)} drive</span>
+            </span>
+          )}
         </button>
         <div className="flex items-center justify-between px-4 pb-3.5">
           <span className="text-[12px] font-medium text-tangerine">{selected ? 'Shown on map' : 'Tap to show on map'}</span>
-          <Link to={`/restaurants/${restaurant.id}`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline">
+          <Link to={`/restaurants/${restaurant.id}`} state={{ source: 'map' }} className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline">
             View details <ArrowRightIcon size={13} />
           </Link>
         </div>

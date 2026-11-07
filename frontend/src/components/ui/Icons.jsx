@@ -165,34 +165,6 @@ export function ResetIcon(props) {
   );
 }
 
-export function LayersIcon(props) {
-  return (
-    <Svg {...props}>
-      <path d="m12 3 9 5-9 5-9-5 9-5z" />
-      <path d="m3 13 9 5 9-5" />
-    </Svg>
-  );
-}
-
-export function CubeIcon(props) {
-  return (
-    <Svg {...props}>
-      <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3z" />
-      <path d="M4 7.5 12 12l8-4.5M12 12v9" />
-    </Svg>
-  );
-}
-
-export function StreetViewIcon(props) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="4.5" r="2" />
-      <path d="M9.5 15.5v-5a2.5 2.5 0 0 1 5 0v5M10.5 15.5l.5 5h2l.5-5" />
-      <path d="M7.5 17.5C4.8 18 3 18.8 3 19.7 3 21 7 22 12 22s9-1 9-2.3c0-.9-1.8-1.7-4.5-2.2" />
-    </Svg>
-  );
-}
-
 export function XIcon(props) {
   return (
     <Svg {...props}>
@@ -205,51 +177,6 @@ export function PlusIcon(props) {
   return (
     <Svg {...props}>
       <path d="M12 5v14M5 12h14" />
-    </Svg>
-  );
-}
-
-export function MinusIcon(props) {
-  return (
-    <Svg {...props}>
-      <path d="M5 12h14" />
-    </Svg>
-  );
-}
-
-export function RotateIcon({ direction = 'left', ...props }) {
-  return (
-    <Svg {...props}>
-      {direction === 'left' ? (
-        <>
-          <path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5" />
-          <path d="M4 4v4.5h4.5" />
-        </>
-      ) : (
-        <>
-          <path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5" />
-          <path d="M20 4v4.5h-4.5" />
-        </>
-      )}
-    </Svg>
-  );
-}
-
-export function TiltIcon(props) {
-  return (
-    <Svg {...props}>
-      <path d="M7 6h10l4 12H3L7 6z" />
-      <path d="M12 6v12M5 12h14" />
-    </Svg>
-  );
-}
-
-/** Compass needle; the north half is filled. */
-export function CompassIcon(props) {
-  return (
-    <Svg {...props}>
-      <path d="M12 2.5 15 12H9l3-9.5z" fill="currentColor" />
-      <path d="M9 12h6l-3 9.5L9 12z" />
     </Svg>
   );
 }
@@ -311,6 +238,17 @@ export function ClockIcon(props) {
     <Svg {...props}>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3 2" />
+    </Svg>
+  );
+}
+
+/** GPS "locate me" crosshair. */
+export function LocateIcon(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="7" />
+      <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
     </Svg>
   );
 }

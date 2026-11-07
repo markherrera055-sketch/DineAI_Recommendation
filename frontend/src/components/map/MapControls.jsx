@@ -24,7 +24,7 @@ export function MapControlButton({ icon: Icon, label, active = false, iconOnly =
   );
 }
 
-/** A short message floating over the map, e.g. Street View guidance or "no imagery here". */
+/** A short message floating over the map, e.g. a location problem or loading state. */
 export function MapNotice({ tone = 'info', children, onDismiss, dismissLabel = 'Dismiss' }) {
   return (
     <div

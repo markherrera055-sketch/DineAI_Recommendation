@@ -1,8 +1,7 @@
-/* Map library styles get their own layers so Tailwind utilities still win inside map popups. */
-@layer theme, base, leaflet, maplibre, components, utilities;
+/* Leaflet styles get their own layer so Tailwind utilities still win inside map popups. */
+@layer theme, base, leaflet, components, utilities;
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css' layer(leaflet);
-@import 'maplibre-gl/dist/maplibre-gl.css' layer(maplibre);
 
 /* DineAI design tokens — sampled from the reference mockups. */
 @theme {
@@ -23,6 +22,16 @@
   --color-line: #dfe7de;
   --color-danger: #b42318;
   --color-danger-soft: #fef3f2;
+
+  /* Customer GPS location on the maps. */
+  --color-gps: #2563eb;
+  --color-gps-deep: #1d4ed8;
+  --color-gps-soft: #eff6ff;
+
+  /* Road route on the Explore Map (ROUTE_STYLE in DistrictLeafletMap.jsx). The deeper shade keeps
+     white text on the distance label readable. */
+  --color-route: #e53935;
+  --color-route-deep: #c62828;
 }
 
 @layer base {
@@ -74,11 +83,11 @@
     filter: drop-shadow(0 2px 3px rgb(31 43 37 / 0.35));
   }
 
-  .dineai-pin--default path {
+  .dineai-pin--default .dineai-pin__body {
     fill: var(--color-forest);
   }
 
-  .dineai-pin--selected path {
+  .dineai-pin--selected .dineai-pin__body {
     fill: var(--color-tangerine);
   }
 
@@ -93,41 +102,114 @@
     line-height: 1.4;
   }
 
-  /* Street View: picking a spot on either map. */
-  .dineai-picking .leaflet-container,
-  .dineai-picking .leaflet-interactive {
-    cursor: crosshair;
+  /* Leaflet adds paragraph margins inside popups; spacing here comes from utilities instead. */
+  .dineai-popup .leaflet-popup-content p {
+    margin: 0;
   }
 
-  /* 3D (MapLibre) map: pins are buttons, labels let clicks through. */
-  .maplibregl-map {
-    font-family: inherit;
+  /* Softer street map so pins, the customer's dot and the distance line stand out. */
+  .dineai-tiles-soft {
+    filter: saturate(0.55) brightness(1.04) contrast(0.95);
   }
 
-  .dineai-pin-3d {
-    display: block;
-    padding: 0;
-    background: none;
+  /* The customer's GPS position: blue dot with a pulsing halo. */
+  .dineai-me {
+    position: relative;
+  }
+
+  .dineai-me__dot,
+  .dineai-me__pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+  }
+
+  .dineai-me__dot {
+    inset: 3px;
+    background: var(--color-gps);
+    border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgb(31 43 37 / 0.45);
+  }
+
+  .dineai-me__pulse {
+    background: var(--color-gps);
+    opacity: 0.35;
+    animation: dineai-pulse 2s ease-out infinite;
+  }
+
+  @keyframes dineai-pulse {
+    from {
+      transform: scale(0.8);
+      opacity: 0.45;
+    }
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dineai-me__pulse {
+      animation: none;
+      transform: scale(1.6);
+      opacity: 0.2;
+    }
+  }
+
+  /* Distance label at the middle of the customer-to-restaurant line. */
+  .leaflet-tooltip.dineai-distance-label {
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    background: var(--color-route-deep);
+    border: 1.5px solid #fff;
+    border-radius: 9999px;
+    box-shadow: 0 1px 3px rgb(31 43 37 / 0.2);
+  }
+
+  .leaflet-tooltip.dineai-distance-label::before {
+    display: none;
+  }
+
+  .leaflet-tooltip.dineai-map-tooltip {
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-ink);
+    border-color: var(--color-line);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(31 43 37 / 0.15);
+  }
+
+  /* Cleaner Leaflet zoom buttons that match the other map controls. */
+  .leaflet-touch .leaflet-bar {
     border: 0;
-    cursor: pointer;
+    border-radius: 10px;
+    box-shadow:
+      0 4px 6px -1px rgb(31 43 37 / 0.1),
+      0 0 0 1px var(--color-line);
   }
 
-  .dineai-muni-label-3d {
-    pointer-events: none;
+  .leaflet-touch .leaflet-bar a {
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    color: var(--color-forest);
   }
 
-  .dineai-popup .maplibregl-popup-content {
-    padding: 14px 16px;
-    border-radius: 14px;
-    box-shadow: 0 10px 30px rgb(31 43 37 / 0.18);
-    line-height: 1.4;
+  .leaflet-touch .leaflet-bar a:first-child {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
   }
 
-  .dineai-popup .maplibregl-popup-close-button {
-    width: 26px;
-    height: 26px;
-    font-size: 18px;
-    color: var(--color-muted);
-    border-radius: 0 14px 0 8px;
+  .leaflet-touch .leaflet-bar a:last-child {
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+
+  .leaflet-container .leaflet-control-attribution {
+    font-size: 10px;
   }
 }
