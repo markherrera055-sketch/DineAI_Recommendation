@@ -10,3 +10,9 @@ export function formatDate(iso) {
 export function formatDateTime(iso) {
   return iso ? dateTimeFormat.format(new Date(iso)) : '—';
 }
+
+/** "Nov 7" from "2026-11-07" without timezone shifts. */
+export function shortDay(date) {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+}

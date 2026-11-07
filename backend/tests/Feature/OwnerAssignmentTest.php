@@ -77,6 +77,7 @@ test('the owner sees the assigned restaurant after signing in', function () {
         ->assertJsonPath('data.restaurant.name', 'Kusina ni Rosa');
 
     $this->getJson('/api/user')->assertJsonPath('data.restaurant.id', $restaurant->id);
+    $this->getJson('/api/owner/dashboard')->assertOk()->assertJsonPath('data.restaurant.id', $restaurant->id);
     $this->getJson('/api/owner/restaurant')->assertOk()->assertJsonPath('data.id', $restaurant->id);
 });
 

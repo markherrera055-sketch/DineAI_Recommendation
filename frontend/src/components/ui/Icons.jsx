@@ -295,6 +295,14 @@ export function ImageIcon(props) {
   );
 }
 
+export function ChartIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </Svg>
+  );
+}
+
 export function UtensilsIcon(props) {
   return (
     <Svg {...props}>

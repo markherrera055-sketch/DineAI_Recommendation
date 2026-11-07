@@ -93,6 +93,35 @@ test('owners see why a suspended restaurant is hidden, and archived ones are loc
     $this->actingAs($this->owner)->putJson('/api/owner/restaurant', [
         'name' => 'X', 'description' => 'X', 'municipality' => 'roxas', 'address' => 'X', 'contact_number' => '0917 111 2222',
     ])->assertConflict();
+    $this->actingAs($this->owner)->getJson('/api/owner/insights')->assertConflict();
+});
+
+test('the owner dashboard shows only the owner’s own data', function () {
+    MenuItem::factory()->for($this->restaurant)->create(['is_available' => true]);
+    MenuItem::factory()->for($this->restaurant)->create(['is_available' => false]);
+    $dish = MenuItem::factory()->for($this->restaurant)->create(['name' => 'Best seller']);
+    CustomerInteraction::factory()->for($this->restaurant)->create(['type' => 'menu_item_click', 'menu_item_id' => $dish->id]);
+    CustomerInteraction::factory()->for($this->otherRestaurant)->create(['type' => 'restaurant_view']);
+
+    $local = User::factory()->create();
+    $preference = $local->preference()->create(['budget_range' => '100_200', 'preferred_location' => 'roxas', 'is_completed' => true]);
+    $preference->categories()->sync(FoodCategory::where('slug', 'seafood')->pluck('id'));
+
+    $this->actingAs($this->owner)->getJson('/api/owner/dashboard')
+        ->assertOk()
+        ->assertJsonPath('data.restaurant.id', $this->restaurant->id)
+        ->assertJsonPath('data.menu', ['total' => 3, 'available' => 2, 'unavailable' => 1])
+        ->assertJsonPath('data.engagement_30d.restaurant_views', 0)
+        ->assertJsonPath('data.popular_menu_items.0.name', 'Best seller')
+        ->assertJsonPath('data.preference_insights.customers', 1)
+        ->assertJsonPath('data.preference_insights.categories.0.name', 'Seafood')
+        ->assertJsonPath('data.preference_insights.categories.0.served', false);
+
+    $this->actingAs($this->owner)->getJson('/api/owner/insights')
+        ->assertOk()
+        ->assertJsonCount(6, 'data.rating_trend')
+        ->assertJsonCount(8, 'data.favorites_trend')
+        ->assertJsonPath('data.local_budget_preferences.1.customers', 1);
 });
 
 test('pending, rejected and suspended owners cannot use management functions', function (string $state) {

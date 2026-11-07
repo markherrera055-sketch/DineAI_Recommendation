@@ -1,131 +1,168 @@
 import { Link } from 'react-router';
-import Badge, { SampleTag } from '../../components/ui/Badge';
+import RestaurantStatusBanner from '../../components/owner/RestaurantStatusBanner';
+import Button from '../../components/ui/Button';
 import Card, { CardTitle } from '../../components/ui/Card';
-import { ArrowRightIcon } from '../../components/ui/Icons';
+import EmptyState from '../../components/ui/EmptyState';
+import { ArrowRightIcon, StoreIcon } from '../../components/ui/Icons';
 import { MetricCard, ProgressBar } from '../../components/ui/Metric';
 import { ErrorPanel, LoadingPanel, PageHeader } from '../../components/ui/PageStates';
-import { useNotice } from '../../context/NoticeContext';
-import { useSampleData } from '../../hooks/useSampleData';
-import { cn } from '../../lib/cn';
-
-function EngagementChart({ days }) {
-  const max = Math.max(...days.map((day) => day.value));
-  const summary = days.map((day) => `${day.label} ${day.value}`).join(', ');
-
-  return (
-    <figure className="mt-6 max-w-[600px]">
-      <div role="img" aria-label={`Sample engagement for the last 7 days: ${summary}.`} className="grid h-[220px] grid-cols-7 items-end border-b border-line px-2 sm:px-4">
-        {days.map((day, index) => (
-          <div key={day.label} className="flex h-full items-end justify-center">
-            <div
-              title={`${day.label}: ${day.value} (sample)`}
-              className={cn('w-[26px] rounded-[4px] sm:w-[34px]', index === days.length - 1 ? 'bg-forest' : 'bg-sage')}
-              style={{ height: `${(day.value / max) * 100}%` }}
-            />
-          </div>
-        ))}
-      </div>
-      <div className="grid grid-cols-7 px-2 pt-3 sm:px-4" aria-hidden="true">
-        {days.map((day) => (
-          <span key={day.label} className="text-center text-xs text-muted">
-            {day.day}
-          </span>
-        ))}
-      </div>
-    </figure>
-  );
-}
-
-function MenuPerformance({ items }) {
-  const scale = Math.max(...items.map((item) => item.clicks)) * 1.25;
-
-  return (
-    <ul className="mt-6 space-y-[18px]">
-      {items.map((item) => (
-        <li key={item.name}>
-          <p className="text-sm font-semibold">{item.name}</p>
-          <div className="mt-1 flex items-center gap-3">
-            <ProgressBar percent={(item.clicks / scale) * 100} label={`${item.name}: ${item.clicks} clicks`} className="h-2 flex-1" />
-            <span className="w-[62px] shrink-0 -translate-y-1 text-xs text-muted">{item.clicks} clicks</span>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { StarDisplay } from '../../components/ui/StarRating';
+import { useApiData } from '../../hooks/useApiData';
+import { formatDate } from '../../lib/format';
+import { formatPrice } from '../../lib/restaurants';
 
 export default function Dashboard() {
-  const { notifyPreview } = useNotice();
-  const { data, error, isLoading } = useSampleData('/api/owner/dashboard');
+  const { data, error, isLoading } = useApiData('/api/owner/dashboard');
 
-  const quickActions = [
-    { title: 'Menu management', description: 'Update prices and availability', onClick: () => notifyPreview('Menu management') },
-    { title: 'Customer feedback', description: 'Review ratings and comments', onClick: () => notifyPreview('Customer feedback') },
-    { title: 'Performance & ROI', description: 'Measure engagement and business results', to: '/owner/insights' },
-  ];
+  if (isLoading && !data) return <LoadingPanel />;
+  if (error && !data) return <ErrorPanel error={error} />;
+
+  const dashboard = data.data;
+  const restaurant = dashboard.restaurant;
+
+  if (!restaurant) {
+    return (
+      <>
+        <PageHeader title="Owner dashboard" subtitle="Your restaurant’s performance on DineAI." />
+        <EmptyState
+          className="mt-7"
+          icon={StoreIcon}
+          title="No restaurant assigned yet"
+          message="A DineAI administrator links your account to your restaurant. Once it’s assigned, its details, menu and performance appear here automatically."
+        />
+      </>
+    );
+  }
+
+  if (restaurant.is_archived) {
+    return (
+      <>
+        <PageHeader title={restaurant.name} subtitle="Owner dashboard" />
+        <RestaurantStatusBanner restaurant={restaurant} className="mt-7" />
+      </>
+    );
+  }
+
+  const engagement = dashboard.engagement_30d;
+  const maxClicks = Math.max(1, ...dashboard.popular_menu_items.map((item) => item.clicks));
+  const demand = dashboard.preference_insights;
 
   return (
     <>
-      <PageHeader title="Overview" subtitle={data ? `Welcome back, ${data.restaurant_name}.` : 'Welcome back.'}>
-        <div className="flex flex-wrap items-center gap-2 xl:mt-1 xl:mr-9">
-          <SampleTag />
-          <Badge className="min-w-[150px]">Profile verified</Badge>
-        </div>
+      <PageHeader title={restaurant.name} subtitle={`Owner dashboard · ${restaurant.municipality_label}`}>
+        <Button as={Link} to="/owner/restaurant" variant="outline">
+          Edit restaurant &amp; menu
+        </Button>
       </PageHeader>
+      <RestaurantStatusBanner restaurant={restaurant} className="mt-6" />
 
-      {isLoading && <LoadingPanel />}
-      {error && <ErrorPanel error={error} />}
+      <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard label="Menu items" value={dashboard.menu.total} note={`${dashboard.menu.available} available · ${dashboard.menu.unavailable} unavailable`} />
+        <MetricCard
+          label="Average rating"
+          value={dashboard.rating.average != null ? dashboard.rating.average.toFixed(1) : '—'}
+          note={`${dashboard.rating.count} visible ${dashboard.rating.count === 1 ? 'review' : 'reviews'}`}
+        />
+        <MetricCard label="Favorites" value={dashboard.favorites.total} note={`+${dashboard.favorites.last_30_days} in the last 30 days`} />
+        <MetricCard label="Restaurant views (30 days)" value={engagement.restaurant_views} note={`Shown in ${dashboard.recommended_30d} recommendation lists`} />
+      </div>
 
-      {data && (
-        <>
-          <div className="mt-7 grid gap-6 sm:grid-cols-2 xl:mr-9 xl:grid-cols-4">
-            {data.metrics.map((metric) => (
-              <MetricCard key={metric.label} {...metric} />
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+        <Card as="section" className="p-5 sm:p-6">
+          <CardTitle>Customer engagement · last 30 days</CardTitle>
+          <dl className="mt-5 grid grid-cols-3 gap-4 text-center">
+            {[
+              ['Restaurant views', engagement.restaurant_views],
+              ['Dish clicks', engagement.menu_item_clicks],
+              ['Recommendation clicks', engagement.recommendation_clicks],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-canvas px-2 py-4">
+                <dt className="text-[12px] text-muted">{label}</dt>
+                <dd className="mt-1 text-2xl font-bold">{value}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
 
-          <div className="mt-7 grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <Card className="p-[22px]">
-              <CardTitle>Restaurant engagement</CardTitle>
-              <p className="mt-2 text-[15px] text-muted">Views and menu clicks over the last 7 days</p>
-              <EngagementChart days={data.engagement} />
-            </Card>
-
-            <Card className="p-[22px]">
-              <CardTitle>Menu performance</CardTitle>
-              <MenuPerformance items={data.menu_performance} />
-            </Card>
-          </div>
-
-          <Card className="mt-[30px] p-[22px]">
-            <CardTitle>Quick actions</CardTitle>
-            <div className="mt-5 grid gap-5 md:grid-cols-3 md:gap-[30px] xl:mr-6">
-              {quickActions.map((action) => {
-                const body = (
-                  <>
-                    <span className="block text-[17px] font-semibold">{action.title}</span>
-                    <span className="mt-2 block text-[13px] text-muted">{action.description}</span>
-                    <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-forest">
-                      Open <ArrowRightIcon size={13} />
+          <h3 className="mt-7 text-sm font-semibold">Most clicked dishes</h3>
+          {dashboard.popular_menu_items.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">No dish clicks yet. Clicks are counted when customers open a dish on your restaurant page.</p>
+          ) : (
+            <ul className="mt-4 space-y-4">
+              {dashboard.popular_menu_items.map((item) => (
+                <li key={item.id}>
+                  <p className="flex justify-between text-sm">
+                    <span className="font-semibold">{item.name}</span>
+                    <span className="text-muted">{formatPrice(item.price)}</span>
+                  </p>
+                  <div className="mt-1 flex items-center gap-3">
+                    <ProgressBar percent={(item.clicks / maxClicks) * 100} label={`${item.name}: ${item.clicks} clicks`} className="h-2 flex-1" />
+                    <span className="w-[62px] shrink-0 text-xs text-muted">
+                      {item.clicks} {item.clicks === 1 ? 'click' : 'clicks'}
                     </span>
-                  </>
-                );
-                const classes = 'block rounded-xl bg-canvas px-4 py-4 text-left transition-colors hover:bg-mint';
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
 
-                return action.to ? (
-                  <Link key={action.title} to={action.to} className={classes}>
-                    {body}
-                  </Link>
-                ) : (
-                  <button key={action.title} type="button" onClick={action.onClick} className={classes}>
-                    {body}
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
-        </>
-      )}
+        <Card as="section" className="p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <CardTitle>Recent reviews</CardTitle>
+            <Link to="/owner/reviews" className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline">
+              All reviews <ArrowRightIcon size={12} />
+            </Link>
+          </div>
+          {dashboard.recent_reviews.length === 0 ? (
+            <p className="mt-4 text-sm text-muted">No reviews yet.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-line">
+              {dashboard.recent_reviews.map((review) => (
+                <li key={review.id} className="py-3">
+                  <p className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="flex items-center gap-2 font-semibold">
+                      {review.reviewer} <StarDisplay value={review.rating} size={12} />
+                    </span>
+                    <span className="text-[12px] text-muted">{formatDate(review.created_at)}</span>
+                  </p>
+                  {review.comment && <p className="mt-1 text-[14px] text-ink">{review.comment}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
+      <Card as="section" className="mt-6 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle>What customers in {demand.municipality_label} prefer</CardTitle>
+            <p className="mt-1 text-sm text-muted">
+              Food categories chosen by the {demand.customers} {demand.customers === 1 ? 'customer' : 'customers'} whose preferred municipality is {demand.municipality_label}.
+            </p>
+          </div>
+          <Link to="/owner/insights" className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline">
+            More insights <ArrowRightIcon size={12} />
+          </Link>
+        </div>
+        {demand.categories.length === 0 ? (
+          <p className="mt-4 text-sm text-muted">No customers have chosen {demand.municipality_label} as their preferred municipality yet.</p>
+        ) : (
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {demand.categories.map((category) => (
+              <li key={category.id} className="rounded-xl bg-canvas px-4 py-3">
+                <p className="text-sm font-semibold">{category.name}</p>
+                <p className="text-[13px] text-muted">
+                  {category.value} {category.value === 1 ? 'customer' : 'customers'}
+                </p>
+                <p className={category.served ? 'mt-1 text-[12px] font-semibold text-forest' : 'mt-1 text-[12px] font-semibold text-tangerine'}>
+                  {category.served ? 'You serve this' : 'Not on your menu yet'}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
     </>
   );
 }

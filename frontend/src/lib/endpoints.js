@@ -33,6 +33,8 @@ export const ownerApi = {
   deleteMenuItem: (id) => unwrap(api.delete(`/api/owner/menu-items/${id}`)),
   uploadMenuItemImage: (id, file) => uploadImage(`/api/owner/menu-items/${id}/image`, file),
   deleteMenuItemImage: (id) => unwrap(api.delete(`/api/owner/menu-items/${id}/image`)),
+  saveRoiRecord: (id, record) => unwrap(id ? api.put(`/api/owner/roi-records/${id}`, record) : api.post('/api/owner/roi-records', record)),
+  deleteRoiRecord: (id) => unwrap(api.delete(`/api/owner/roi-records/${id}`)),
 };
 
 export const adminApi = {

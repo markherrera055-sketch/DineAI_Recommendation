@@ -10,6 +10,7 @@ import AdminAccount from './pages/admin/AdminAccount';
 import Accounts from './pages/admin/Accounts';
 import ActivityLogs from './pages/admin/ActivityLogs';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminAnalytics from './pages/admin/AdminAnalytics';
 import AdminFoodCategories from './pages/admin/AdminFoodCategories';
 import AdminMenuItems from './pages/admin/AdminMenuItems';
 import AdminRestaurantDetails from './pages/admin/AdminRestaurantDetails';
@@ -30,6 +31,7 @@ import NotFound from './pages/NotFound';
 import Dashboard from './pages/owner/Dashboard';
 import Insights from './pages/owner/Insights';
 import MyRestaurant from './pages/owner/MyRestaurant';
+import Performance from './pages/owner/Performance';
 import OwnerReviews from './pages/owner/Reviews';
 import { GuestOnly, RequireApproved, RequirePreferences, RequireRole, RequireUser } from './routes/guards';
 
@@ -96,6 +98,7 @@ export default function App() {
               <Route path="insights" element={<Insights />} />
               <Route path="restaurant" element={<MyRestaurant />} />
               <Route path="reviews" element={<OwnerReviews />} />
+              <Route path="performance" element={<Performance />} />
             </Route>
           </Route>
         </Route>
@@ -110,6 +113,7 @@ export default function App() {
               <Route path="restaurants/:id" element={<AdminRestaurantDetails />} />
               <Route path="menu-items" element={<AdminMenuItems />} />
               <Route path="reviews" element={<AdminReviews />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
               <Route path="customers" element={<Accounts key="customers" role={ROLES.customer} />} />
               <Route path="owners" element={<Accounts key="owners" role={ROLES.restaurantOwner} />} />
               <Route path="food-categories" element={<AdminFoodCategories />} />

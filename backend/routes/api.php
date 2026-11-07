@@ -103,6 +103,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
             Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
+            Route::get('/analytics', [Admin\DashboardController::class, 'analytics'])->name('analytics');
             Route::put('/account', [Admin\AccountController::class, 'update'])->name('account.update');
 
             Route::get('/applications', [Admin\ApplicationController::class, 'index'])->name('applications.index');

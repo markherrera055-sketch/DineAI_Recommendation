@@ -4,6 +4,7 @@ use App\Models\ActivityLog;
 use App\Models\CustomerInteraction;
 use App\Models\FoodCategory;
 use App\Models\MenuItem;
+use App\Models\RecommendationLog;
 use App\Models\Restaurant;
 use App\Models\Review;
 use App\Models\User;
@@ -202,6 +203,42 @@ test('restaurant and dish photos are validated and stored with random names', fu
     $this->actingAs($this->admin)->post("/api/admin/menu-items/{$dish->id}/image", ['image' => UploadedFile::fake()->image('dish.png')], ['Accept' => 'application/json'])->assertOk();
     $this->actingAs($this->admin)->deleteJson("/api/admin/restaurants/{$restaurant->id}/image")->assertOk()->assertJsonPath('data.image_url', null);
     Storage::disk('public')->assertMissing($path);
+});
+
+test('the dashboard and analytics are computed from stored records', function () {
+    $restaurant = Restaurant::factory()->create(['name' => 'Popular Place']);
+    $dish = MenuItem::factory()->for($restaurant)->create(['name' => 'Famous dish']);
+    Restaurant::factory()->create()->forceFill(['status' => 'suspended'])->save();
+    $customer = User::factory()->create();
+    $customer->favoriteRestaurants()->attach($restaurant);
+    Review::factory()->count(2)->for($restaurant)->create(['rating' => 4]);
+    CustomerInteraction::factory()->for($restaurant)->create(['type' => 'restaurant_view']);
+    CustomerInteraction::factory()->for($restaurant)->create(['type' => 'menu_item_click', 'menu_item_id' => $dish->id]);
+    CustomerInteraction::factory()->for($restaurant)->create(['type' => 'recommendation_click']);
+    RecommendationLog::create(['context' => 'discover', 'results' => [['restaurant_id' => $restaurant->id]], 'results_count' => 4]);
+
+    $this->actingAs($this->admin)->getJson('/api/admin/dashboard')
+        ->assertOk()
+        ->assertJsonPath('metrics.total_restaurants', 2)
+        ->assertJsonPath('metrics.approved_restaurants', 1)
+        ->assertJsonPath('metrics.suspended_restaurants', 1)
+        ->assertJsonPath('metrics.total_menu_items', 1)
+        ->assertJsonPath('metrics.total_reviews', 2)
+        ->assertJsonPath('metrics.total_favorites', 1)
+        ->assertJsonPath('metrics.recommendations_shown_30d', 4)
+        ->assertJsonPath('metrics.recommendation_clicks_30d', 1);
+
+    $this->actingAs($this->admin)->getJson('/api/admin/analytics?days=7')
+        ->assertOk()
+        ->assertJsonPath('data.popular_restaurants.0.name', 'Popular Place')
+        ->assertJsonPath('data.popular_restaurants.0.value', 3)
+        ->assertJsonPath('data.popular_menu_items.0.name', 'Famous dish')
+        ->assertJsonPath('data.most_favorited_restaurants.0.value', 1)
+        ->assertJsonPath('data.top_rated_restaurants.0.value', 4)
+        ->assertJsonPath('data.ratings.count', 2)
+        ->assertJsonPath('data.recommendations.restaurants_shown', 4)
+        ->assertJsonPath('data.recommendations.click_through_rate', 25)
+        ->assertJsonCount(7, 'data.daily_activity');
 });
 
 test('administrators can open a customer account with its activity', function () {

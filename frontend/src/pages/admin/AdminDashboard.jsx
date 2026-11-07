@@ -7,12 +7,21 @@ import { useApiData } from '../../hooks/useApiData';
 import { formatDate, formatDateTime } from '../../lib/format';
 
 const METRICS = [
-  { key: 'total_customers', label: 'Total Customers', note: 'Registered customer accounts' },
-  { key: 'total_restaurant_owners', label: 'Total Restaurant Owners', note: 'All owner accounts' },
-  { key: 'approved_restaurants', label: 'Approved Restaurants', note: 'Visible to customers' },
+  { key: 'total_customers', label: 'Total Customers', note: 'Registered customer accounts', to: '/admin/customers' },
+  { key: 'total_restaurant_owners', label: 'Total Restaurant Owners', note: 'All owner accounts', to: '/admin/owners' },
+  { key: 'total_restaurants', label: 'Total Restaurants', note: 'Not counting archived ones', to: '/admin/restaurants' },
+  { key: 'approved_restaurants', label: 'Listed Restaurants', note: 'Visible to customers right now', to: '/admin/restaurants?status=active' },
   { key: 'pending_applications', label: 'Pending Applications', note: 'Waiting for your review', to: '/admin/applications?status=pending' },
   { key: 'rejected_applications', label: 'Rejected Applications', note: 'Not approved', to: '/admin/applications?status=rejected' },
+  { key: 'suspended_restaurants', label: 'Suspended Restaurants', note: 'Hidden by an administrator', to: '/admin/restaurants?status=suspended' },
   { key: 'suspended_accounts', label: 'Suspended Accounts', note: 'Access temporarily blocked' },
+  { key: 'total_menu_items', label: 'Menu Items', note: 'Dishes across all restaurants', to: '/admin/menu-items' },
+  { key: 'total_reviews', label: 'Customer Reviews', note: 'Including hidden ones', to: '/admin/reviews' },
+  { key: 'open_reports', label: 'Open Review Reports', note: 'Flagged by customers', to: '/admin/reviews?reported=1' },
+  { key: 'total_favorites', label: 'Favorites Saved', note: 'Restaurants saved by customers' },
+  { key: 'recommendations_shown_30d', label: 'Recommendations Shown', note: 'Last 30 days', to: '/admin/analytics' },
+  { key: 'recommendation_clicks_30d', label: 'Recommendation Clicks', note: 'Last 30 days', to: '/admin/analytics' },
+  { key: 'customers_with_preferences', label: 'Personalized Customers', note: 'Finished food preference onboarding' },
 ];
 
 export default function AdminDashboard() {
@@ -20,7 +29,7 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <PageHeader title="System Admin Dashboard" subtitle="Live totals for DineAI accounts and restaurant applications." />
+      <PageHeader title="System Admin Dashboard" subtitle="Live totals from the DineAI database." />
 
       {isLoading && !data && <LoadingPanel />}
       {error && (
@@ -31,7 +40,7 @@ export default function AdminDashboard() {
 
       {data && (
         <>
-          <section aria-label="Totals" className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <section aria-label="Totals" className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
             {METRICS.map((metric) =>
               metric.to ? (
                 <Link key={metric.key} to={metric.to} className="rounded-2xl transition-shadow hover:shadow-md hover:shadow-ink/5">

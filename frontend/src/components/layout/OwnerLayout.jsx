@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import { cn } from '../../lib/cn';
-import { GridIcon, ListIcon, StarIcon, TargetIcon } from '../ui/Icons';
+import { ArrowUpRightIcon, GridIcon, ListIcon, StarIcon, TargetIcon } from '../ui/Icons';
 import Logo from '../ui/Logo';
 import UserMenu from './UserMenu';
 
@@ -9,6 +9,7 @@ const SIDEBAR_ITEMS = [
   { label: 'Restaurant & menu', icon: ListIcon, to: '/owner/restaurant' },
   { label: 'Reviews & feedback', icon: StarIcon, to: '/owner/reviews' },
   { label: 'Customer insights', icon: TargetIcon, to: '/owner/insights' },
+  { label: 'Performance & ROI', icon: ArrowUpRightIcon, to: '/owner/performance' },
 ];
 
 export default function OwnerLayout() {

@@ -33,17 +33,22 @@ test('customers cannot open restaurant owner or administrator screens', function
     '/api/admin/dashboard',
     '/api/admin/restaurants',
     '/api/admin/menu-items',
+    '/api/admin/analytics',
 ]);
 
-test('restaurant owners can open restaurant owner screens', function (string $uri) {
-    $this->actingAs(User::factory()->restaurantOwner()->create())
-        ->getJson($uri)
+test('restaurant owners can open their dashboard', function () {
+    $owner = User::factory()->restaurantOwner()->create();
+    Restaurant::factory()->ownedBy($owner)->create(['name' => 'Owner Grill']);
+
+    $this->actingAs($owner)
+        ->getJson('/api/owner/dashboard')
         ->assertOk()
-        ->assertJsonPath('is_sample', true);
-})->with([
-    '/api/owner/dashboard',
-    '/api/owner/insights',
-]);
+        ->assertJsonMissingPath('is_sample')
+        ->assertJsonPath('data.restaurant.name', 'Owner Grill')
+        ->assertJsonPath('data.menu.total', 0);
+
+    $this->actingAs($owner)->getJson('/api/owner/insights')->assertOk()->assertJsonStructure(['data' => ['local_category_demand', 'rating_trend']]);
+});
 
 test('restaurant owners cannot open customer or administrator screens', function (string $uri) {
     $this->actingAs(User::factory()->restaurantOwner()->create())
