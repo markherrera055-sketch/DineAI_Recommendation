@@ -1,4 +1,8 @@
+/* Map library styles get their own layers so Tailwind utilities still win inside map popups. */
+@layer theme, base, leaflet, maplibre, components, utilities;
 @import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css' layer(leaflet);
+@import 'maplibre-gl/dist/maplibre-gl.css' layer(maplibre);
 
 /* DineAI design tokens — sampled from the reference mockups. */
 @theme {
@@ -37,5 +41,93 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-forest;
+  }
+}
+
+/* Explore Map: municipality labels, restaurant pins and popups. */
+@layer components {
+  .leaflet-container {
+    font-family: inherit;
+  }
+
+  .dineai-muni-label span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--color-forest);
+    text-shadow:
+      0 0 3px #fff,
+      0 0 3px #fff,
+      0 0 6px #fff;
+  }
+
+  .dineai-muni-label--active span {
+    font-size: 14px;
+    color: var(--color-forest-deep);
+  }
+
+  .dineai-pin svg {
+    display: block;
+    filter: drop-shadow(0 2px 3px rgb(31 43 37 / 0.35));
+  }
+
+  .dineai-pin--default path {
+    fill: var(--color-forest);
+  }
+
+  .dineai-pin--selected path {
+    fill: var(--color-tangerine);
+  }
+
+  .dineai-popup .leaflet-popup-content-wrapper {
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgb(31 43 37 / 0.18);
+  }
+
+  .dineai-popup .leaflet-popup-content {
+    margin: 14px 16px;
+    font-size: inherit;
+    line-height: 1.4;
+  }
+
+  /* Street View: picking a spot on either map. */
+  .dineai-picking .leaflet-container,
+  .dineai-picking .leaflet-interactive {
+    cursor: crosshair;
+  }
+
+  /* 3D (MapLibre) map: pins are buttons, labels let clicks through. */
+  .maplibregl-map {
+    font-family: inherit;
+  }
+
+  .dineai-pin-3d {
+    display: block;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .dineai-muni-label-3d {
+    pointer-events: none;
+  }
+
+  .dineai-popup .maplibregl-popup-content {
+    padding: 14px 16px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgb(31 43 37 / 0.18);
+    line-height: 1.4;
+  }
+
+  .dineai-popup .maplibregl-popup-close-button {
+    width: 26px;
+    height: 26px;
+    font-size: 18px;
+    color: var(--color-muted);
+    border-radius: 0 14px 0 8px;
   }
 }

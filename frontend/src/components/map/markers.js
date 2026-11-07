@@ -4,16 +4,23 @@ import { divIcon } from 'leaflet';
  * Leaflet's default marker images don't survive bundling, so pins are inline SVG.
  * The markup is static: restaurant names never go into icon HTML.
  */
+export const PIN_SIZES = { default: [28, 36], selected: [36, 46] };
+
+/** Static pin markup shared by the 2D (Leaflet) and 3D (MapLibre) maps. */
+export function pinSvg(variant) {
+  const [width, height] = PIN_SIZES[variant];
+  return `<svg viewBox="0 0 28 36" width="${width}" height="${height}" aria-hidden="true"><path d="M14 35s12-11.3 12-20.5a12 12 0 0 0-24 0C2 23.7 14 35 14 35z" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="#fff"/></svg>`;
+}
+
 function pinIcon(variant) {
-  const selected = variant === 'selected';
-  const [width, height] = selected ? [36, 46] : [28, 36];
+  const [width, height] = PIN_SIZES[variant];
 
   return divIcon({
     className: `dineai-pin dineai-pin--${variant}`,
     iconSize: [width, height],
     iconAnchor: [width / 2, height - 1],
     popupAnchor: [0, -height + 4],
-    html: `<svg viewBox="0 0 28 36" width="${width}" height="${height}" aria-hidden="true"><path d="M14 35s12-11.3 12-20.5a12 12 0 0 0-24 0C2 23.7 14 35 14 35z" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="#fff"/></svg>`,
+    html: pinSvg(variant),
   });
 }
 

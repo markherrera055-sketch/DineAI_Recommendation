@@ -1,5 +1,5 @@
 import { MapContainer, Marker, TileLayer } from 'react-leaflet';
-import { OSM_ATTRIBUTION, OSM_TILE_URL } from './DistrictMap';
+import { OSM_ATTRIBUTION, OSM_TILE_URL } from '../../lib/mapLayers';
 import { SELECTED_RESTAURANT_ICON } from './markers';
 
 /** Small map centred on one restaurant's stored coordinates. */

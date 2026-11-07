@@ -1,4 +1,4 @@
-import { geoJSON } from 'leaflet';
+import { geoJSON, latLngBounds } from 'leaflet';
 import districtGeoJson from '../data/second-district.json';
 
 /**
@@ -33,3 +33,9 @@ export function municipalityLabel(value) {
 export const MUNICIPALITY_BOUNDS = Object.fromEntries(
   districtGeoJson.features.map((feature) => [feature.properties.slug, geoJSON(feature).getBounds()]),
 );
+
+/**
+ * Panning limit for the district maps: near the district without boxing it in tightly, and with
+ * enough room for a popup on a pin at the district edge to pan fully into view on a phone.
+ */
+export const MAX_BOUNDS = latLngBounds(DISTRICT_BOUNDS).pad(1);

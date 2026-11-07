@@ -1,168 +1,211 @@
-import { latLngBounds } from 'leaflet';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { GeoJSON, MapContainer, Marker, Pane, Popup, TileLayer } from 'react-leaflet';
-import { Link } from 'react-router';
-import { BOUNDARY_ATTRIBUTION, DISTRICT_BOUNDS, DISTRICT_GEOJSON, MUNICIPALITIES, MUNICIPALITY_BOUNDS } from '../../lib/district';
-import { formatPrice, formatPriceRange, restaurantTags } from '../../lib/restaurants';
-import { ArrowRightIcon, ExpandIcon, MapPinIcon } from '../ui/Icons';
-import { municipalityLabelIcon, RESTAURANT_ICON, SELECTED_RESTAURANT_ICON } from './markers';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import useStreetView from '../../hooks/useStreetView';
+import { cn } from '../../lib/cn';
+import { loadSavedMapType, saveMapType } from '../../lib/mapLayers';
+import { isStreetViewConfigured } from '../../lib/streetView';
+import { CubeIcon, ExpandIcon, StreetViewIcon } from '../ui/Icons';
+import { Spinner } from '../ui/PageStates';
+import DistrictMap2D from './DistrictMap2D';
+import { MapControlButton, MapNotice } from './MapControls';
+import MapTypeSelector from './MapTypeSelector';
+import StreetViewPanel from './StreetViewPanel';
 
-export const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
-export const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+// MapLibre is large, so the 3D view is only downloaded when someone turns it on.
+const DistrictMap3D = lazy(() =>
+  import('./DistrictMap3D').catch(() => ({
+    default: function Map3DLoadFailed({ onUnavailable }) {
+      useEffect(() => onUnavailable('The 3D view couldn’t be loaded. Check your connection and try again.'), [onUnavailable]);
+      return null;
+    },
+  })),
+);
 
-// Keep panning near the district without boxing it in tightly.
-const MAX_BOUNDS = latLngBounds(DISTRICT_BOUNDS).pad(0.6);
-const FIT_OPTIONS = { padding: [28, 28], duration: 0.6 };
-const FOCUS_ZOOM = 15;
+// Search radius around the spot someone clicks, and around a restaurant's pin.
+const PICK_RADIUS_M = 60;
+const RESTAURANT_RADIUS_M = 100;
 
-function RestaurantPopup({ restaurant }) {
-  const tags = restaurantTags(restaurant);
-  const priceRange = formatPriceRange(restaurant.price_range);
+const NOTICE_3D = {
+  tone: 'info',
+  text: 'Drag with the right mouse button or Ctrl + drag to rotate and tilt. On touch screens, drag with two fingers.',
+};
 
-  return (
-    <div className="w-[230px] text-ink">
-      <p className="text-[11px] font-semibold tracking-wide text-tangerine uppercase">{restaurant.municipality_label}</p>
-      <h3 className="mt-1 text-base leading-snug font-bold">{restaurant.name}</h3>
-      {tags.length > 0 && <p className="mt-0.5 text-[13px] text-muted">{tags.join(' • ')}</p>}
-      {restaurant.address && (
-        <p className="mt-2 flex gap-1.5 text-[13px] text-ink">
-          <MapPinIcon size={14} className="mt-0.5 shrink-0 text-forest" />
-          {restaurant.address}
-        </p>
-      )}
-      {restaurant.menu_highlights.length > 0 && (
-        <ul className="mt-3 border-t border-line">
-          {restaurant.menu_highlights.map((dish) => (
-            <li key={dish.name} className="flex justify-between gap-3 border-b border-line py-1.5 text-[13px]">
-              <span>{dish.name}</span>
-              <span className="font-semibold whitespace-nowrap text-forest">{formatPrice(dish.price)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {priceRange && <p className="mt-2 text-[12px] text-muted">Menu prices: {priceRange}</p>}
-      <Link to={`/restaurants/${restaurant.id}`} className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline">
-        View details <ArrowRightIcon size={13} />
-      </Link>
-    </div>
-  );
-}
+// Without a key, Street View is hidden in production builds; during development the button explains what's missing.
+const SHOW_STREET_VIEW = isStreetViewConfigured || import.meta.env.DEV;
 
 /**
- * Interactive map of the 2nd District: municipal boundaries, labels and restaurant pins.
+ * Interactive map of the 2nd District: municipal boundaries, labels and restaurant pins, with
+ * Roadmap / Satellite / Hybrid / Terrain map types, an optional 3D view and Street View.
  *
  * `selection` is `{ id, source }`; a selection coming from the list flies to the pin and
  * opens its popup, while one from a pin click leaves the view alone.
  */
 export default function DistrictMap({ restaurants, municipality, selection, onSelectRestaurant, onDeselectRestaurant, onSelectMunicipality, children }) {
-  const [map, setMap] = useState(null);
-  const markerRefs = useRef(new Map());
+  const [mapType, setMapType] = useState(loadSavedMapType);
+  const [mode, setMode] = useState('2d');
+  const [picking, setPicking] = useState(false);
+  const [notice, setNotice] = useState(null);
+  // The camera handed from one view to the other when switching between 2D and 3D.
+  const [handoffView, setHandoffView] = useState(null);
+  const viewRef = useRef(null);
+  const mapRef = useRef(null);
+  const streetView = useStreetView();
+  const { close: closeStreetView, open: openStreetView } = streetView;
+  const { status } = streetView.state;
 
-  const boundaryStyle = useCallback(
-    (feature) => {
-      const active = feature.properties.slug === municipality;
-      const dimmed = Boolean(municipality) && !active;
-      return {
-        color: '#195F49',
-        weight: active ? 3 : 1.5,
-        opacity: dimmed ? 0.45 : 0.9,
-        fillColor: active ? '#C8E58A' : '#E8F1E3',
-        fillOpacity: active ? 0.35 : dimmed ? 0.05 : 0.2,
-      };
-    },
-    [municipality],
+  const changeMapType = (id) => {
+    setMapType(id);
+    saveMapType(id);
+  };
+
+  const toggle3D = () => {
+    setHandoffView(viewRef.current);
+    setMode((current) => (current === '3d' ? '2d' : '3d'));
+    setNotice(mode === '2d' ? NOTICE_3D : null);
+  };
+
+  const fallBackTo2D = useCallback((text) => {
+    setMode('2d');
+    setNotice({ tone: 'error', text });
+  }, []);
+
+  const stopStreetView = useCallback(() => {
+    setPicking(false);
+    closeStreetView();
+  }, [closeStreetView]);
+
+  const toggleStreetView = () => {
+    if (!isStreetViewConfigured) {
+      setNotice({ tone: 'info', text: 'Street View needs a Google Maps API key. Add VITE_GOOGLE_MAPS_API_KEY to frontend/.env (see .env.example) and restart the dev server.' });
+      return;
+    }
+    if (picking) {
+      stopStreetView();
+    } else {
+      setNotice(null);
+      setPicking(true);
+    }
+  };
+
+  const pickStreetView = useCallback((point) => openStreetView({ ...point, radius: PICK_RADIUS_M, label: '' }), [openStreetView]);
+
+  const showRestaurantStreetView = useCallback(
+    (restaurant) => openStreetView({ lat: restaurant.latitude, lng: restaurant.longitude, radius: RESTAURANT_RADIUS_M, label: restaurant.name }),
+    [openStreetView],
   );
 
-  const showDistrict = useCallback(() => map?.flyToBounds(DISTRICT_BOUNDS, FIT_OPTIONS), [map]);
+  const rememberView = useCallback((view) => {
+    viewRef.current = view;
+  }, []);
 
-  // Frame the chosen municipality, or the whole district for "All municipalities".
+  // The 3D gesture hint fades away on its own.
   useEffect(() => {
-    map?.flyToBounds(MUNICIPALITY_BOUNDS[municipality] ?? DISTRICT_BOUNDS, FIT_OPTIONS);
-  }, [map, municipality]);
+    if (notice !== NOTICE_3D) return undefined;
+    const timer = setTimeout(() => setNotice((current) => (current === NOTICE_3D ? null : current)), 9000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
+  // Escape leaves "pick a spot" mode (the Street View panel handles its own Escape).
   useEffect(() => {
-    if (!map || selection?.source !== 'list') return undefined;
-    const marker = markerRefs.current.get(selection.id);
-    if (!marker) return undefined;
+    if (!picking || status === 'ready') return undefined;
+    const cancelOnEscape = (event) => event.key === 'Escape' && stopStreetView();
+    document.addEventListener('keydown', cancelOnEscape);
+    return () => document.removeEventListener('keydown', cancelOnEscape);
+  }, [picking, status, stopStreetView]);
 
-    const open = () => marker.openPopup();
-    map.once('moveend', open);
-    map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), FOCUS_ZOOM), { duration: 0.6 });
-    return () => map.off('moveend', open);
-  }, [map, selection]);
-
-  const setMarkerRef = (id) => (marker) => {
-    if (marker) markerRefs.current.set(id, marker);
-    else markerRefs.current.delete(id);
+  const mapProps = {
+    ref: mapRef,
+    restaurants,
+    municipality,
+    selection,
+    mapType,
+    picking,
+    initialView: handoffView,
+    onViewChange: rememberView,
+    onSelectRestaurant,
+    onDeselectRestaurant,
+    onSelectMunicipality,
+    onPick: pickStreetView,
+    onStreetView: isStreetViewConfigured ? showRestaurantStreetView : undefined,
   };
 
   return (
-    <div className="relative isolate h-full w-full overflow-hidden rounded-2xl" role="region" aria-label="Map of Oriental Mindoro’s 2nd District">
-      <MapContainer
-        ref={setMap}
-        bounds={DISTRICT_BOUNDS}
-        boundsOptions={{ padding: FIT_OPTIONS.padding }}
-        maxBounds={MAX_BOUNDS}
-        minZoom={8}
-        maxZoom={19}
-        className="h-full w-full bg-mint"
-      >
-        <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} maxZoom={19} />
+    <div
+      className={cn('relative isolate h-full w-full overflow-hidden rounded-2xl', picking && 'dineai-picking')}
+      role="region"
+      aria-label="Map of Oriental Mindoro’s 2nd District"
+    >
+      {mode === '3d' ? (
+        <Suspense
+          fallback={
+            <div className="grid h-full w-full place-items-center bg-mint">
+              <Spinner label="Loading 3D view…" />
+            </div>
+          }
+        >
+          <DistrictMap3D {...mapProps} onUnavailable={fallBackTo2D} />
+        </Suspense>
+      ) : (
+        <DistrictMap2D {...mapProps} />
+      )}
 
-        <GeoJSON
-          data={DISTRICT_GEOJSON}
-          style={boundaryStyle}
-          attribution={BOUNDARY_ATTRIBUTION}
-          eventHandlers={{ click: (event) => onSelectMunicipality(event.layer.feature.properties.slug) }}
-        />
+      {/* On phones an open restaurant popup can reach the corner, so the controls step aside until it closes. */}
+      <div className={cn('absolute top-3 right-3 z-[1000] flex flex-col items-end gap-2', selection && 'max-sm:hidden')}>
+        <MapControlButton icon={ExpandIcon} label="Full district" onClick={() => mapRef.current?.showDistrict()} />
+        <MapTypeSelector value={mapType} onChange={changeMapType} />
+        <MapControlButton icon={CubeIcon} label="3D view" active={mode === '3d'} aria-pressed={mode === '3d'} onClick={toggle3D} />
+        {SHOW_STREET_VIEW && (
+          <MapControlButton icon={StreetViewIcon} label="Street View" active={picking} aria-pressed={picking} onClick={toggleStreetView} />
+        )}
+      </div>
 
-        {/* Labels sit above the boundaries but below restaurant pins and let clicks through. */}
-        <Pane name="municipality-labels" style={{ zIndex: 450 }}>
-          {MUNICIPALITIES.map((item) => (
-            <Marker
-              key={item.value}
-              position={item.labelPoint}
-              icon={municipalityLabelIcon(item.label, item.value === municipality)}
-              interactive={false}
-              keyboard={false}
-            />
-          ))}
-        </Pane>
+      <div className="pointer-events-none absolute inset-x-3 bottom-20 z-[1000] flex justify-center">
+        <StreetViewNotice state={streetView.state} picking={picking} onCancel={stopStreetView} onDismiss={closeStreetView} />
+        {!picking && status === 'idle' && notice && (
+          <MapNotice tone={notice.tone} onDismiss={() => setNotice(null)}>
+            {notice.text}
+          </MapNotice>
+        )}
+      </div>
 
-        {restaurants.map((restaurant) => {
-          const selected = selection?.id === restaurant.id;
-          return (
-            <Marker
-              key={restaurant.id}
-              ref={setMarkerRef(restaurant.id)}
-              position={[restaurant.latitude, restaurant.longitude]}
-              icon={selected ? SELECTED_RESTAURANT_ICON : RESTAURANT_ICON}
-              zIndexOffset={selected ? 1000 : 0}
-              title={restaurant.name}
-              alt={restaurant.name}
-              eventHandlers={{
-                click: () => onSelectRestaurant(restaurant.id, 'map'),
-                popupclose: () => onDeselectRestaurant(restaurant.id),
-              }}
-            >
-              <Popup className="dineai-popup" minWidth={230} maxWidth={260}>
-                <RestaurantPopup restaurant={restaurant} />
-              </Popup>
-            </Marker>
-          );
-        })}
-      </MapContainer>
-
-      <button
-        type="button"
-        onClick={showDistrict}
-        className="absolute top-3 right-3 z-[1000] inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-semibold text-forest shadow-md shadow-ink/10 ring-1 ring-line hover:bg-mint"
-      >
-        <ExpandIcon size={14} />
-        <span>Full district</span>
-      </button>
+      {status === 'ready' && <StreetViewPanel target={streetView.state.target} panorama={streetView.state.panorama} onClose={stopStreetView} />}
 
       {children}
     </div>
   );
+}
+
+/** What Street View is doing, shown over the map. Unavailable imagery is said plainly, never faked. */
+function StreetViewNotice({ state, picking, onCancel, onDismiss }) {
+  const where = state.target?.label || 'this spot';
+
+  if (state.status === 'loading') {
+    return (
+      <MapNotice>
+        <Spinner label="Looking for Street View imagery…" />
+      </MapNotice>
+    );
+  }
+  if (state.status === 'unavailable') {
+    return (
+      <MapNotice onDismiss={onDismiss}>
+        <strong className="font-semibold">No Street View imagery within {state.target.radius} m of {where}.</strong> Coverage in the 2nd District is mostly
+        along main roads and town centres. {picking ? 'Try clicking closer to a main road.' : ''}
+      </MapNotice>
+    );
+  }
+  if (state.status === 'error') {
+    return (
+      <MapNotice tone="error" onDismiss={onDismiss}>
+        {state.message}
+      </MapNotice>
+    );
+  }
+  if (picking && state.status === 'idle') {
+    return (
+      <MapNotice tone="active" onDismiss={onCancel} dismissLabel="Cancel Street View">
+        <span className="font-semibold">Street View:</span> click a road on the map to see it at street level.
+      </MapNotice>
+    );
+  }
+  return null;
 }
