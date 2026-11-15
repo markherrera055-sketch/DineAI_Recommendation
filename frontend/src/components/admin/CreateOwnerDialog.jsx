@@ -4,10 +4,12 @@ import { useNotice } from '../../context/NoticeContext';
 import { useApiData } from '../../hooks/useApiData';
 import { describeApiError } from '../../lib/api';
 import { adminApi } from '../../lib/endpoints';
+import { generateStrongPassword } from '../../lib/passwordPolicy';
 import { STATUSES } from '../../lib/roles';
 import Button from '../ui/Button';
 import Dialog from '../ui/Dialog';
 import { Alert, SelectField, TextField } from '../ui/FormField';
+import PasswordStrength from '../ui/PasswordStrength';
 
 const EMPTY = {
   name: '',
@@ -24,22 +26,6 @@ const STATUS_OPTIONS = [
   { value: STATUSES.approved, label: 'Active: can log in right away' },
   { value: STATUSES.suspended, label: 'Inactive: cannot log in until reactivated' },
 ];
-
-// No look-alike characters (0/O, 1/l/I), so the password is easy to read out to the owner.
-const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*?';
-const PASSWORD_LENGTH = 14;
-
-/** A random temporary password from the browser's cryptographic RNG (rejection-sampled, so unbiased). */
-function generatePassword() {
-  const limit = 256 - (256 % PASSWORD_ALPHABET.length);
-  let password = '';
-  while (password.length < PASSWORD_LENGTH) {
-    for (const byte of crypto.getRandomValues(new Uint8Array(PASSWORD_LENGTH * 2))) {
-      if (byte < limit && password.length < PASSWORD_LENGTH) password += PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length];
-    }
-  }
-  return password;
-}
 
 /**
  * Creates a restaurant owner account and links it to a restaurant that already exists in
@@ -69,7 +55,8 @@ export default function CreateOwnerDialog({ onClose, onCreated }) {
   });
 
   function applyGeneratedPassword() {
-    const password = generatePassword();
+    // Always meets the password policy, with no look-alike characters to misread.
+    const password = generateStrongPassword(16);
     setForm((current) => ({ ...current, password, password_confirmation: password }));
     setGenerated(password);
     setCopied(false);
@@ -131,9 +118,10 @@ export default function CreateOwnerDialog({ onClose, onCreated }) {
 
         <div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Temporary password" type="password" autoComplete="new-password" hint="At least 8 characters." {...field('password')} />
+            <TextField label="Temporary password" type="password" autoComplete="new-password" {...field('password')} />
             <TextField label="Confirm password" type="password" autoComplete="new-password" {...field('password_confirmation')} />
           </div>
+          {form.password && <PasswordStrength password={form.password} email={form.email} className="mt-3" />}
           <button type="button" onClick={applyGeneratedPassword} className="mt-2 text-[13px] font-semibold text-forest hover:underline">
             Generate a secure password
           </button>

@@ -3,6 +3,7 @@ import Button from '../../components/ui/Button';
 import Card, { CardTitle } from '../../components/ui/Card';
 import { Alert, TextField } from '../../components/ui/FormField';
 import { PageHeader } from '../../components/ui/PageStates';
+import PasswordStrength from '../../components/ui/PasswordStrength';
 import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
 import api, { describeApiError } from '../../lib/api';
@@ -65,6 +66,7 @@ export default function AdminAccount() {
               <TextField label="New password" type="password" autoComplete="new-password" placeholder="At least 12 characters" {...field('password')} />
               <TextField label="Confirm new password" type="password" autoComplete="new-password" {...field('password_confirmation')} />
             </div>
+            {form.password && <PasswordStrength password={form.password} email={form.email} />}
           </fieldset>
 
           <TextField

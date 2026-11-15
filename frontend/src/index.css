@@ -213,3 +213,269 @@
     font-size: 10px;
   }
 }
+
+/* Login lockout card: entrance, padlock nudge, soft halo and a moving sheen on the progress bar. */
+@layer components {
+  .lockout-card {
+    animation: lockout-enter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .lockout-padlock {
+    animation: lockout-nudge 700ms ease-in-out 250ms both;
+  }
+
+  .lockout-halo {
+    animation: lockout-halo 2.4s ease-out infinite;
+  }
+
+  .lockout-sheen {
+    background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.45) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: lockout-sheen 2.2s linear infinite;
+  }
+
+  @keyframes lockout-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes lockout-nudge {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    20% {
+      transform: rotate(-12deg);
+    }
+    40% {
+      transform: rotate(10deg);
+    }
+    60% {
+      transform: rotate(-6deg);
+    }
+    80% {
+      transform: rotate(3deg);
+    }
+  }
+
+  @keyframes lockout-halo {
+    from {
+      transform: scale(0.9);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(1.55);
+      opacity: 0;
+    }
+  }
+
+  @keyframes lockout-sheen {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lockout-card,
+    .lockout-padlock,
+    .lockout-halo,
+    .lockout-sheen {
+      animation: none;
+    }
+
+    .lockout-halo {
+      opacity: 0.25;
+      transform: scale(1.2);
+    }
+  }
+}
+
+/*
+ * Sliding Login/Register card (pages/auth/AuthPage.jsx).
+ * Both forms sit side by side in .auth-track, so they always share one height.
+ * Narrow screens: the track slides one form width. Wide screens (56rem+): the card splits
+ * in half; the form window slides right while the green overlay slides left over it, so
+ * each form appears to stay in place while the panel sweeps across. The card never moves.
+ */
+@layer components {
+  .auth-slider {
+    --auth-slide-duration: 650ms;
+    --auth-slide-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .auth-forms {
+    position: relative;
+    overflow: hidden;
+    transition: transform var(--auth-slide-duration) var(--auth-slide-ease);
+    will-change: transform;
+  }
+
+  .auth-track {
+    display: flex;
+    width: 200%;
+    transition: transform var(--auth-slide-duration) var(--auth-slide-ease);
+    will-change: transform;
+  }
+
+  .auth-slider[data-mode='register'] .auth-track {
+    transform: translateX(-50%);
+  }
+
+  .auth-panel {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    width: 50%;
+    padding: 2rem 1.5rem;
+    transition: opacity calc(var(--auth-slide-duration) * 0.8) var(--auth-slide-ease);
+  }
+
+  .auth-panel[inert] {
+    opacity: 0;
+  }
+
+  .auth-overlay {
+    display: none;
+  }
+
+  .auth-submit {
+    transition:
+      background-color 150ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+
+  .auth-submit:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -10px rgb(25 95 73 / 0.6);
+  }
+
+  .auth-overlay-button {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      transform 200ms ease;
+  }
+
+  .auth-overlay-button:hover {
+    background-color: #fff;
+    color: var(--color-forest);
+    transform: translateY(-1px);
+  }
+
+  @media (min-width: 40rem) {
+    .auth-panel {
+      padding: 2.5rem;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .auth-switch-prompt {
+      display: none;
+    }
+
+    .auth-forms {
+      width: 50%;
+    }
+
+    .auth-slider[data-mode='register'] .auth-forms {
+      transform: translateX(100%);
+    }
+
+    .auth-overlay {
+      position: absolute;
+      inset-block: 0;
+      left: 50%;
+      z-index: 10;
+      display: block;
+      width: 50%;
+      overflow: hidden;
+      transition: transform var(--auth-slide-duration) var(--auth-slide-ease);
+      will-change: transform;
+    }
+
+    .auth-slider[data-mode='register'] .auth-overlay {
+      transform: translateX(-100%);
+    }
+
+    .auth-overlay-inner {
+      position: relative;
+      left: -100%;
+      width: 200%;
+      height: 100%;
+      color: #fff;
+      background:
+        radial-gradient(circle at 18% 12%, rgb(200 229 138 / 0.16), transparent 42%),
+        radial-gradient(circle at 85% 90%, rgb(245 139 67 / 0.16), transparent 45%),
+        var(--color-forest);
+      transition: transform var(--auth-slide-duration) var(--auth-slide-ease);
+      will-change: transform;
+    }
+
+    .auth-slider[data-mode='register'] .auth-overlay-inner {
+      transform: translateX(50%);
+    }
+
+    .auth-overlay-panel {
+      position: absolute;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 50%;
+      height: 100%;
+      padding: 2.5rem 3rem;
+      text-align: center;
+      transition:
+        transform var(--auth-slide-duration) var(--auth-slide-ease),
+        opacity var(--auth-slide-duration) var(--auth-slide-ease);
+    }
+
+    /* Shown on the left while Register is open. */
+    .auth-overlay-panel--welcome {
+      left: 0;
+      opacity: 0;
+      transform: translateX(-20%);
+    }
+
+    .auth-slider[data-mode='register'] .auth-overlay-panel--welcome {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Shown on the right while Login is open. */
+    .auth-overlay-panel--join {
+      right: 0;
+    }
+
+    .auth-slider[data-mode='register'] .auth-overlay-panel--join {
+      opacity: 0;
+      transform: translateX(20%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-slider {
+      --auth-slide-duration: 1ms;
+    }
+
+    .auth-submit:not(:disabled):hover,
+    .auth-overlay-button:hover {
+      transform: none;
+    }
+  }
+}

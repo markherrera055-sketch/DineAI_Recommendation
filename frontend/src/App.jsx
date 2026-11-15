@@ -5,8 +5,7 @@ import CustomerLayout from './components/layout/CustomerLayout';
 import OwnerLayout from './components/layout/OwnerLayout';
 import { FullPageLoader } from './components/ui/PageStates';
 import { ROLES } from './lib/roles';
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
+import AuthPage from './pages/auth/AuthPage';
 import Landing from './pages/Landing';
 import NotFound from './pages/NotFound';
 import { GuestOnly, RequireApproved, RequirePreferences, RequireRole, RequireUser } from './routes/guards';
@@ -72,8 +71,11 @@ export default function App() {
           <Route index element={<Landing />} />
 
           <Route element={<GuestOnly />}>
-            <Route path="login" element={<Login />} />
-            <Route path="register" element={<Register />} />
+            {/* One sliding Login/Register card for both paths, so switching animates instead of remounting. */}
+            <Route element={<AuthPage />}>
+              <Route path="login" />
+              <Route path="register" />
+            </Route>
             {/* Owner accounts are created by the System Admin; old links land on the customer form. */}
             <Route path="register/restaurant-owner" element={<Navigate to="/register" replace />} />
           </Route>

@@ -4,6 +4,7 @@ import Button from '../components/ui/Button';
 import Card, { CardTitle } from '../components/ui/Card';
 import { Alert, TextField } from '../components/ui/FormField';
 import { PageHeader } from '../components/ui/PageStates';
+import PasswordStrength from '../components/ui/PasswordStrength';
 import { useAuth } from '../context/AuthContext';
 import { useNotice } from '../context/NoticeContext';
 import { describeApiError } from '../lib/api';
@@ -94,7 +95,8 @@ export default function AccountSettings() {
           >
             {password.formError && <Alert>{password.formError}</Alert>}
             <TextField label="Current password" type="password" autoComplete="current-password" required {...password.field('current_password')} />
-            <TextField label="New password" type="password" autoComplete="new-password" hint="At least 8 characters." required {...password.field('password')} />
+            <TextField label="New password" type="password" autoComplete="new-password" required {...password.field('password')} />
+            <PasswordStrength password={password.values.password} email={user.email} />
             <TextField label="Confirm new password" type="password" autoComplete="new-password" required {...password.field('password_confirmation')} />
             <Button type="submit" disabled={password.isSaving}>
               {password.isSaving ? 'Changing…' : 'Change password'}
