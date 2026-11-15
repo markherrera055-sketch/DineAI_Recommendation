@@ -35,17 +35,24 @@ class RestaurantInsights
             ->groupBy('type')
             ->pluck('total', 'type');
 
+        $menu = $restaurant->menuItems()->toBase()
+            ->selectRaw('count(*) as total, coalesce(sum(case when is_available = 1 then 1 else 0 end), 0) as available')
+            ->first();
+        $favorites = DB::table('favorites')->where('restaurant_id', $restaurant->id)
+            ->selectRaw('count(*) as total, coalesce(sum(case when created_at >= ? then 1 else 0 end), 0) as recent', [$since])
+            ->first();
+
         return [
             'menu' => [
-                'total' => $restaurant->menuItems()->count(),
-                'available' => $restaurant->menuItems()->where('is_available', true)->count(),
-                'unavailable' => $restaurant->menuItems()->where('is_available', false)->count(),
+                'total' => (int) $menu->total,
+                'available' => (int) $menu->available,
+                'unavailable' => (int) $menu->total - (int) $menu->available,
             ],
             'rating' => $restaurant->ratingSummary(),
             'reviews_total' => $restaurant->reviews()->count(),
             'favorites' => [
-                'total' => $restaurant->favoritedBy()->count(),
-                'last_30_days' => $restaurant->favoritedBy()->wherePivot('created_at', '>=', $since)->count(),
+                'total' => (int) $favorites->total,
+                'last_30_days' => (int) $favorites->recent,
             ],
             'engagement_30d' => collect(InteractionType::engagement())
                 ->mapWithKeys(fn (InteractionType $type) => [$type->value.'s' => (int) ($engagement[$type->value] ?? 0)])
@@ -85,11 +92,10 @@ class RestaurantInsights
      */
     private function timesRecommended(Restaurant $restaurant, CarbonInterface $since): int
     {
-        return DB::table('recommendation_logs')
+        return DB::table('recommendation_log_items')
+            ->where('restaurant_id', $restaurant->id)
             ->where('created_at', '>=', $since)
-            ->whereNotNull('results')
-            ->pluck('results')
-            ->sum(fn (string $results) => collect(json_decode($results, true))->where('restaurant_id', $restaurant->id)->count());
+            ->count();
     }
 
     /**
@@ -169,10 +175,12 @@ class RestaurantInsights
 
         $customers = DB::query()->fromSub($customerIds, 'audience')->count();
 
+        // Joined as a derived table (the UNION already removes duplicates): MySQL runs
+        // `whereIn(<union>)` as a dependent subquery per preference row, which is slow.
         $categories = DB::table('user_preferred_categories')
             ->join('user_preferences', 'user_preferences.id', '=', 'user_preferred_categories.user_preference_id')
+            ->joinSub($customerIds, 'audience', 'audience.user_id', '=', 'user_preferences.user_id')
             ->join('food_categories', 'food_categories.id', '=', 'user_preferred_categories.food_category_id')
-            ->whereIn('user_preferences.user_id', $customerIds)
             ->selectRaw('food_categories.id, food_categories.name, count(*) as total')
             ->groupBy('food_categories.id', 'food_categories.name')
             ->orderByDesc('total')
