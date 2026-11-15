@@ -44,7 +44,8 @@ class CustomerController extends Controller
 
         $customer = $request->user();
         $origin = $this->originInsideDistrict($location);
-        $profile = $preferences->forCustomer($customer, $origin);
+        $preference = $customer->preference()->with('categories')->first();
+        $profile = $preferences->fromPreference($customer, $preference, $origin);
         $recommendations = $engine->recommend($profile, self::FEED_SIZE);
 
         $recorder->record($customer, RecommendationLog::CONTEXT_DISCOVER, $profile, $recommendations);
@@ -55,9 +56,7 @@ class CustomerController extends Controller
             ->get();
 
         return response()->json([
-            'preferences' => ($preference = $customer->preference()->with('categories')->first())
-                ? new UserPreferenceResource($preference)
-                : null,
+            'preferences' => $preference ? new UserPreferenceResource($preference) : null,
             'recommendations' => RecommendationResource::collection($recommendations),
             'categories' => $categories->map(fn (FoodCategory $category) => [
                 ...(new FoodCategoryResource($category))->resolve(),

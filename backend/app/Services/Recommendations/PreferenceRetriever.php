@@ -4,6 +4,7 @@ namespace App\Services\Recommendations;
 
 use App\Enums\InteractionType;
 use App\Models\User;
+use App\Models\UserPreference;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,7 +26,17 @@ class PreferenceRetriever
      */
     public function forCustomer(User $customer, ?array $origin = null): PreferenceProfile
     {
-        $preference = $customer->preference()->with('categories')->first();
+        return $this->fromPreference($customer, $customer->preference()->with('categories')->first(), $origin);
+    }
+
+    /**
+     * Same as forCustomer(), for a caller that has already loaded the customer's saved
+     * preference (with its categories), so it isn't queried twice.
+     *
+     * @param  array{latitude: float, longitude: float}|null  $origin
+     */
+    public function fromPreference(User $customer, ?UserPreference $preference, ?array $origin = null): PreferenceProfile
+    {
         $budget = $preference?->budget_range;
 
         return new PreferenceProfile(
