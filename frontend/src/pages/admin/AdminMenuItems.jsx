@@ -155,7 +155,7 @@ export default function AdminMenuItems() {
               <tr key={item.id} className="hover:bg-canvas/50">
                 <Cell>
                   <span className="flex items-center gap-3">
-                    {item.image_url && <img src={item.image_url} alt="" className="size-10 rounded-lg object-cover" />}
+                    {item.image_url && <img src={item.image_url} alt="" loading="lazy" decoding="async" className="size-10 rounded-lg object-cover" />}
                     <span>
                       <span className="block font-semibold">{item.name}</span>
                       {item.food_attributes.length > 0 && <span className="text-[12px] text-muted">{item.food_attributes.map((attribute) => attribute.label).join(' · ')}</span>}

@@ -1,6 +1,7 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink } from 'react-router';
 import { cn } from '../../lib/cn';
 import Logo from '../ui/Logo';
+import PageOutlet from './PageOutlet';
 import UserMenu from './UserMenu';
 
 const NAV_ITEMS = [
@@ -38,7 +39,7 @@ export default function CustomerLayout() {
       </header>
 
       <main className="mx-auto w-full max-w-[1440px] px-4 pt-8 pb-28 sm:px-8 lg:px-16 lg:pt-[38px]">
-        <Outlet />
+        <PageOutlet />
       </main>
     </div>
   );

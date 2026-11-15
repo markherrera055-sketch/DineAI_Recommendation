@@ -1,4 +1,5 @@
 import api from './api';
+import { invalidateCache } from './requestCache';
 
 /**
  * Reusable Laravel API calls for actions (GET pages use the useApiData hook).
@@ -58,8 +59,11 @@ export const adminApi = {
   restoreMenuItem: (id) => unwrap(api.patch(`/api/admin/menu-items/${id}/restore`)),
   uploadMenuItemImage: (id, file) => uploadImage(`/api/admin/menu-items/${id}/image`, file),
   deleteMenuItemImage: (id) => unwrap(api.delete(`/api/admin/menu-items/${id}/image`)),
-  saveCategory: (id, name) => unwrap(id ? api.put(`/api/admin/food-categories/${id}`, { name }) : api.post('/api/admin/food-categories', { name })),
-  deleteCategory: (id) => unwrap(api.delete(`/api/admin/food-categories/${id}`)),
+  saveCategory: (id, name) =>
+    unwrap(id ? api.put(`/api/admin/food-categories/${id}`, { name }) : api.post('/api/admin/food-categories', { name })).finally(() =>
+      invalidateCache('/api/food-categories'),
+    ),
+  deleteCategory: (id) => unwrap(api.delete(`/api/admin/food-categories/${id}`)).finally(() => invalidateCache('/api/food-categories')),
   hideReview: (id, reason) => unwrap(api.patch(`/api/admin/reviews/${id}/hide`, { reason })),
   unhideReview: (id) => unwrap(api.patch(`/api/admin/reviews/${id}/unhide`)),
   dismissReports: (id) => unwrap(api.patch(`/api/admin/reviews/${id}/dismiss-reports`)),

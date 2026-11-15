@@ -1,6 +1,11 @@
 import axios from 'axios';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
+/**
+ * Where the Laravel API is. When VITE_API_BASE_URL isn't set, development uses the same
+ * origin (Vite proxies /api, /sanctum and /storage to Laravel; see vite.config.js), which
+ * avoids a CORS preflight before every call. Production builds default to localhost:8000.
+ */
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? '' : 'http://localhost:8000')).replace(/\/+$/, '');
 
 /**
  * Axios instance for the Laravel API.
@@ -34,7 +39,7 @@ export function describeApiError(error) {
 
   if (!response) {
     return {
-      message: `Can't reach the DineAI server at ${API_BASE_URL}. Make sure the Laravel backend is running.`,
+      message: `Can't reach the DineAI server${API_BASE_URL ? ` at ${API_BASE_URL}` : ''}. Make sure the Laravel backend is running.`,
       fieldErrors: {},
     };
   }

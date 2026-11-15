@@ -15,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
 import api, { describeApiError } from '../../lib/api';
 import { cn } from '../../lib/cn';
+import { cachedGet, invalidateCache } from '../../lib/requestCache';
 import { homePathFor, ROLES } from '../../lib/roles';
 
 const REDIRECT_DELAY_MS = 900;
@@ -89,12 +90,13 @@ export default function Personalization() {
   useEffect(() => {
     let active = true;
 
-    Promise.all([api.get('/api/food-categories'), api.get('/api/user/preferences')])
-      .then(([categoriesResponse, preferencesResponse]) => {
+    // The edit form always reads the saved preferences fresh; the category list may be cached.
+    Promise.all([cachedGet('/api/food-categories'), cachedGet('/api/user/preferences', { force: true })])
+      .then(([categoryList, preferences]) => {
         if (!active) return;
-        const { data: saved, options: choices, is_completed: completed } = preferencesResponse.data;
+        const { data: saved, options: choices, is_completed: completed } = preferences;
 
-        setCategories(categoriesResponse.data.data);
+        setCategories(categoryList.data);
         setOptions(choices);
         setIsReturning(completed);
 
@@ -154,6 +156,7 @@ export default function Personalization() {
       });
 
       // Only move on once Laravel confirms the record is saved and completed.
+      invalidateCache('/api/user/preferences');
       updateUser({ preferences_completed: data.data.is_completed });
       setIsSaved(true);
       notify(data.message ?? 'Your food preferences have been saved.', 'success');

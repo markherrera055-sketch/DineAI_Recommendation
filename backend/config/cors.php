@@ -27,7 +27,9 @@ return [
 
     'exposed_headers' => [],
 
-    'max_age' => 0,
+    // Seconds browsers may reuse a preflight (OPTIONS) answer. With 0, every cross-origin
+    // API call made a second request first. Browsers cap this (Chrome: 2 hours).
+    'max_age' => (int) env('CORS_MAX_AGE', 7200),
 
     'supports_credentials' => true,
 

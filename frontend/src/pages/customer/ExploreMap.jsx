@@ -8,7 +8,8 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import { ChevronDownIcon, LocateIcon, MapPinIcon, ResetIcon, SlidersIcon } from '../../components/ui/Icons';
 import { ErrorPanel, LoadingPanel, PageHeader, Spinner } from '../../components/ui/PageStates';
-import api, { describeApiError } from '../../lib/api';
+import { describeApiError } from '../../lib/api';
+import { cachedGet } from '../../lib/requestCache';
 import useGeolocation from '../../hooks/useGeolocation';
 import { useRoadDistances, useRoadRoute } from '../../hooks/useRoadRouting';
 import { cn } from '../../lib/cn';
@@ -24,14 +25,14 @@ function useMapSetup() {
   useEffect(() => {
     let active = true;
 
-    Promise.all([api.get('/api/food-categories'), api.get('/api/user/preferences')])
-      .then(([categoriesResponse, preferencesResponse]) => {
+    Promise.all([cachedGet('/api/food-categories'), cachedGet('/api/user/preferences')])
+      .then(([categoryList, preferences]) => {
         if (!active) return;
-        const saved = preferencesResponse.data.data?.preferred_location;
+        const saved = preferences.data?.preferred_location;
         setSetup({
           status: 'ready',
-          categories: categoriesResponse.data.data,
-          budgets: preferencesResponse.data.options.budget_ranges,
+          categories: categoryList.data,
+          budgets: preferences.options.budget_ranges,
           preferredMunicipality: municipalityLabel(saved) ? saved : '',
         });
       })
@@ -53,17 +54,17 @@ function useMapRestaurants(filters, reloadKey) {
   useEffect(() => {
     if (!filters) return undefined;
     let active = true;
-    const params = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
 
-    api
-      .get('/api/restaurants/map', { params })
-      .then(({ data }) => active && setResult({ key: requestKey, restaurants: data.data, error: null }))
+    // Never cached; identical requests made at the same moment share one response.
+    cachedGet(query ? `/api/restaurants/map?${query}` : '/api/restaurants/map', { force: reloadKey > 0 })
+      .then((data) => active && setResult({ key: requestKey, restaurants: data.data, error: null }))
       .catch((error) => active && setResult({ key: requestKey, restaurants: [], error }));
 
     return () => {
       active = false;
     };
-  }, [filters, requestKey]);
+  }, [filters, requestKey, reloadKey]);
 
   return { ...result, isFetching: Boolean(filters) && result.key !== requestKey };
 }

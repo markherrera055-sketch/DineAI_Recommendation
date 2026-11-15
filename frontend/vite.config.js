@@ -1,14 +1,27 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // The dev server must run on the origin listed in the backend's FRONTEND_URL
 // and SANCTUM_STATEFUL_DOMAINS (http://localhost:5173) for cookie auth to work.
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: {
-    host: 'localhost',
-    port: 5173,
-    strictPort: true,
-  },
+//
+// In development the browser calls the API on this same origin (VITE_API_BASE_URL empty)
+// and Vite forwards /api, /sanctum and /storage to Laravel. Same-origin requests need no
+// CORS preflight, and the proxy connects to 127.0.0.1 directly: `php artisan serve`
+// listens on IPv4 only, so a browser connecting to "localhost" tries IPv6 (::1) first and
+// waits for it to fail on every request.
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, import.meta.dirname, '');
+  const target = env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8000';
+  const proxy = Object.fromEntries(['/api', '/sanctum', '/storage'].map((path) => [path, { target, changeOrigin: false }]));
+
+  return {
+    plugins: [react(), tailwindcss()],
+    server: {
+      host: 'localhost',
+      port: 5173,
+      strictPort: true,
+      proxy,
+    },
+  };
 });
