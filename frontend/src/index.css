@@ -39,3 +39,186 @@
     @apply outline-2 outline-offset-2 outline-forest;
   }
 }
+
+/*
+ * Sliding login / register card (pages/auth/AuthPage.jsx). `data-mode` on the card drives every
+ * slide. Both form panels share one grid cell, so they always have identical dimensions and the
+ * card itself never moves; only its insides slide.
+ *   Phones:        one column; the hidden form waits off-card to the side and slides in.
+ *   Tablet and up: forms on one half, a green overlay on the other; switching slides the overlay
+ *                  across while the forms slide the opposite way beneath it.
+ */
+@layer components {
+  .auth-card {
+    --auth-duration: 600ms;
+    --auth-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    box-shadow:
+      0 24px 48px -28px rgb(31 43 37 / 0.3),
+      0 2px 6px rgb(31 43 37 / 0.04);
+  }
+
+  .auth-panel {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    padding: 32px 24px;
+    background: #fff;
+    transition:
+      transform var(--auth-duration) var(--auth-ease),
+      opacity var(--auth-duration) var(--auth-ease);
+  }
+
+  .auth-card[data-mode='login'] .auth-panel--register {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  .auth-card[data-mode='register'] .auth-panel--login {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+
+  .auth-overlay-wrap {
+    display: none;
+  }
+
+  .auth-submit:not(:disabled):hover {
+    box-shadow: 0 8px 18px -8px rgb(25 95 73 / 0.55);
+  }
+
+  .auth-overlay-button {
+    transition:
+      background-color 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .auth-overlay-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.45);
+  }
+
+  @media (min-width: 768px) {
+    .auth-card {
+      max-width: 880px;
+      min-height: 560px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .auth-panel {
+      padding: 40px 36px;
+    }
+
+    /* Both forms start on the left half; register sits underneath, invisible. */
+    .auth-card[data-mode='login'] .auth-panel--login {
+      z-index: 2;
+    }
+
+    .auth-card[data-mode='login'] .auth-panel--register {
+      transform: translateX(0);
+      opacity: 0;
+    }
+
+    /* Register mode: both forms move to the right half, and register fades in on top. */
+    .auth-card[data-mode='register'] .auth-panel--login {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+
+    .auth-card[data-mode='register'] .auth-panel--register {
+      z-index: 2;
+      transform: translateX(100%);
+      opacity: 1;
+    }
+
+    /* The overlay window covers the right half, then slides to the left half. */
+    .auth-overlay-wrap {
+      display: block;
+      position: absolute;
+      inset-block: 0;
+      left: 50%;
+      z-index: 10;
+      width: 50%;
+      overflow: hidden;
+      transition: transform var(--auth-duration) var(--auth-ease);
+    }
+
+    .auth-card[data-mode='register'] .auth-overlay-wrap {
+      transform: translateX(-100%);
+    }
+
+    /* Spans the whole card and counter-slides, so its background stays still while the window moves. */
+    .auth-overlay {
+      position: relative;
+      left: -100%;
+      width: 200%;
+      height: 100%;
+      color: #fff;
+      background:
+        radial-gradient(circle at 18% 12%, rgb(200 229 138 / 0.2), transparent 42%),
+        radial-gradient(circle at 85% 92%, rgb(245 139 67 / 0.18), transparent 38%),
+        var(--color-forest);
+      transition: transform var(--auth-duration) var(--auth-ease);
+    }
+
+    .auth-card[data-mode='register'] .auth-overlay {
+      transform: translateX(50%);
+    }
+
+    .auth-overlay-panel {
+      position: absolute;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 50%;
+      height: 100%;
+      padding: 40px 36px;
+      text-align: center;
+      transition:
+        transform var(--auth-duration) var(--auth-ease),
+        opacity var(--auth-duration) var(--auth-ease);
+    }
+
+    .auth-overlay-panel--welcome {
+      left: 0;
+      transform: translateX(-20%);
+      opacity: 0;
+    }
+
+    .auth-overlay-panel--join {
+      right: 0;
+    }
+
+    .auth-card[data-mode='register'] .auth-overlay-panel--welcome {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .auth-card[data-mode='register'] .auth-overlay-panel--join {
+      transform: translateX(20%);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-card {
+      --auth-duration: 1ms;
+    }
+
+    .auth-overlay-button:hover {
+      transform: none;
+    }
+  }
+}

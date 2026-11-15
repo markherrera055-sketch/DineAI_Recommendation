@@ -3,8 +3,7 @@ import { Route, Routes, useLocation } from 'react-router';
 import CustomerLayout from './components/layout/CustomerLayout';
 import OwnerLayout from './components/layout/OwnerLayout';
 import { ROLES } from './lib/roles';
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
+import AuthPage from './pages/auth/AuthPage';
 import Chatbot from './pages/customer/Chatbot';
 import Discover from './pages/customer/Discover';
 import RestaurantDetails from './pages/customer/RestaurantDetails';
@@ -32,8 +31,11 @@ export default function App() {
         <Route index element={<Landing />} />
 
         <Route element={<GuestOnly />}>
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<Register />} />
+          {/* One sliding card serves both URLs, so switching animates instead of remounting. */}
+          <Route element={<AuthPage />}>
+            <Route path="login" element={null} />
+            <Route path="register" element={null} />
+          </Route>
         </Route>
 
         <Route element={<RequireRole role={ROLES.customer} />}>

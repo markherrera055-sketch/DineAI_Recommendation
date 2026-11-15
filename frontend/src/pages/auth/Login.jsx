@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
-import AuthLayout from '../../components/layout/AuthLayout';
+import { useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import Button from '../../components/ui/Button';
 import { Alert, TextField } from '../../components/ui/FormField';
 import { useAuth } from '../../context/AuthContext';
 import { describeApiError } from '../../lib/api';
 import { canAccessPath, homePathFor } from '../../lib/roles';
 
-export default function Login() {
+/** Login form, rendered inside the sliding card on AuthPage. */
+export default function LoginForm({ headingRef, onSwitch }) {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -16,6 +16,8 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Blocks a second submit (e.g. a double Enter) before the disabled button has re-rendered.
+  const submitting = useRef(false);
 
   const update = (field) => (event) => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
@@ -24,6 +26,8 @@ export default function Login() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setIsSubmitting(true);
     setErrors({});
     setFormError('');
@@ -38,15 +42,18 @@ export default function Login() {
       setErrors(fieldErrors);
       setFormError(fieldErrors.email && Object.keys(fieldErrors).length === 1 ? '' : message);
       setIsSubmitting(false);
+      submitting.current = false;
     }
   }
 
   return (
-    <AuthLayout>
-      <h1 className="text-[28px] leading-tight font-bold tracking-tight">Welcome back</h1>
-      <p className="mt-2 text-[15px] text-muted">Log in to continue to DineAI.</p>
+    <>
+      <h1 ref={headingRef} tabIndex={-1} className="text-[26px] leading-tight font-bold tracking-tight focus:outline-none">
+        Welcome back
+      </h1>
+      <p className="mt-1.5 text-[15px] text-muted">Log in to continue to DineAI.</p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+      <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="mt-6 space-y-4">
         {formError && <Alert>{formError}</Alert>}
 
         <TextField
@@ -77,17 +84,17 @@ export default function Login() {
           Keep me logged in on this device
         </label>
 
-        <Button type="submit" size="lg" block disabled={isSubmitting}>
+        <Button type="submit" size="lg" block disabled={isSubmitting} className="auth-submit">
           {isSubmitting ? 'Logging in…' : 'Log in'}
         </Button>
       </form>
 
-      <p className="mt-8 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-sm text-muted md:hidden">
         New to DineAI?{' '}
-        <Link to="/register" className="font-semibold text-forest hover:underline">
+        <button type="button" onClick={onSwitch} className="font-semibold text-forest hover:underline">
           Create an account
-        </Link>
+        </button>
       </p>
-    </AuthLayout>
+    </>
   );
 }
