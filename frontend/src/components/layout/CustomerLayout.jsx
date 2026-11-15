@@ -32,7 +32,7 @@ export default function CustomerLayout() {
 
   return (
     <div className={cn('bg-canvas', fitScreen ? 'flex h-dvh flex-col' : 'min-h-screen')}>
-      <header className="shrink-0 bg-white">
+      <header className={cn('shrink-0 bg-white', fitScreen && 'border-b border-line')}>
         <div className="flex h-[76px] items-center px-4 sm:px-8">
           <Logo to="/discover" withTagline />
           <NavItems className="ml-auto hidden items-center gap-8 lg:flex xl:gap-[42px]" />
@@ -43,8 +43,9 @@ export default function CustomerLayout() {
 
       <main
         className={cn(
-          'mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-16',
-          fitScreen ? 'flex min-h-0 flex-1 flex-col pt-5 pb-4 sm:pb-6 lg:pt-6' : 'pt-8 pb-28 lg:pt-[38px]',
+          'w-full',
+          // The assistant runs edge to edge, like a chat app; other pages keep the page gutter.
+          fitScreen ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto max-w-[1440px] px-4 pt-8 pb-28 sm:px-8 lg:px-16 lg:pt-[38px]',
         )}
       >
         <PageOutlet />
