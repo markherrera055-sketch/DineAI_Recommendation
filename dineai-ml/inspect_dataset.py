@@ -1,34 +1,40 @@
 
+import json
+
 import pandas as pd
 
 # Load dataset
-data = pd.read_csv("dataset/intents.csv")
+data = pd.read_csv("dataset/intents_final.csv", keep_default_na=False)
 
 print("===== DINEAI DATASET INSPECTION =====")
 
-# Dataset information
 print("\nDataset Shape:")
 print(data.shape)
 
 print("\nColumn Names:")
 print(data.columns.tolist())
 
-print("\nData Types:")
-print(data.dtypes)
-
-# Intent distribution
 print("\nIntent Distribution:")
 print(data["intent"].value_counts())
 
-# Language distribution
 print("\nLanguage Distribution:")
 print(data["language"].value_counts())
 
-# Sample records per intent
-print("\nSample Messages Per Intent:")
+print("\nIntent x Language:")
+print(pd.crosstab(data["intent"], data["language"]))
 
-for intent in data["intent"].unique():
+print("\nSource Distribution:")
+print(data["source"].value_counts())
+
+print("\nSample Messages Per Intent:")
+for intent in sorted(data["intent"].unique()):
     print(f"\nIntent: {intent}")
-    print(data[data["intent"] == intent]["text"].head(5).to_string(index=False))
+    print(data[data["intent"] == intent]["text"].sample(5, random_state=1).to_string(index=False))
+
+print("\nSample Conversation:")
+conv_id = data.loc[data["conversation_id"] != "", "conversation_id"].iloc[0]
+for row in data[data["conversation_id"] == conv_id].sort_values("turn").itertuples():
+    entities = json.loads(row.entities or "{}")
+    print(f"  turn {row.turn}: [{row.intent}] {row.text}  {entities if entities else ''}")
 
 print("\n===== INSPECTION COMPLETE =====")

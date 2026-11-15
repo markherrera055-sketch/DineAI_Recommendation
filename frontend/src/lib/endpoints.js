@@ -21,7 +21,9 @@ export const customerApi = {
   saveReview: (restaurantId, review) => unwrap(api.put(`/api/customer/restaurants/${restaurantId}/review`, review)),
   deleteReview: (restaurantId) => unwrap(api.delete(`/api/customer/restaurants/${restaurantId}/review`)),
   reportReview: (reviewId, report) => unwrap(api.post(`/api/customer/reviews/${reviewId}/report`, report)),
-  sendChatMessage: (message) => unwrap(api.post('/api/customer/chatbot/messages', { message })),
+  sendChatMessage: (message, conversationId) =>
+    unwrap(api.post('/api/customer/chatbot/messages', { message, conversation_id: conversationId }, { timeout: 20000 })),
+  forgetChatConversation: (conversationId) => unwrap(api.delete(`/api/customer/chatbot/conversations/${conversationId}`)),
 };
 
 export const accountApi = {

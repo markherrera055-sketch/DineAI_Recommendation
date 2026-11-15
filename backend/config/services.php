@@ -28,6 +28,20 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+     * The DineAI intent/entity service (dineai-ml/service). When it is disabled or
+     * unreachable the chatbot falls back to the rule-based MessageInterpreter.
+     */
+    'dineai_ai' => [
+        'enabled' => (bool) env('DINEAI_AI_ENABLED', true),
+        'url' => env('DINEAI_AI_URL', 'http://127.0.0.1:8010'),
+        'token' => env('DINEAI_AI_TOKEN'),
+        'timeout' => (float) env('DINEAI_AI_TIMEOUT', 3),
+        // After a failed call, skip the service for this many seconds instead of
+        // making every customer wait for another timeout.
+        'retry_after' => (int) env('DINEAI_AI_RETRY_AFTER', 30),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

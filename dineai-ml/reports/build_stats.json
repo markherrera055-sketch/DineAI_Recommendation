@@ -1,0 +1,229 @@
+{
+  "seed": 20261115,
+  "original_rows": 5040,
+  "original_intents": {
+    "budget_inquiry": 720,
+    "food_category": 720,
+    "food_recommendation": 720,
+    "goodbye": 720,
+    "greeting": 720,
+    "restaurant_location": 720,
+    "thanks": 720
+  },
+  "original_languages": {
+    "Tagalog": 2520,
+    "English": 2520
+  },
+  "legacy_relabelled": [
+    {
+      "from": "budget_inquiry",
+      "to": "price_inquiry",
+      "rows": 119
+    },
+    {
+      "from": "food_category",
+      "to": "cuisine_preference",
+      "rows": 19
+    },
+    {
+      "from": "food_category",
+      "to": "dietary_preference",
+      "rows": 77
+    },
+    {
+      "from": "food_category",
+      "to": "menu_inquiry",
+      "rows": 59
+    },
+    {
+      "from": "food_recommendation",
+      "to": "dietary_preference",
+      "rows": 57
+    },
+    {
+      "from": "restaurant_location",
+      "to": "location_based_recommendation",
+      "rows": 253
+    }
+  ],
+  "legacy_language_changes": 222,
+  "legacy_groups": 1455,
+  "generation": {
+    "rejected_near_duplicate_during_generation": 62675,
+    "conversation_turns_skipped_duplicate": 2893,
+    "shortfall|greeting|en": 57,
+    "shortfall|greeting|tl": 45,
+    "shortfall|greeting|tg": 55,
+    "shortfall|goodbye|en": 12,
+    "shortfall|goodbye|tl": 26,
+    "shortfall|goodbye|tg": 34,
+    "shortfall|thanks|en": 46,
+    "shortfall|thanks|tl": 35,
+    "shortfall|thanks|tg": 51,
+    "shortfall|general_conversation|en": 0,
+    "shortfall|general_conversation|tl": 19,
+    "shortfall|general_conversation|tg": 45,
+    "shortfall|food_recommendation|en": 0,
+    "shortfall|food_recommendation|tl": 0,
+    "shortfall|food_recommendation|tg": 0,
+    "shortfall|restaurant_search|en": 0,
+    "shortfall|restaurant_search|tl": 0,
+    "shortfall|restaurant_search|tg": 0,
+    "shortfall|food_category|en": 0,
+    "shortfall|food_category|tl": 0,
+    "shortfall|food_category|tg": 0,
+    "shortfall|cuisine_preference|en": 0,
+    "shortfall|cuisine_preference|tl": 0,
+    "shortfall|cuisine_preference|tg": 0,
+    "shortfall|budget_inquiry|en": 0,
+    "shortfall|budget_inquiry|tl": 0,
+    "shortfall|budget_inquiry|tg": 0,
+    "shortfall|location_based_recommendation|en": 0,
+    "shortfall|location_based_recommendation|tl": 0,
+    "shortfall|location_based_recommendation|tg": 0,
+    "shortfall|dietary_preference|en": 0,
+    "shortfall|dietary_preference|tl": 0,
+    "shortfall|dietary_preference|tg": 0,
+    "shortfall|restaurant_location|en": 0,
+    "shortfall|restaurant_location|tl": 0,
+    "shortfall|restaurant_location|tg": 24,
+    "shortfall|restaurant_information|en": 0,
+    "shortfall|restaurant_information|tl": 0,
+    "shortfall|restaurant_information|tg": 0,
+    "shortfall|menu_inquiry|en": 0,
+    "shortfall|menu_inquiry|tl": 0,
+    "shortfall|menu_inquiry|tg": 37,
+    "shortfall|price_inquiry|en": 0,
+    "shortfall|price_inquiry|tl": 0,
+    "shortfall|price_inquiry|tg": 0,
+    "shortfall|restaurant_rating|en": 0,
+    "shortfall|restaurant_rating|tl": 0,
+    "shortfall|restaurant_rating|tg": 47,
+    "shortfall|comparison|en": 0,
+    "shortfall|comparison|tl": 0,
+    "shortfall|comparison|tg": 3,
+    "shortfall|follow_up_question|en": 2,
+    "shortfall|follow_up_question|tl": 46,
+    "shortfall|follow_up_question|tg": 49,
+    "shortfall|clarification|en": 0,
+    "shortfall|clarification|tl": 0,
+    "shortfall|clarification|tg": 20,
+    "shortfall|food_information|en": 0,
+    "shortfall|food_information|tl": 0,
+    "shortfall|food_information|tg": 0,
+    "shortfall|fallback|en": 0,
+    "shortfall|fallback|tl": 0,
+    "shortfall|fallback|tg": 0
+  },
+  "templates": {
+    "total": 1438,
+    "fragments": 269,
+    "by_split": {
+      "train": 992,
+      "validation": 236,
+      "test": 210
+    }
+  },
+  "expanded_rows": 20715,
+  "qc_input_rows": 20715,
+  "missing_values": {
+    "text": 0,
+    "intent": 0,
+    "language": 0
+  },
+  "malformed_removed": 0,
+  "unknown_intent_removed": 0,
+  "exact_duplicates_removed": 0,
+  "conflicting_label_rows_removed": 0,
+  "near_duplicates_removed": 946,
+  "near_duplicates_removed_by_source": {
+    "legacy": 946
+  },
+  "final_rows": 19769,
+  "leakage": {
+    "train_vs_validation": {
+      "shared_texts": 0,
+      "shared_frames": 0,
+      "shared_conversations": 0
+    },
+    "train_vs_test": {
+      "shared_texts": 0,
+      "shared_frames": 0,
+      "shared_conversations": 0
+    },
+    "validation_vs_test": {
+      "shared_texts": 0,
+      "shared_frames": 0,
+      "shared_conversations": 0
+    }
+  },
+  "final_intents": {
+    "budget_inquiry": 1500,
+    "clarification": 400,
+    "comparison": 797,
+    "cuisine_preference": 1000,
+    "dietary_preference": 1100,
+    "fallback": 600,
+    "follow_up_question": 553,
+    "food_category": 1501,
+    "food_information": 800,
+    "food_recommendation": 1200,
+    "general_conversation": 486,
+    "goodbye": 879,
+    "greeting": 793,
+    "location_based_recommendation": 1451,
+    "menu_inquiry": 863,
+    "price_inquiry": 949,
+    "restaurant_information": 950,
+    "restaurant_location": 876,
+    "restaurant_rating": 853,
+    "restaurant_search": 1401,
+    "thanks": 817
+  },
+  "final_languages": {
+    "Tagalog": 8956,
+    "English": 7904,
+    "Taglish": 2909
+  },
+  "final_sources": {
+    "generated": 12199,
+    "legacy": 4094,
+    "generated_conversation": 3476
+  },
+  "final_splits": {
+    "train": 13848,
+    "validation": 3199,
+    "test": 2722
+  },
+  "conversations": {
+    "count": 1137,
+    "turn_rows": 3476,
+    "turns_per_conversation": {
+      "count": 1137.0,
+      "mean": 3.06,
+      "std": 1.13,
+      "min": 2.0,
+      "25%": 2.0,
+      "50%": 3.0,
+      "75%": 4.0,
+      "max": 7.0
+    }
+  },
+  "template_language_vs_detected": {
+    "English": {
+      "en": 5128,
+      "tg": 709,
+      "tl": 11
+    },
+    "Tagalog": {
+      "en": 0,
+      "tg": 2597,
+      "tl": 4508
+    },
+    "Taglish": {
+      "en": 1,
+      "tg": 2662,
+      "tl": 59
+    }
+  }
+}

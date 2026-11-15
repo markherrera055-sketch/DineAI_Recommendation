@@ -1,0 +1,21 @@
+# DineAI ML + AI inference service. Exact versions the production model was trained and
+# tested with; joblib model files are only guaranteed to load with the same scikit-learn.
+#   cd dineai-ml
+#   python -m venv venv
+#   venv\Scripts\python -m pip install -r requirements.txt
+
+# Model, training and evaluation
+scikit-learn==1.9.1
+joblib==1.6.0
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# AI inference service (service/app.py)
+fastapi==0.115.12
+starlette==0.46.2
+pydantic==1.10.27
+uvicorn==0.34.2
+httpx==0.28.1

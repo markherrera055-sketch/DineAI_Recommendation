@@ -33,5 +33,6 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="PASSWORD_CHECK_COMPROMISED" value="false"/>
+        <env name="DINEAI_AI_ENABLED" value="false"/>
     </php>
 </phpunit>

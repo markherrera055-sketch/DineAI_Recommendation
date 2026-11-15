@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\FoodCategory;
 use App\Models\Restaurant;
 use App\Services\Chatbot\ChatbotService;
+use App\Services\Chatbot\ConversationContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -47,11 +48,28 @@ class ChatbotController extends Controller
     {
         $validated = $request->validate([
             'message' => ['required', 'string', 'min:1', 'max:500'],
+            'conversation_id' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
         ], [
             'message.required' => 'Please type a message.',
             'message.max' => 'Please keep your message under 500 characters.',
+            'conversation_id.regex' => 'The conversation id may only contain letters, numbers, dashes and underscores.',
         ]);
 
-        return response()->json(['data' => $chatbot->reply($request->user(), $validated['message'])]);
+        return response()->json(['data' => $chatbot->reply(
+            $request->user(),
+            $validated['message'],
+            $validated['conversation_id'] ?? 'default',
+        )]);
+    }
+
+    /**
+     * Forget what the assistant remembers about one conversation ("New chat").
+     */
+    public function forget(Request $request, string $conversation): JsonResponse
+    {
+        abort_unless((bool) preg_match('/^[A-Za-z0-9_-]{1,64}$/', $conversation), 404);
+        ConversationContext::forget($request->user(), $conversation);
+
+        return response()->json(null, 204);
     }
 }

@@ -1,0 +1,231 @@
+text,intent,expected_entities,seen_by_v2,seen_by_v1,unseen,"v1 (deployed, 7 intents)","v2 (deployed, 21 intents)",language
+hello,greeting,{},True,True,False,greeting,greeting,English
+Good evening po DineAI,greeting,{},True,True,False,greeting,greeting,English
+heyyy anyone there??,greeting,{},False,False,True,greeting,greeting,English
+Magandang hapon! Pwede po ba magtanong?,greeting,{},False,False,True,greeting,greeting,Tagalog
+"hi there, just downloaded this",greeting,{},False,False,True,greeting,greeting,English
+"Kumusta, DineAI? Bago lang ako.",greeting,{},False,False,True,greeting,greeting,Tagalog
+yo dineai whats up,greeting,{},True,False,False,greeting,greeting,English
+Good morning! Ready ka na ba?,greeting,{},False,False,True,greeting,greeting,Taglish
+Hello po! First time ko po dito sa app.,greeting,{},False,False,True,greeting,greeting,Taglish
+Gandang umaga sa iyo!,greeting,{},False,False,True,greeting,greeting,Tagalog
+"ok that's all, bye!",goodbye,{},False,False,True,goodbye,goodbye,English
+"Sige po, alis na po ako. Salamat!",goodbye,{},False,False,True,goodbye,goodbye,Tagalog
+cya later,goodbye,{},False,False,True,goodbye,goodbye,English
+"Babay na, tulog na ako",goodbye,{},False,False,True,goodbye,goodbye,Tagalog
+"I'm going now, have a nice day",goodbye,{},False,False,True,goodbye,goodbye,English
+"Okay po, hanggang sa muli!",goodbye,{},False,False,True,goodbye,goodbye,Tagalog
+"gtg, ttyl",goodbye,{},False,False,True,budget_inquiry,goodbye,English
+"Bye bye DineAI, ingat ka!",goodbye,{},False,False,True,goodbye,goodbye,Tagalog
+"Alright, logging off. Goodnight!",goodbye,{},False,False,True,goodbye,goodbye,English
+"sige mamaya na lang ulit, bye",goodbye,{},False,False,True,goodbye,goodbye,Tagalog
+Thank you very much!,thanks,{},True,True,False,thanks,thanks,English
+salamat ng marami dineai,thanks,{},True,False,False,thanks,thanks,Tagalog
+thanks! super helpful,thanks,{},False,False,True,thanks,thanks,English
+Maraming salamat po sa mga suggestion ninyo,thanks,{},False,False,True,thanks,thanks,Tagalog
+tysm!!,thanks,{},True,False,False,budget_inquiry,thanks,English
+"Ang laking tulong mo, salamat ha",thanks,{},False,False,True,thanks,thanks,Tagalog
+Appreciate it a lot,thanks,{},False,False,True,thanks,thanks,English
+"Thank you po, nakapili na kami",thanks,{},False,False,True,thanks,thanks,Taglish
+"thanks sa info, galing!",thanks,{},False,False,True,thanks,thanks,Tagalog
+Salamat sa pagsagot,thanks,{},False,False,True,thanks,thanks,Tagalog
+Are you a real person or a bot?,general_conversation,{},False,False,True,greeting,general_conversation,English
+ano ba ang kaya mong gawin?,general_conversation,{},False,False,True,food_recommendation,general_conversation,Tagalog
+who created you,general_conversation,{},True,False,False,food_recommendation,general_conversation,English
+Paano gamitin ang DineAI?,general_conversation,{},False,False,True,greeting,general_conversation,Tagalog
+can you understand taglish?,general_conversation,{},False,False,True,food_recommendation,general_conversation,English
+ok noted,general_conversation,{},True,False,False,budget_inquiry,general_conversation,English
+Libre lang ba itong app?,general_conversation,{},False,False,True,greeting,general_conversation,Tagalog
+How do you choose which restaurants to show?,general_conversation,{},False,False,True,restaurant_location,general_conversation,English
+ah ganun pala,general_conversation,{},False,False,True,budget_inquiry,general_conversation,Tagalog
+What can you help me with?,general_conversation,{},True,False,False,budget_inquiry,general_conversation,English
+What should I eat for lunch today?,food_recommendation,{},False,False,True,food_recommendation,food_recommendation,English
+ano masarap na ulam ngayon?,food_recommendation,{},False,False,True,food_recommendation,food_recommendation,Tagalog
+I want something delicious for dinner.,food_recommendation,{},True,False,False,food_recommendation,food_recommendation,English
+Ano ang magandang kainin ngayon?,food_recommendation,{},False,False,True,food_recommendation,food_recommendation,Tagalog
+"im starving, any food ideas?",food_recommendation,{},False,False,True,food_category,food_recommendation,English
+"Di ko alam kung ano kakainin ko ngayong gabi, tulong naman",food_recommendation,{},False,False,True,food_recommendation,food_recommendation,Tagalog
+suggest something filling for my family,food_recommendation,{},False,False,True,food_recommendation,food_recommendation,English
+Ano ang masarap na pang-almusal?,food_recommendation,{},False,False,True,food_recommendation,food_recommendation,Tagalog
+what dish should i try for my birthday dinner,food_recommendation,{},False,False,True,food_recommendation,food_recommendation,English
+"Gutom na kami, ano ang maganda?",food_recommendation,{},False,False,True,food_recommendation,food_recommendation,Tagalog
+"craving something hot and soupy, what can you suggest",food_recommendation,{},False,False,True,food_recommendation,food_recommendation,English
+Can you recommend affordable restaurants?,restaurant_search,"{""max_price"": 150}",True,False,False,food_recommendation,restaurant_search,English
+Saan may masarap na kainan?,restaurant_search,{},True,False,False,restaurant_location,restaurant_search,Tagalog
+"Manoy, saan may affordable na food?",restaurant_search,"{""max_price"": 150}",True,False,False,budget_inquiry,restaurant_search,Taglish
+where should we eat tonight?,restaurant_search,{},True,False,False,food_recommendation,restaurant_search,English
+Recommend a nice restaurant for our anniversary,restaurant_search,{},False,False,True,food_recommendation,restaurant_search,English
+saan magandang kumain kasama ang barkada?,restaurant_search,{},False,False,True,budget_inquiry,restaurant_search,Tagalog
+any good restos you can suggest?,restaurant_search,{},False,False,True,food_recommendation,restaurant_search,English
+Looking for a quiet place to eat with my parents,restaurant_search,{},False,False,True,food_recommendation,restaurant_search,English
+Anong mga restaurant ang nasa DineAI?,restaurant_search,{},False,False,True,food_category,restaurant_search,Tagalog
+pa-recommend naman ng resto na okay ang ambiance,restaurant_search,{},False,False,True,food_recommendation,restaurant_search,Taglish
+Where can I find good pasta?,food_category,"{""food_categories"": [""noodles-and-pasta""]}",False,False,True,restaurant_location,food_category,English
+May murang chicken meal ba?,budget_inquiry,"{""max_price"": 150, ""food_categories"": [""chicken""]}",False,False,True,budget_inquiry,budget_inquiry,Tagalog
+Do you have seafood?,food_category,"{""food_categories"": [""seafood""]}",False,False,True,food_category,food_category,English
+saan may masarap na sisig,food_category,"{""food_categories"": [""pork""]}",True,False,False,food_recommendation,food_category,Tagalog
+I'm craving halo-halo,food_category,"{""food_categories"": [""desserts""]}",False,False,True,food_category,food_category,English
+May bulalo ba dito?,food_category,"{""food_categories"": [""beef""]}",True,False,False,food_category,food_category,Tagalog
+any place that serves good milk tea?,food_category,"{""food_categories"": [""cafe-and-drinks""]}",False,False,True,food_recommendation,food_category,English
+Gusto ko ng pancit,food_category,"{""food_categories"": [""noodles-and-pasta""]}",False,False,True,food_recommendation,food_category,Tagalog
+What about chicken?,food_category,"{""food_categories"": [""chicken""]}",True,False,False,food_category,food_category,English
+pizza naman,food_category,{},True,False,False,food_recommendation,food_category,Tagalog
+May gulay ba silang ulam?,food_category,"{""food_categories"": [""vegetables""]}",False,False,True,food_category,food_category,Tagalog
+Where can I get a good burger?,food_category,{},False,False,True,restaurant_location,food_category,English
+I want Japanese food,cuisine_preference,"{""cuisines"": [""japanese""]}",False,False,True,food_category,cuisine_preference,English
+may korean resto ba?,cuisine_preference,"{""cuisines"": [""korean""]}",True,False,False,food_category,cuisine_preference,Tagalog
+Craving Chinese tonight,cuisine_preference,"{""cuisines"": [""chinese""]}",False,False,True,food_recommendation,cuisine_preference,English
+Saan may Italian na kainan?,cuisine_preference,"{""cuisines"": [""italian""]}",True,False,False,restaurant_location,cuisine_preference,Tagalog
+any mexican food around?,cuisine_preference,"{""cuisines"": [""mexican""]}",False,False,True,food_category,cuisine_preference,English
+gusto ko ng lutong Pinoy,cuisine_preference,"{""cuisines"": [""filipino""], ""food_categories"": [""filipino-food""]}",False,False,True,food_recommendation,cuisine_preference,Tagalog
+How about American food?,cuisine_preference,"{""cuisines"": [""american""]}",True,False,False,food_category,cuisine_preference,English
+Trip ko mag-Japanese ngayon,cuisine_preference,"{""cuisines"": [""japanese""]}",False,False,True,greeting,cuisine_preference,Tagalog
+Is there Korean food on DineAI?,cuisine_preference,"{""cuisines"": [""korean""]}",False,False,True,food_category,cuisine_preference,English
+Gusto ko ng chicken meal below 150 pesos.,budget_inquiry,"{""max_price"": 150, ""food_categories"": [""chicken""]}",False,False,True,budget_inquiry,budget_inquiry,Taglish
+Below 150 pesos.,budget_inquiry,"{""max_price"": 150}",False,False,True,budget_inquiry,budget_inquiry,English
+"I only have 100 pesos, what can I eat?",budget_inquiry,"{""max_price"": 100}",False,False,True,budget_inquiry,budget_inquiry,English
+ano ang mabibili ko sa 80 pesos,budget_inquiry,"{""max_price"": 80}",True,True,False,budget_inquiry,budget_inquiry,Tagalog
+May pagkain ba na wala pang 50?,budget_inquiry,"{""max_price"": 50}",False,False,True,budget_inquiry,budget_inquiry,Tagalog
+budget meals under ₱200 pls,budget_inquiry,"{""max_price"": 200}",False,False,True,budget_inquiry,budget_inquiry,English
+Kasya ba ang 300 sa aming tatlo?,budget_inquiry,"{""max_price"": 300}",False,False,True,budget_inquiry,budget_inquiry,Tagalog
+Something cheap please,budget_inquiry,"{""max_price"": 150}",False,False,True,food_recommendation,budget_inquiry,English
+₱200-₱300 lang kaya namin,budget_inquiry,"{""max_price"": 300, ""min_price"": 200}",False,False,True,budget_inquiry,budget_inquiry,Tagalog
+yung mura lang sana,budget_inquiry,"{""max_price"": 150}",True,False,False,greeting,budget_inquiry,Tagalog
+pinakamurang pagkain dito?,budget_inquiry,"{""max_price"": 150}",False,False,True,budget_inquiry,budget_inquiry,Tagalog
+meals for 120 or less,budget_inquiry,"{""max_price"": 120}",False,False,True,budget_inquiry,budget_inquiry,English
+Recommend ka naman ng restaurant sa Gloria.,location_based_recommendation,"{""municipality"": ""gloria""}",True,False,False,food_recommendation,location_based_recommendation,Taglish
+In Gloria.,location_based_recommendation,"{""municipality"": ""gloria""}",True,False,False,restaurant_location,location_based_recommendation,English
+Saan masarap kumain sa Pinamalayan?,location_based_recommendation,"{""municipality"": ""pinamalayan""}",False,False,True,restaurant_location,location_based_recommendation,Tagalog
+restaurants in roxas please,location_based_recommendation,"{""municipality"": ""roxas""}",True,False,False,restaurant_location,location_based_recommendation,English
+May kainan ba malapit sa palengke ng Bongabong?,location_based_recommendation,"{""municipality"": ""bongabong""}",False,False,True,restaurant_location,location_based_recommendation,Tagalog
+what's open near me?,location_based_recommendation,{},False,False,True,restaurant_location,restaurant_information,English
+Sa Bansud naman,location_based_recommendation,"{""municipality"": ""bansud""}",True,False,False,restaurant_location,location_based_recommendation,Tagalog
+how about mansalay,location_based_recommendation,"{""municipality"": ""mansalay""}",False,False,True,restaurant_location,location_based_recommendation,English
+"Nasa Bulalacao kami, saan pwede kumain?",location_based_recommendation,"{""municipality"": ""bulalacao""}",False,False,True,restaurant_location,location_based_recommendation,Tagalog
+Any restaurants close to me?,location_based_recommendation,{},False,False,True,restaurant_location,location_based_recommendation,English
+Food spots in Gloria for lunch?,location_based_recommendation,"{""municipality"": ""gloria""}",False,False,True,food_recommendation,location_based_recommendation,English
+"I'm vegetarian, what can I eat?",dietary_preference,"{""dietary"": [""vegetarian""]}",True,False,False,budget_inquiry,dietary_preference,English
+walang baboy sana,dietary_preference,"{""dietary"": [""no_pork""]}",False,False,True,greeting,dietary_preference,Tagalog
+Do you have halal food?,dietary_preference,"{""dietary"": [""no_pork""]}",False,False,True,food_category,dietary_preference,English
+"low sugar options please, diabetic ako",dietary_preference,"{""dietary"": [""low_sugar""]}",False,False,True,food_category,dietary_preference,English
+Gusto ko ng maanghang,dietary_preference,"{""dietary"": [""spicy""]}",False,False,True,food_recommendation,dietary_preference,Tagalog
+healthy meals for lunch?,dietary_preference,"{""dietary"": [""healthy""]}",False,False,True,food_recommendation,dietary_preference,English
+"Hindi ako kumakain ng baboy, ano pwede?",dietary_preference,"{""dietary"": [""no_pork""]}",False,False,True,food_recommendation,dietary_preference,Tagalog
+any vegan places?,dietary_preference,"{""dietary"": [""vegetarian""]}",False,False,True,food_category,dietary_preference,English
+"nagda-diet ako, may masustansya ba?",dietary_preference,"{""dietary"": [""healthy""]}",False,False,True,food_category,dietary_preference,Tagalog
+spicy food in Roxas?,dietary_preference,"{""dietary"": [""spicy""], ""municipality"": ""roxas""}",False,False,True,restaurant_location,dietary_preference,English
+Where is Kainan ni Aling Pacing located?,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,Taglish
+saan banda yung Bistro Amihan?,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,Tagalog
+How do I get to Lomihan sa Kanto from Bansud?,restaurant_location,"{""municipality"": ""bansud""}",False,False,True,restaurant_location,restaurant_location,English
+Ano ang address ng Ihawan ni Pepe?,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,Tagalog
+how far is it from the port?,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,English
+Paano pumunta doon galing sa plaza?,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,Tagalog
+Can you send me the map to Tita Lydia's Kitchen?,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,English
+Malayo ba yun sa highway?,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,Tagalog
+where exactly is that place,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,English
+is Kapitan's Grill near the church?,restaurant_location,{},False,False,True,restaurant_location,restaurant_location,English
+Open pa ba ang Bistro Amihan ngayon?,restaurant_information,"{""open_now"": true}",False,False,True,greeting,restaurant_information,Tagalog
+What time does Ihawan ni Pepe close?,restaurant_information,{},False,False,True,restaurant_location,restaurant_information,English
+Do they accept GCash?,restaurant_information,{},True,False,False,food_category,restaurant_information,English
+nagdedeliver ba sila sa Bongabong?,restaurant_information,"{""municipality"": ""bongabong""}",False,False,True,restaurant_location,location_based_recommendation,Tagalog
+Can I book a table for 6 at Kapitan's Grill?,restaurant_information,{},False,False,True,food_recommendation,restaurant_information,English
+ano ang contact number ng Kainan ni Aling Pacing?,restaurant_information,{},False,False,True,food_recommendation,restaurant_information,Taglish
+may function room ba sila?,restaurant_information,{},False,False,True,food_category,restaurant_information,Tagalog
+is Tita Lydia's Kitchen open on Sundays?,restaurant_information,{},False,False,True,food_category,restaurant_information,English
+Anong oras sila nagbubukas?,restaurant_information,{},False,False,True,food_category,restaurant_information,Tagalog
+Do they have aircon and wifi?,restaurant_information,{},False,False,True,budget_inquiry,restaurant_information,English
+What's on the menu at Bistro Amihan?,menu_inquiry,{},False,False,True,food_category,menu_inquiry,English
+ano ang menu ng Ihawan ni Pepe?,menu_inquiry,{},False,False,True,food_category,menu_inquiry,Tagalog
+Can I see their menu?,menu_inquiry,{},False,False,True,food_category,menu_inquiry,English
+patingin naman ng menu nila,menu_inquiry,{},False,False,True,food_recommendation,menu_inquiry,Tagalog
+What dishes does Kapitan's Grill offer?,menu_inquiry,{},False,False,True,food_category,menu_inquiry,English
+Ano-ano ang mga ulam sa Kainan ni Aling Pacing?,menu_inquiry,{},False,False,True,food_category,menu_inquiry,Tagalog
+what can i order at Tita Lydia's Kitchen,menu_inquiry,{},False,False,True,food_recommendation,menu_inquiry,English
+Show me the full menu please,menu_inquiry,{},False,False,True,food_category,menu_inquiry,English
+ano ang pwedeng orderin doon?,menu_inquiry,{},False,False,True,food_recommendation,menu_inquiry,Tagalog
+How much is the sisig at Bistro Amihan?,price_inquiry,"{""food_categories"": [""pork""]}",False,False,True,budget_inquiry,price_inquiry,English
+magkano ang halo-halo nila?,price_inquiry,"{""food_categories"": [""desserts""]}",False,False,True,food_category,price_inquiry,Tagalog
+Is Kapitan's Grill expensive?,price_inquiry,{},False,False,True,budget_inquiry,price_inquiry,English
+how much per person sa Ihawan ni Pepe?,price_inquiry,{},False,False,True,budget_inquiry,price_inquiry,Taglish
+Magkano ang isang order ng lechon kawali?,price_inquiry,"{""food_categories"": [""pork""]}",False,False,True,budget_inquiry,price_inquiry,Tagalog
+what's the price range there,price_inquiry,{},False,False,True,budget_inquiry,price_inquiry,English
+mahal ba doon?,price_inquiry,{},False,False,True,budget_inquiry,price_inquiry,Tagalog
+How much does their bulalo cost?,price_inquiry,"{""food_categories"": [""beef""]}",False,False,True,budget_inquiry,price_inquiry,English
+may promo ba sila ngayon?,price_inquiry,{},False,False,True,budget_inquiry,price_inquiry,Tagalog
+Which has the highest rating?,restaurant_rating,{},True,False,False,restaurant_location,restaurant_rating,English
+ano ang rating ng Bistro Amihan?,restaurant_rating,{},False,False,True,food_recommendation,restaurant_rating,Tagalog
+Is Kapitan's Grill any good? What do the reviews say?,restaurant_rating,{},False,False,True,food_recommendation,restaurant_rating,English
+top rated restaurants in Pinamalayan,restaurant_rating,"{""municipality"": ""pinamalayan""}",True,False,False,restaurant_location,restaurant_rating,English
+ilang stars ang Ihawan ni Pepe?,restaurant_rating,{},False,False,True,restaurant_location,restaurant_rating,Tagalog
+alin sa kanila ang may magandang reviews?,restaurant_rating,{},False,False,True,food_recommendation,restaurant_rating,Tagalog
+best reviewed seafood place?,restaurant_rating,"{""food_categories"": [""seafood""]}",False,False,True,restaurant_location,restaurant_rating,English
+Okay ba ang reviews ng Tita Lydia's Kitchen?,restaurant_rating,{},False,False,True,greeting,restaurant_rating,Tagalog
+which one has the best ratings,restaurant_rating,{},False,False,True,restaurant_location,restaurant_rating,English
+Compare Bistro Amihan and Kapitan's Grill,comparison,{},False,False,True,budget_inquiry,comparison,English
+"Alin ang mas mura, Ihawan ni Pepe o Lomihan sa Kanto?",comparison,{},False,False,True,food_recommendation,comparison,Tagalog
+which is better between the two?,comparison,{},False,False,True,restaurant_location,comparison,English
+Kapitan's Grill vs Tita Lydia's Kitchen?,comparison,{},False,False,True,budget_inquiry,comparison,Tagalog
+Mas masarap ba sa Bistro Amihan kaysa sa Ihawan ni Pepe?,comparison,{},False,False,True,food_recommendation,comparison,Tagalog
+"which one is closer to Gloria, the first or the second?",comparison,"{""municipality"": ""gloria""}",False,False,True,restaurant_location,follow_up_question,English
+ano pinagkaiba ng dalawa?,comparison,{},False,False,True,food_recommendation,comparison,Tagalog
+alin ang mas sulit sa dalawang yan?,comparison,{},False,False,True,budget_inquiry,comparison,Tagalog
+Any others?,follow_up_question,{},True,False,False,food_category,follow_up_question,English
+ano pa?,follow_up_question,{},True,False,False,food_recommendation,follow_up_question,Tagalog
+show me more options,follow_up_question,{},True,False,False,food_category,follow_up_question,English
+May iba pa ba bukod diyan?,follow_up_question,{},False,False,True,greeting,follow_up_question,Tagalog
+tell me more about the second one,follow_up_question,{},True,False,False,food_category,follow_up_question,English
+"yung pangatlo, ano meron doon?",follow_up_question,{},False,False,True,food_category,follow_up_question,Tagalog
+other suggestions pls,follow_up_question,{},False,False,True,food_recommendation,follow_up_question,English
+Next please,follow_up_question,{},True,False,False,goodbye,follow_up_question,English
+"I don't like those, something else?",follow_up_question,{},False,False,True,food_recommendation,follow_up_question,English
+What do you mean?,clarification,{},True,False,False,food_recommendation,clarification,English
+di ko gets,clarification,{},True,False,False,budget_inquiry,clarification,Tagalog
+Can you say that again?,clarification,{},True,False,False,greeting,clarification,English
+ano yung ibig mong sabihin?,clarification,{},False,False,True,food_recommendation,clarification,Tagalog
+huh,clarification,{},True,False,False,budget_inquiry,clarification,English
+"I'm confused, can you explain?",clarification,{},False,False,True,food_recommendation,clarification,English
+Pakiulit nga po,clarification,{},True,False,False,food_category,clarification,Tagalog
+what do you mean by assumed budget?,clarification,{},True,False,False,food_recommendation,clarification,English
+What is kinilaw?,food_information,"{""food_categories"": [""seafood""]}",True,False,False,food_category,food_information,English
+maanghang ba ang bicol express?,food_information,"{""dietary"": [""spicy""]}",False,False,True,budget_inquiry,food_information,Tagalog
+What's in halo-halo?,food_information,"{""food_categories"": [""desserts""]}",True,False,False,food_category,food_information,English
+Ano ang sangkap ng sinigang?,food_information,{},True,False,False,food_recommendation,food_information,Tagalog
+is pinakbet healthy,food_information,"{""dietary"": [""healthy""], ""food_categories"": [""vegetables""]}",True,False,False,food_category,food_information,English
+Ilang tao ang kasya sa isang bilao ng pancit?,food_information,"{""food_categories"": [""noodles-and-pasta""]}",False,False,True,budget_inquiry,food_information,Tagalog
+How is lechon kawali cooked?,food_information,"{""food_categories"": [""pork""]}",False,False,True,food_category,food_information,English
+May gata ba ang laing?,food_information,"{""food_categories"": [""vegetables""]}",False,False,True,budget_inquiry,food_information,Tagalog
+what does tapsilog mean?,food_information,"{""food_categories"": [""rice-meals""]}",False,False,True,food_category,clarification,English
+What's the weather tomorrow?,fallback,{},True,False,False,food_recommendation,fallback,English
+Pa-help naman sa assignment ko sa math,fallback,{},False,False,True,food_recommendation,fallback,Tagalog
+who will win the NBA finals,fallback,{},False,False,True,budget_inquiry,general_conversation,English
+Magkano ang pamasahe papuntang Calapan?,fallback,"{""outside_area"": ""Calapan""}",False,False,True,budget_inquiry,fallback,Tagalog
+asdfjkl;,fallback,{},False,False,True,budget_inquiry,fallback,English
+Can you recommend a good phone?,fallback,{},False,False,True,food_recommendation,fallback,English
+saan makakabili ng sapatos?,fallback,{},True,False,False,restaurant_location,fallback,Tagalog
+Uulan ba sa Gloria mamaya?,fallback,"{""municipality"": ""gloria""}",False,False,True,restaurant_location,fallback,Tagalog
+tell me a fun fact about space,fallback,{},False,False,True,food_recommendation,restaurant_information,English
+How do I renew my passport?,fallback,{},False,False,True,restaurant_location,fallback,English
+Hi! Recommend affordable restaurants in Gloria,location_based_recommendation,"{""municipality"": ""gloria"", ""max_price"": 150}",False,False,True,restaurant_location,location_based_recommendation,English
+san may masarap na kainan sa bongabong na mura?,location_based_recommendation,"{""municipality"": ""bongabong"", ""max_price"": 150}",False,False,True,restaurant_location,location_based_recommendation,Tagalog
+Chicken meal below 100 in Roxas,budget_inquiry,"{""max_price"": 100, ""food_categories"": [""chicken""], ""municipality"": ""roxas""}",False,False,True,budget_inquiry,budget_inquiry,English
+vegetarian food sa Pinamalayan please,dietary_preference,"{""dietary"": [""vegetarian""], ""municipality"": ""pinamalayan""}",False,False,True,restaurant_location,dietary_preference,English
+Japanese restaurant in Bansud?,location_based_recommendation,"{""cuisines"": [""japanese""], ""municipality"": ""bansud""}",False,False,True,restaurant_location,location_based_recommendation,English
+seafood na hindi lalagpas ng 250,budget_inquiry,"{""max_price"": 250, ""food_categories"": [""seafood""]}",False,False,True,budget_inquiry,budget_inquiry,Tagalog
+kahit ano basta masarap,food_recommendation,{},False,False,True,food_recommendation,food_recommendation,Tagalog
+"I need food for a party of 10, sharing platters",food_recommendation,{},False,False,True,food_recommendation,fallback,English
+May pang-merienda ba kayo?,food_category,"{""food_categories"": [""snacks""]}",False,False,True,food_category,food_category,Tagalog
+saan pwedeng kumain ng almusal sa Mansalay?,location_based_recommendation,"{""municipality"": ""mansalay""}",False,False,True,restaurant_location,location_based_recommendation,Tagalog
+any coffee shops you know?,food_category,"{""food_categories"": [""cafe-and-drinks""]}",False,False,True,food_category,food_category,English
+pabili ng load,fallback,{},False,False,True,food_recommendation,fallback,Tagalog
+hmm okay,general_conversation,{},True,False,False,goodbye,general_conversation,English
+ano ulit yung una?,follow_up_question,{},False,False,True,greeting,follow_up_question,Tagalog
+"gusto ko yung pangalawa, saan yun?",restaurant_location,{},False,False,True,goodbye,follow_up_question,Tagalog
+how much is it,price_inquiry,{},True,False,False,budget_inquiry,price_inquiry,English
+Are they open now?,restaurant_information,"{""open_now"": true}",True,False,False,greeting,restaurant_information,English
+"dun na lang kami, salamat bye!",goodbye,{},False,False,True,goodbye,goodbye,Tagalog
+Good afternoon po!,greeting,{},True,False,False,greeting,greeting,English
+Gusto ko ng burger at fries under 150,budget_inquiry,"{""max_price"": 150, ""food_categories"": [""snacks""]}",False,False,True,budget_inquiry,food_category,Taglish
+vegan options in Gloria under 200?,budget_inquiry,"{""max_price"": 200, ""dietary"": [""vegetarian""], ""municipality"": ""gloria""}",False,False,True,food_category,dietary_preference,English
+Can you suggest a Korean place for my date?,cuisine_preference,"{""cuisines"": [""korean""]}",False,False,True,food_recommendation,cuisine_preference,English
+Is sisig spicy?,food_information,"{""dietary"": [""spicy""], ""food_categories"": [""pork""]}",False,False,True,food_category,food_information,English
+do they cater for events?,restaurant_information,{},False,False,True,food_recommendation,restaurant_information,English

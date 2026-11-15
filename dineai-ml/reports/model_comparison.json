@@ -1,0 +1,169 @@
+{
+  "A_v1_random_split_original_data": {
+    "rows": 1008,
+    "accuracy": 0.994,
+    "macro_f1": 0.994
+  },
+  "B_v1_grouped_split_original_data": {
+    "rows": 755,
+    "accuracy": 0.9258,
+    "macro_f1": 0.9234
+  },
+  "C_new_data_grouped_split": {
+    "v1_recipe": {
+      "accuracy": 0.8365,
+      "macro_f1": 0.8208
+    },
+    "v2_pipeline": {
+      "accuracy": 0.9254,
+      "macro_f1": 0.9155
+    },
+    "v2_pipeline_name": "word+char tfidf + calibrated LinearSVC C=0.5"
+  },
+  "D_benchmark": {
+    "messages": 230,
+    "unseen_messages": 178,
+    "v1_label_set": [
+      "budget_inquiry",
+      "food_category",
+      "food_recommendation",
+      "goodbye",
+      "greeting",
+      "restaurant_location",
+      "thanks"
+    ],
+    "scores": {
+      "all": {
+        "v1 (deployed, 7 intents)": {
+          "rows": 230,
+          "accuracy": 0.3174,
+          "macro_f1": 0.184
+        },
+        "v2 (deployed, 21 intents)": {
+          "rows": 230,
+          "accuracy": 0.9565,
+          "macro_f1": 0.9584
+        }
+      },
+      "unseen": {
+        "v1 (deployed, 7 intents)": {
+          "rows": 178,
+          "accuracy": 0.3539,
+          "macro_f1": 0.1966
+        },
+        "v2 (deployed, 21 intents)": {
+          "rows": 178,
+          "accuracy": 0.9438,
+          "macro_f1": 0.9398
+        }
+      },
+      "v1_label_set": {
+        "v1 (deployed, 7 intents)": {
+          "rows": 86,
+          "accuracy": 0.8488,
+          "macro_f1": 0.8525
+        },
+        "v2 (deployed, 21 intents)": {
+          "rows": 86,
+          "accuracy": 0.9535,
+          "macro_f1": 0.9733
+        }
+      },
+      "v1_label_set_unseen": {
+        "v1 (deployed, 7 intents)": {
+          "rows": 72,
+          "accuracy": 0.875,
+          "macro_f1": 0.8781
+        },
+        "v2 (deployed, 21 intents)": {
+          "rows": 72,
+          "accuracy": 0.9444,
+          "macro_f1": 0.9693
+        }
+      }
+    },
+    "per_language_unseen": {
+      "English": {
+        "v1 (deployed, 7 intents)": {
+          "rows": 87,
+          "accuracy": 0.2989,
+          "macro_f1": 0.1963
+        },
+        "v2 (deployed, 21 intents)": {
+          "rows": 87,
+          "accuracy": 0.9195,
+          "macro_f1": 0.909
+        }
+      },
+      "Tagalog": {
+        "v1 (deployed, 7 intents)": {
+          "rows": 82,
+          "accuracy": 0.378,
+          "macro_f1": 0.1951
+        },
+        "v2 (deployed, 21 intents)": {
+          "rows": 82,
+          "accuracy": 0.9756,
+          "macro_f1": 0.9768
+        }
+      },
+      "Taglish": {
+        "v1 (deployed, 7 intents)": {
+          "rows": 9,
+          "accuracy": 0.6667,
+          "macro_f1": 0.475
+        },
+        "v2 (deployed, 21 intents)": {
+          "rows": 9,
+          "accuracy": 0.8889,
+          "macro_f1": 0.8333
+        }
+      }
+    },
+    "entities": {
+      "messages_with_all_entities_exact": "228/230",
+      "per_field": {
+        "municipality": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold_values": 22
+        },
+        "outside_area": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold_values": 1
+        },
+        "open_now": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold_values": 2
+        },
+        "max_price": {
+          "precision": 0.913,
+          "recall": 1.0,
+          "gold_values": 21
+        },
+        "min_price": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold_values": 1
+        },
+        "food_categories": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold_values": 30
+        },
+        "cuisines": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold_values": 11
+        },
+        "dietary": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "gold_values": 15
+        }
+      }
+    }
+  }
+}

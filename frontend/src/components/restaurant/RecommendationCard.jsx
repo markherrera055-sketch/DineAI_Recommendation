@@ -17,7 +17,7 @@ export default function RecommendationCard({ recommendation, source = SOURCES.di
 
   return (
     <article className="flex flex-col rounded-2xl border border-line bg-white p-4 pb-5">
-      {!compact && <RestaurantImage imageUrl={restaurant.image_url} className="h-[142px]" />}
+      {(!compact || restaurant.image_url) && <RestaurantImage imageUrl={restaurant.image_url} className={compact ? 'mb-3 h-[110px]' : 'h-[142px]'} />}
       <div className={compact ? '' : 'px-0.5 pt-[18px]'}>
         <div className="flex flex-wrap items-center gap-2">
           {match != null && (
@@ -30,6 +30,7 @@ export default function RecommendationCard({ recommendation, source = SOURCES.di
         </div>
         <h3 className="mt-3 text-[19px] leading-snug font-bold tracking-tight">{restaurant.name}</h3>
         <p className="mt-1 text-[13px] text-muted">{[restaurant.municipality_label, ...tags].join(' • ')}</p>
+        {compact && restaurant.address && <p className="mt-0.5 text-[12px] text-muted">{restaurant.address}</p>}
 
         {reasons.length > 0 && (
           <ul className="mt-3 space-y-1.5" aria-label="Why it was recommended">
