@@ -38,25 +38,35 @@ class RecommendationEngine
 
         $popularity = $this->relativePopularity($candidates);
 
-        return $candidates
+        // Score and rank every candidate; reasons and dishes don't affect the order, so
+        // they are only worked out for the restaurants that make the list.
+        $ranked = $candidates
             ->map(function (Restaurant $restaurant) use ($profile, $popularity) {
                 $score = $this->scorer->score($profile, $restaurant);
 
-                return new Recommendation(
-                    restaurant: $restaurant,
-                    match: $score['match'],
-                    rankScore: $this->scorer->rank($score['match'], $score['rating_quality'], $popularity[$restaurant->id]),
-                    reasons: $this->explainer->reasons($profile, $restaurant, $score),
-                    dishes: $this->scorer->rankDishes($profile, $restaurant->menuItems)->take(self::DISHES_PER_RESTAURANT)->values(),
-                    distanceKm: $score['distance_km'],
-                );
+                return [
+                    'restaurant' => $restaurant,
+                    'score' => $score,
+                    'rank' => $this->scorer->rank($score['match'], $score['rating_quality'], $popularity[$restaurant->id]),
+                ];
             })
             ->sortBy([
-                fn (Recommendation $a, Recommendation $b) => $b->rankScore <=> $a->rankScore,
-                fn (Recommendation $a, Recommendation $b) => $a->restaurant->name <=> $b->restaurant->name,
+                fn (array $a, array $b) => $b['rank'] <=> $a['rank'],
+                fn (array $a, array $b) => $a['restaurant']->name <=> $b['restaurant']->name,
             ])
             ->take($limit)
             ->values();
+
+        $this->eligibility->loadDishDetails($ranked->pluck('restaurant'));
+
+        return $ranked->map(fn (array $entry) => new Recommendation(
+            restaurant: $entry['restaurant'],
+            match: $entry['score']['match'],
+            rankScore: $entry['rank'],
+            reasons: $this->explainer->reasons($profile, $entry['restaurant'], $entry['score']),
+            dishes: $this->scorer->rankDishes($profile, $entry['restaurant']->menuItems)->take(self::DISHES_PER_RESTAURANT)->values(),
+            distanceKm: $entry['score']['distance_km'],
+        ));
     }
 
     /**

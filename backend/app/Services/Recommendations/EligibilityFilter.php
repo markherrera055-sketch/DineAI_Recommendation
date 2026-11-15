@@ -6,6 +6,7 @@ use App\Enums\InteractionType;
 use App\Models\Restaurant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Step 2: which restaurants may be recommended at all. These are hard rules; anything
@@ -37,7 +38,29 @@ class EligibilityFilter
         $since = now()->subDays(self::ENGAGEMENT_DAYS);
         $maxPrice = $profile->maxPrice;
 
+        // Ratings, favorites and recent engagement are aggregated once per table and joined,
+        // rather than counted with a subquery per restaurant. The 30-day engagement window
+        // then uses the (type, created_at) index instead of reading every past interaction.
+        $reviews = DB::table('reviews')
+            ->whereNull('hidden_at')
+            ->groupBy('restaurant_id')
+            ->selectRaw('restaurant_id, count(*) as reviews_count, avg(rating) as rating_average');
+        $favorites = DB::table('favorites')
+            ->groupBy('restaurant_id')
+            ->selectRaw('restaurant_id, count(*) as favorites_count');
+        $engagement = DB::table('customer_interactions')
+            ->whereIn('type', InteractionType::engagement())
+            ->where('created_at', '>=', $since)
+            ->whereNotNull('restaurant_id')
+            ->groupBy('restaurant_id')
+            ->selectRaw('restaurant_id, count(*) as recent_engagement');
+
         return Restaurant::query()
+            ->select('restaurants.*')
+            ->selectRaw('coalesce(review_totals.reviews_count, 0) as reviews_count, review_totals.rating_average, coalesce(favorite_totals.favorites_count, 0) as favorites_count, coalesce(engagement_totals.recent_engagement, 0) as recent_engagement')
+            ->leftJoinSub($reviews, 'review_totals', 'review_totals.restaurant_id', '=', 'restaurants.id')
+            ->leftJoinSub($favorites, 'favorite_totals', 'favorite_totals.restaurant_id', '=', 'restaurants.id')
+            ->leftJoinSub($engagement, 'engagement_totals', 'engagement_totals.restaurant_id', '=', 'restaurants.id')
             ->listed()
             ->inSecondDistrict()
             ->affordableWith($maxPrice)
@@ -49,24 +72,38 @@ class EligibilityFilter
             ->when($filters['restaurant_ids'] ?? null, fn (Builder $query, array $ids) => $query->whereKey($ids))
             ->with([
                 'categories' => fn ($query) => $query->orderBy('food_categories.id'),
+                // Dish categories and click counts are loaded later, only for the restaurants
+                // that make the final list (see loadDishDetails()).
+                // Only the columns scoring, the chatbot and RecommendationResource read.
                 'menuItems' => fn ($query) => $query
                     ->available()
-                    ->with('category')
-                    ->withCount(['interactions as recent_clicks' => fn (Builder $clicks) => $clicks
-                        ->where('type', InteractionType::MenuItemClick)
-                        ->where('created_at', '>=', $since)])
+                    ->select(['id', 'restaurant_id', 'food_category_id', 'name', 'price', 'is_available', 'food_attributes', 'image_path'])
                     ->orderBy('price'),
             ])
-            ->withCount([
-                'visibleReviews as reviews_count',
-                'favoritedBy as favorites_count',
-                'interactions as recent_engagement' => fn (Builder $events) => $events
-                    ->whereIn('type', InteractionType::engagement())
-                    ->where('created_at', '>=', $since),
-            ])
-            ->withAvg('visibleReviews as rating_average', 'rating')
             ->orderBy('restaurants.id')
             ->limit(self::MAX_CANDIDATES)
             ->get();
+    }
+
+    /**
+     * Load what dish ranking and display need (each dish's category and its clicks in the
+     * last 30 days) for the given restaurants' already-loaded menu items. Two queries,
+     * however many restaurants.
+     *
+     * @param  iterable<Restaurant>  $restaurants
+     */
+    public function loadDishDetails(iterable $restaurants): void
+    {
+        $dishes = new Collection(collect($restaurants)->flatMap(fn (Restaurant $restaurant) => $restaurant->menuItems)->all());
+
+        if ($dishes->isEmpty()) {
+            return;
+        }
+
+        $since = now()->subDays(self::ENGAGEMENT_DAYS);
+
+        $dishes->load('category')->loadCount(['interactions as recent_clicks' => fn (Builder $clicks) => $clicks
+            ->where('type', InteractionType::MenuItemClick)
+            ->where('created_at', '>=', $since)]);
     }
 }
