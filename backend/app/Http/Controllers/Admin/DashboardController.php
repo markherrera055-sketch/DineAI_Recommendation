@@ -11,13 +11,9 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\Analytics\PlatformAnalytics;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
-    private const PERIODS = [7, 30, 90];
-
     /**
      * Live platform totals, plus what needs attention next.
      */
@@ -31,21 +27,6 @@ class DashboardController extends Controller
             'recent_activity' => ActivityLogResource::collection(
                 ActivityLog::query()->with('actor')->latest()->latest('id')->limit(8)->get(),
             ),
-        ]);
-    }
-
-    /**
-     * Popularity, preference, rating and recommendation statistics for a period.
-     */
-    public function analytics(Request $request, PlatformAnalytics $analytics): JsonResponse
-    {
-        $filters = $request->validate(['days' => ['nullable', 'integer', Rule::in(self::PERIODS)]]);
-
-        return response()->json([
-            'data' => [
-                'totals' => $analytics->totals(),
-                ...$analytics->report((int) ($filters['days'] ?? 30)),
-            ],
         ]);
     }
 }

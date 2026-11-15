@@ -115,7 +115,22 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
             Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
-            Route::get('/analytics', [Admin\DashboardController::class, 'analytics'])->name('analytics');
+
+            // Analytics dashboard: one endpoint per section, all sharing the same filters.
+            Route::prefix('analytics')->name('analytics.')->controller(Admin\AnalyticsController::class)->group(function () {
+                // Several sections at once (?sections=summary,registrations,...), same filters.
+                Route::get('/batch', 'batch')->name('batch');
+                Route::get('/summary', 'summary')->name('summary');
+                Route::get('/registrations', 'registrations')->name('registrations');
+                Route::get('/restaurants', 'restaurants')->name('restaurants');
+                Route::get('/food-preferences', 'foodPreferences')->name('food-preferences');
+                Route::get('/recommendations', 'recommendations')->name('recommendations');
+                Route::get('/engagement', 'engagement')->name('engagement');
+                Route::get('/budgets', 'budgets')->name('budgets');
+                Route::get('/ratings', 'ratings')->name('ratings');
+                Route::get('/top-restaurants', 'topRestaurants')->name('top-restaurants');
+            });
+
             Route::put('/account', [Admin\AccountController::class, 'update'])->name('account.update');
 
             Route::get('/applications', [Admin\ApplicationController::class, 'index'])->name('applications.index');

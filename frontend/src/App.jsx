@@ -14,8 +14,8 @@ import { GuestOnly, RequireApproved, RequirePreferences, RequireRole, RequireUse
 /*
  * Pages are code-split: a visitor downloads the public pages and the layouts up front,
  * and each signed-in page's code only when it is first opened, so customers never
- * download the admin or owner screens (and vice versa). Leaflet (map) stays in its
- * page's chunk. Layouts show a loading panel meanwhile
+ * download the admin or owner screens (and vice versa). Recharts (admin dashboard) and
+ * Leaflet (map) stay in their pages' chunks. Layouts show a loading panel meanwhile
  * (PageOutlet); pages outside a layout use the full-page loader below.
  */
 const AccountSettings = lazy(() => import('./pages/AccountSettings'));
@@ -39,7 +39,6 @@ const AdminAccount = lazy(() => import('./pages/admin/AdminAccount'));
 const Accounts = lazy(() => import('./pages/admin/Accounts'));
 const ActivityLogs = lazy(() => import('./pages/admin/ActivityLogs'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
-const AdminAnalytics = lazy(() => import('./pages/admin/AdminAnalytics'));
 const AdminFoodCategories = lazy(() => import('./pages/admin/AdminFoodCategories'));
 const AdminMenuItems = lazy(() => import('./pages/admin/AdminMenuItems'));
 const AdminRestaurantDetails = lazy(() => import('./pages/admin/AdminRestaurantDetails'));
@@ -47,6 +46,12 @@ const AdminRestaurants = lazy(() => import('./pages/admin/AdminRestaurants'));
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
 const ApplicationDetails = lazy(() => import('./pages/admin/ApplicationDetails'));
 const Applications = lazy(() => import('./pages/admin/Applications'));
+
+/** The old Analytics page is now the dashboard; keep bookmarked filter links working. */
+function AnalyticsRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/admin/dashboard${search}`} replace />;
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -119,7 +124,7 @@ export default function App() {
                 <Route path="restaurants/:id" element={<AdminRestaurantDetails />} />
                 <Route path="menu-items" element={<AdminMenuItems />} />
                 <Route path="reviews" element={<AdminReviews />} />
-                <Route path="analytics" element={<AdminAnalytics />} />
+                <Route path="analytics" element={<AnalyticsRedirect />} />
                 <Route path="customers" element={<Accounts key="customers" role={ROLES.customer} />} />
                 <Route path="owners" element={<Accounts key="owners" role={ROLES.restaurantOwner} />} />
                 <Route path="food-categories" element={<AdminFoodCategories />} />

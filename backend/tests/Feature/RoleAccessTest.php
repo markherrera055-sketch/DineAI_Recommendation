@@ -33,7 +33,8 @@ test('customers cannot open restaurant owner or administrator screens', function
     '/api/admin/dashboard',
     '/api/admin/restaurants',
     '/api/admin/menu-items',
-    '/api/admin/analytics',
+    '/api/admin/analytics/summary',
+    '/api/admin/analytics/top-restaurants',
 ]);
 
 test('restaurant owners can open their dashboard', function () {

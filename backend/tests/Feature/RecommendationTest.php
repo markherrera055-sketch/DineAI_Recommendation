@@ -185,6 +185,7 @@ test('each feed is recorded for recommendation analytics without personal detail
         ->and($log->context)->toBe('discover')
         ->and($log->results_count)->toBe(1)
         ->and($log->results[0]['restaurant_id'])->toBe($restaurant->id)
+        ->and($log->results[0]['dish_ids'])->toBe([$restaurant->menuItems()->sole()->id])
         ->and($log->criteria)->toHaveKeys(['categories', 'max_price', 'municipality'])
         ->and(json_encode($log->criteria))->not->toContain($customer->email);
 });

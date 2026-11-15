@@ -7,8 +7,8 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * Step 6: store which recommendations were shown, for the administrator's recommendation
- * activity statistics. Clicks on them are recorded separately as `recommendation_click`
+ * Step 6: store which recommendations were shown (restaurants and the dishes listed under
+ * each), for the administrator's recommendation analytics. Clicks on them are recorded separately as `recommendation_click`
  * customer interactions.
  */
 class RecommendationRecorder
@@ -25,6 +25,8 @@ class RecommendationRecorder
                 'restaurant_id' => $recommendation->restaurant->id,
                 'match' => $recommendation->match,
                 'rank_score' => $recommendation->rankScore,
+                // The dishes shown under the restaurant, for "most recommended dishes".
+                'dish_ids' => $recommendation->dishes->pluck('id')->values()->all(),
             ])->all(),
             'results_count' => $recommendations->count(),
         ]);

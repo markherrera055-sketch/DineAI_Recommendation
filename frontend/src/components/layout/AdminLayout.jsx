@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
 import { cn } from '../../lib/cn';
-import { ActivityIcon, ChartIcon, ClipboardIcon, GearIcon, GridIcon, ListIcon, LogOutIcon, StarIcon, StoreIcon, TagIcon, UsersIcon } from '../ui/Icons';
+import { ActivityIcon, ClipboardIcon, GearIcon, GridIcon, ListIcon, LogOutIcon, StarIcon, StoreIcon, TagIcon, UsersIcon } from '../ui/Icons';
 import Logo from '../ui/Logo';
 import PageOutlet from './PageOutlet';
 import UserMenu from './UserMenu';
@@ -14,7 +14,6 @@ const SIDEBAR_ITEMS = [
   { label: 'Restaurants', icon: StoreIcon, to: '/admin/restaurants' },
   { label: 'Menu Items', icon: ListIcon, to: '/admin/menu-items' },
   { label: 'Reviews & Moderation', icon: StarIcon, to: '/admin/reviews' },
-  { label: 'Analytics', icon: ChartIcon, to: '/admin/analytics' },
   { label: 'Customers', icon: UsersIcon, to: '/admin/customers' },
   { label: 'Restaurant Owners', icon: UsersIcon, to: '/admin/owners' },
   { label: 'Food Categories', icon: TagIcon, to: '/admin/food-categories' },
@@ -58,14 +57,15 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="flex h-[76px] items-center bg-white px-4 sm:px-8">
+      {/* Header and sidebar stay in place while the page scrolls. */}
+      <header className="sticky top-0 z-30 flex h-[76px] items-center border-b border-line/70 bg-white px-4 sm:px-8">
         <Logo to="/admin/dashboard" />
         <span className="ml-3 hidden rounded-full bg-forest px-2.5 py-1 text-[11px] font-semibold tracking-wide text-lime uppercase sm:inline">System admin</span>
         <UserMenu className="ml-auto xl:mr-[54px]" />
       </header>
 
       <div className="flex">
-        <aside className="hidden min-h-[calc(100vh-76px)] w-[260px] shrink-0 flex-col bg-white px-4 pt-[30px] pb-8 lg:flex">
+        <aside className="hidden w-[260px] shrink-0 flex-col overflow-y-auto bg-white px-4 pt-[30px] pb-8 lg:sticky lg:top-[76px] lg:flex lg:h-[calc(100vh-76px)] lg:self-start">
           <p className="px-3 text-xs font-semibold tracking-wide text-muted uppercase">Administration</p>
           <nav aria-label="Administration" className="mt-[22px] space-y-2">
             {SIDEBAR_ITEMS.map((item) => (
@@ -86,7 +86,8 @@ export default function AdminLayout() {
           </button>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 pt-6 pb-16 sm:px-8 lg:pt-9 lg:pr-12 lg:pl-[34px]">
+        {/* `isolate` keeps page z-indexes (e.g. Leaflet map panes) beneath the sticky header. */}
+        <main className="isolate min-w-0 flex-1 px-4 pt-6 pb-16 sm:px-8 lg:pt-9 lg:pr-12 lg:pl-[34px]">
           <nav aria-label="Administration (compact)" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8 lg:hidden">
             {SIDEBAR_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={compactLink}>
