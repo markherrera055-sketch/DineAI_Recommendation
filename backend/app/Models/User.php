@@ -18,10 +18,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
- * Review fields (approved_by, approved_at, rejection_reason) are deliberately not
- * fillable: they only change through App\Services\AccountReview.
+ * `role`, `status` and the review fields (approved_by, approved_at, rejection_reason) are
+ * deliberately not fillable, so no request data can grant a role or change an account's
+ * status: they are set with forceCreate()/forceFill() by the server-side code that owns them
+ * (AuthController, App\Services\AccountReview, AdminSeeder).
  */
-#[Fillable(['name', 'email', 'contact_number', 'password', 'role', 'status'])]
+#[Fillable(['name', 'email', 'contact_number', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

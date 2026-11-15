@@ -2,16 +2,35 @@
 
 namespace App\Providers;
 
+use App\Rules\NotCommonPassword;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** Requests per minute one IP address may send to /api/login, across all emails. */
+    private const LOGIN_REQUESTS_PER_IP = 30;
+
+    /** Seconds to wait for the Have I Been Pwned range API before skipping the check. */
+    private const PWNED_TIMEOUT_SECONDS = 5;
+
     /**
      * Register any application services.
      */
     public function register(): void
     {
-        //
+        // Laravel's default waits 30 seconds. If the service is unreachable the check is
+        // skipped (fails open), so a network problem never blocks sign-up.
+        $this->app->singleton(UncompromisedVerifier::class, fn ($app) => new NotPwnedVerifier(
+            $app[HttpFactory::class],
+            self::PWNED_TIMEOUT_SECONDS,
+        ));
     }
 
     /**
@@ -19,6 +38,34 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->configurePasswordPolicy();
+
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(self::LOGIN_REQUESTS_PER_IP)->by('login-ip:'.$request->ip()));
+    }
+
+    /**
+     * The policy for every NEW password: registration, admin-created owner accounts,
+     * password changes and the administrator's account (Password::defaults()).
+     *
+     * Sign-in never applies it, so existing accounts keep working with their current
+     * passwords. Hashing stays bcrypt (BCRYPT_ROUNDS): switching the driver would make
+     * existing bcrypt hashes fail verification.
+     *
+     * uncompromised() sends only the first 5 characters of the password's SHA-1 hash to
+     * the Have I Been Pwned range API (k-anonymity), never the password itself.
+     */
+    private function configurePasswordPolicy(): void
+    {
+        Password::defaults(function (): Password {
+            $rule = Password::min(12)
+                ->max(72)
+                ->letters()
+                ->mixedCase()
+                ->numbers()
+                ->symbols()
+                ->rules([new NotCommonPassword]);
+
+            return config('dineai.passwords.check_compromised') ? $rule->uncompromised() : $rule;
+        });
     }
 }

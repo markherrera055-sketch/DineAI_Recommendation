@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\LoginThrottle;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -30,12 +31,13 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Normalize input before validation runs.
+     * Normalize input before validation runs. The same normalization keys the per-email
+     * login lockout, so "User@Example.com " and "user@example.com" share one counter.
      */
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'email' => strtolower(trim((string) $this->input('email'))),
+            'email' => LoginThrottle::normalizeEmail((string) $this->input('email')),
         ]);
     }
 }

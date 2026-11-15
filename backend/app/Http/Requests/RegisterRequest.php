@@ -13,6 +13,8 @@ use Illuminate\Validation\Rules\Password;
  *
  * There is no `role` or `status` input: the server sets them, so nobody can register
  * themselves as a restaurant owner or an administrator. Extra fields are ignored.
+ *
+ * The password must meet the policy in Password::defaults() (AppServiceProvider).
  */
 class RegisterRequest extends FormRequest
 {
@@ -34,7 +36,7 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ];
     }
 

@@ -22,13 +22,13 @@ test('customers and owners can update their account details', function (string $
 test('changing the password requires the current password', function () {
     $user = User::factory()->create();
 
-    $this->actingAs($user)->putJson('/api/user/password', ['current_password' => 'wrong', 'password' => 'new-password-1', 'password_confirmation' => 'new-password-1'])
+    $this->actingAs($user)->putJson('/api/user/password', ['current_password' => 'wrong', 'password' => 'Calapan%Harbor77', 'password_confirmation' => 'Calapan%Harbor77'])
         ->assertJsonValidationErrors('current_password');
 
-    $this->actingAs($user)->putJson('/api/user/password', ['current_password' => 'password', 'password' => 'new-password-1', 'password_confirmation' => 'new-password-1'])
+    $this->actingAs($user)->putJson('/api/user/password', ['current_password' => 'password', 'password' => 'Calapan%Harbor77', 'password_confirmation' => 'Calapan%Harbor77'])
         ->assertOk();
 
-    expect(Hash::check('new-password-1', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check('Calapan%Harbor77', $user->fresh()->password))->toBeTrue();
 });
 
 test('administrators use their own account page and pending owners cannot edit profiles', function () {

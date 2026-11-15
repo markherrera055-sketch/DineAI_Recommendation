@@ -22,8 +22,8 @@ function ownerAccountPayload(array $overrides = []): array
         'name' => 'Rosa Dela Cruz',
         'email' => 'Rosa@Example.com',
         'contact_number' => '0917 555 0101',
-        'password' => 'secret-password',
-        'password_confirmation' => 'secret-password',
+        'password' => 'Sablayan#Coast2026',
+        'password_confirmation' => 'Sablayan#Coast2026',
         'status' => 'approved',
     ], $overrides);
 }
@@ -71,7 +71,7 @@ test('the owner sees the assigned restaurant after signing in', function () {
 
     // Sanctum only starts a session for requests from the SPA's origin.
     $this->withHeader('Origin', config('app.frontend_url'))
-        ->postJson('/api/login', ['email' => 'rosa@example.com', 'password' => 'secret-password'])
+        ->postJson('/api/login', ['email' => 'rosa@example.com', 'password' => 'Sablayan#Coast2026'])
         ->assertOk()
         ->assertJsonPath('data.restaurant.id', $restaurant->id)
         ->assertJsonPath('data.restaurant.name', 'Kusina ni Rosa');
@@ -145,7 +145,7 @@ test('an inactive owner account is linked to its restaurant but cannot sign in u
     app('auth')->forgetGuards();
 
     $this->withHeader('Origin', config('app.frontend_url'))
-        ->postJson('/api/login', ['email' => 'rosa@example.com', 'password' => 'secret-password'])
+        ->postJson('/api/login', ['email' => 'rosa@example.com', 'password' => 'Sablayan#Coast2026'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['email' => 'This account is inactive. Please contact a DineAI administrator.']);
     $this->assertGuest('web');
@@ -155,7 +155,7 @@ test('an inactive owner account is linked to its restaurant but cannot sign in u
     app('auth')->forgetGuards();
 
     $this->withHeader('Origin', config('app.frontend_url'))
-        ->postJson('/api/login', ['email' => 'rosa@example.com', 'password' => 'secret-password'])
+        ->postJson('/api/login', ['email' => 'rosa@example.com', 'password' => 'Sablayan#Coast2026'])
         ->assertOk()
         ->assertJsonPath('data.restaurant.id', $restaurant->id);
     $this->getJson('/api/owner/dashboard')->assertOk();

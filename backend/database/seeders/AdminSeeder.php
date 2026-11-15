@@ -7,7 +7,9 @@ use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Creates the initial System Administrator from ADMIN_* values in .env.
@@ -17,8 +19,6 @@ use Illuminate\Support\Str;
  */
 class AdminSeeder extends Seeder
 {
-    private const MIN_PASSWORD_LENGTH = 12;
-
     public function run(): void
     {
         ['name' => $name, 'email' => $email, 'password' => $password] = config('dineai.initial_admin');
@@ -51,13 +51,16 @@ class AdminSeeder extends Seeder
         $generated = blank($password);
         $password = $generated ? Str::password(20) : (string) $password;
 
-        if (strlen($password) < self::MIN_PASSWORD_LENGTH) {
-            $this->command?->error('AdminSeeder skipped: ADMIN_PASSWORD must be at least '.self::MIN_PASSWORD_LENGTH.' characters.');
+        // The same policy as every other new password (Password::defaults() in AppServiceProvider).
+        $validator = Validator::make(['email' => $email, 'password' => $password], ['password' => [Password::defaults()]]);
+
+        if ($validator->fails()) {
+            $this->command?->error('AdminSeeder skipped: ADMIN_PASSWORD is too weak. '.$validator->errors()->first('password'));
 
             return;
         }
 
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => $name,
             'email' => $email,
             'password' => $password,

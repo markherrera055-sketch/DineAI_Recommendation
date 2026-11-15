@@ -9,6 +9,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\LoginThrottle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -27,8 +28,9 @@ class AuthController extends Controller
     public function registerCustomer(RegisterRequest $request): JsonResponse
     {
         $user = DB::transaction(function () use ($request): User {
-            $user = User::create([
-                ...$request->validated(),
+            // role and status aren't fillable; they are set here, never from the request.
+            $user = User::forceCreate([
+                ...$request->safe()->only(['name', 'email', 'password']),
                 'role' => UserRole::Customer,
                 'status' => AccountStatus::Approved,
             ]);
@@ -44,23 +46,25 @@ class AuthController extends Controller
     /**
      * Verify the credentials against the database and start a session.
      *
+     * LoginThrottle locks an email address for 2 minutes after 3 wrong passwords in a row
+     * (HTTP 429 with the time left), without affecting any other email address. A successful
+     * sign-in clears that email's counter. Existing passwords are checked as they are: the
+     * stronger password policy only applies when a password is created or changed.
+     *
      * Inactive (suspended) accounts are refused here, so a session is never started for them.
      * Legacy owners whose application is pending or rejected may still sign in, but only to
      * read their application status; the `approved` middleware guards everything else.
      */
-    public function login(LoginRequest $request): UserResource
+    public function login(LoginRequest $request, LoginThrottle $throttle): UserResource
     {
         $credentials = $request->safe()->only(['email', 'password']);
         $guard = Auth::guard('web');
 
-        if (! $guard->validate($credentials)) {
-            throw ValidationException::withMessages([
-                'email' => 'These credentials do not match our records.',
-            ]);
-        }
-
         /** @var User $user */
-        $user = $guard->getLastAttempted();
+        $user = $throttle->attempt(
+            $credentials['email'],
+            fn (): ?User => $guard->validate($credentials) ? $guard->getLastAttempted() : null,
+        );
 
         if ($user->status === AccountStatus::Suspended) {
             throw ValidationException::withMessages([
@@ -73,6 +77,30 @@ class AuthController extends Controller
 
         return (new UserResource($user))
             ->additional(['message' => 'Logged in successfully.']);
+    }
+
+    /**
+     * Whether an email address is locked right now, and for how long.
+     *
+     * The login page calls this after a refresh, in another tab or browser, or when the
+     * email changes, so the countdown always matches the server. It reveals nothing about
+     * whether the account exists (unknown emails are locked the same way) and never shows
+     * the failed attempt count.
+     */
+    public function lockoutStatus(Request $request, LoginThrottle $throttle): JsonResponse
+    {
+        $request->merge(['email' => LoginThrottle::normalizeEmail((string) $request->input('email'))]);
+        $validated = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
+
+        $until = $throttle->lockedUntil($validated['email']);
+
+        return response()->json([
+            'locked' => $until !== null,
+            'retry_after' => $until ? LoginThrottle::secondsUntil($until) : 0,
+            'retry_after_ms' => $until ? LoginThrottle::millisecondsUntil($until) : 0,
+            'locked_until' => $until?->toIso8601String(),
+            'lockout_seconds' => LoginThrottle::LOCKOUT_SECONDS,
+        ]);
     }
 
     /**

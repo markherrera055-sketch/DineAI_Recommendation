@@ -40,8 +40,8 @@ test('a customer can register and immediately use customer features', function (
     $this->postJson('/api/register/customer', [
         'name' => 'Ben Cruz',
         'email' => 'ben@example.com',
-        'password' => 'secret-pass-123',
-        'password_confirmation' => 'secret-pass-123',
+        'password' => 'Tamaraw#Trail2026',
+        'password_confirmation' => 'Tamaraw#Trail2026',
     ])->assertCreated()->assertJsonPath('data.status', 'approved');
 
     $this->getJson('/api/food-categories')->assertOk();
@@ -53,8 +53,8 @@ test('public restaurant owner registration is not available', function () {
     $this->postJson('/api/register/restaurant-owner', [
         'name' => 'Ana Reyes',
         'email' => 'ana@example.com',
-        'password' => 'secret-pass-123',
-        'password_confirmation' => 'secret-pass-123',
+        'password' => 'Tamaraw#Trail2026',
+        'password_confirmation' => 'Tamaraw#Trail2026',
         'contact_number' => '0917 123 4567',
         'restaurant_name' => "Ana's Kainan",
         'restaurant_description' => 'Home-style Filipino meals.',
@@ -71,8 +71,8 @@ test('customer registration ignores any attempt to choose a role, status or rest
     $this->postJson('/api/register/customer', [
         'name' => 'Sneaky Owner',
         'email' => 'sneaky@example.com',
-        'password' => 'secret-pass-123',
-        'password_confirmation' => 'secret-pass-123',
+        'password' => 'Tamaraw#Trail2026',
+        'password_confirmation' => 'Tamaraw#Trail2026',
         'role' => $role,
         'status' => 'approved',
         'restaurant_name' => 'Duplicate Kainan',
@@ -372,23 +372,23 @@ test('admin account lists never include administrators', function () {
 test('the admin seeder creates one administrator from configuration and never promotes others', function () {
     User::query()->delete();
 
-    config(['dineai.initial_admin' => ['name' => 'Ops', 'email' => 'Ops@DineAI.test', 'password' => 'a-very-long-password']]);
+    config(['dineai.initial_admin' => ['name' => 'Ops', 'email' => 'Ops@DineAI.test', 'password' => 'Kalamansi!Breeze42']]);
     $this->seed(AdminSeeder::class);
     $this->seed(AdminSeeder::class);
 
     $admin = User::firstWhere('email', 'ops@dineai.test');
     expect(User::where('role', 'admin')->count())->toBe(1)
         ->and($admin->status)->toBe(AccountStatus::Approved)
-        ->and(Hash::check('a-very-long-password', $admin->password))->toBeTrue();
+        ->and(Hash::check('Kalamansi!Breeze42', $admin->password))->toBeTrue();
 
     // Only one administrator may exist: a different email doesn't create a second one.
-    config(['dineai.initial_admin' => ['name' => 'Second', 'email' => 'second@dineai.test', 'password' => 'another-long-password']]);
+    config(['dineai.initial_admin' => ['name' => 'Second', 'email' => 'second@dineai.test', 'password' => 'Mangyan@Hills2026']]);
     $this->seed(AdminSeeder::class);
     expect(User::where('role', 'admin')->count())->toBe(1);
 
     $admin->delete();
     $customer = User::factory()->create(['email' => 'customer@dineai.test']);
-    config(['dineai.initial_admin' => ['name' => 'Ops', 'email' => 'customer@dineai.test', 'password' => 'a-very-long-password']]);
+    config(['dineai.initial_admin' => ['name' => 'Ops', 'email' => 'customer@dineai.test', 'password' => 'Kalamansi!Breeze42']]);
     $this->seed(AdminSeeder::class);
     expect($customer->refresh()->role)->toBe(UserRole::Customer);
 
@@ -410,15 +410,15 @@ test('the administrator edits their own account only with the current password',
         'name' => 'New Name',
         'email' => 'New@DineAI.test',
         'current_password' => 'old-admin-password',
-        'password' => 'new-admin-password',
-        'password_confirmation' => 'new-admin-password',
+        'password' => 'Bongabong$Sunrise9',
+        'password_confirmation' => 'Bongabong$Sunrise9',
     ])->assertOk()->assertJsonPath('data.email', 'new@dineai.test');
 
     $admin = $this->admin->refresh();
     expect($admin->name)->toBe('New Name')
-        ->and(Hash::check('new-admin-password', $admin->password))->toBeTrue()
+        ->and(Hash::check('Bongabong$Sunrise9', $admin->password))->toBeTrue()
         ->and(ActivityLog::where('action', 'admin.account_updated')->first()->properties['changed'])->toContain('password')
-        ->and(json_encode(ActivityLog::all()))->not->toContain('new-admin-password');
+        ->and(json_encode(ActivityLog::all()))->not->toContain('Bongabong$Sunrise9');
 });
 
 test('the admin account settings reject a short password or a taken email', function () {

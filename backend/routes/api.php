@@ -28,10 +28,15 @@ use Illuminate\Support\Facades\Route;
  * by the System Admin (POST /admin/users/restaurant-owners) and linked to an existing
  * restaurant; there is deliberately no public route that creates an owner or an administrator.
  */
-Route::middleware('throttle:10,1')->group(function () {
-    Route::post('/register/customer', [AuthController::class, 'registerCustomer'])->name('register.customer');
-    Route::post('/login', [AuthController::class, 'login'])->name('login');
-});
+Route::post('/register/customer', [AuthController::class, 'registerCustomer'])->middleware('throttle:10,1')->name('register.customer');
+
+/*
+ * Wrong passwords lock only the email address concerned (3 tries, then 2 minutes; see
+ * App\Services\LoginThrottle). The `login` limiter (AppServiceProvider) is a looser per-IP
+ * cap against one client trying many different emails.
+ */
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
+Route::post('/login/lockout', [AuthController::class, 'lockoutStatus'])->middleware('throttle:60,1')->name('login.lockout');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'user'])->name('user');

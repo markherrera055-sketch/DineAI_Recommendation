@@ -69,7 +69,7 @@ class AccountReview
         );
 
         return DB::transaction(function () use ($admin, $attributes, $status): User {
-            $owner = User::create([
+            $owner = User::forceCreate([
                 'name' => $attributes['name'],
                 'email' => $attributes['email'],
                 'password' => $attributes['password'],

@@ -18,8 +18,8 @@ function registrationPayload(array $overrides = []): array
     return array_merge([
         'name' => 'Mark Dela Cruz',
         'email' => 'mark@example.com',
-        'password' => 'secret-pass-123',
-        'password_confirmation' => 'secret-pass-123',
+        'password' => 'Tamaraw#Trail2026',
+        'password_confirmation' => 'Tamaraw#Trail2026',
     ], $overrides);
 }
 
@@ -38,8 +38,8 @@ test('a customer can register, is active immediately and the password is hashed'
     expect($user)->not->toBeNull()
         ->and($user->role)->toBe(UserRole::Customer)
         ->and($user->status)->toBe(AccountStatus::Approved)
-        ->and($user->password)->not->toBe('secret-pass-123')
-        ->and(Hash::check('secret-pass-123', $user->password))->toBeTrue();
+        ->and($user->password)->not->toBe('Tamaraw#Trail2026')
+        ->and(Hash::check('Tamaraw#Trail2026', $user->password))->toBeTrue();
 
     $this->assertAuthenticatedAs($user);
     $this->getJson('/api/user/preferences')->assertOk();

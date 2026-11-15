@@ -20,4 +20,19 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Password Policy
+    |--------------------------------------------------------------------------
+    |
+    | New passwords are also checked against the Have I Been Pwned breach list
+    | (only a 5-character hash prefix leaves the server). Set this to false for
+    | offline environments; the rest of the policy still applies.
+    |
+    */
+
+    'passwords' => [
+        'check_compromised' => (bool) env('PASSWORD_CHECK_COMPROMISED', true),
+    ],
+
 ];
