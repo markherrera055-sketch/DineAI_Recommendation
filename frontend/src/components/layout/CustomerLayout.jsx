@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useMatch } from 'react-router';
 import { cn } from '../../lib/cn';
 import Logo from '../ui/Logo';
 import UserMenu from './UserMenu';
@@ -26,9 +26,12 @@ function NavItems({ className }) {
 }
 
 export default function CustomerLayout() {
+  // The assistant is an app-style screen: it fills the viewport and only its panels scroll.
+  const fitScreen = useMatch('/chatbot') != null;
+
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="bg-white">
+    <div className={cn('bg-canvas', fitScreen ? 'flex h-dvh flex-col' : 'min-h-screen')}>
+      <header className="shrink-0 bg-white">
         <div className="flex h-[76px] items-center px-4 sm:px-8">
           <Logo to="/discover" withTagline />
           <NavItems className="ml-auto hidden items-center gap-8 lg:flex xl:gap-[42px]" />
@@ -37,7 +40,12 @@ export default function CustomerLayout() {
         <NavItems className="flex gap-6 overflow-x-auto border-t border-line px-4 py-3 sm:px-8 lg:hidden" />
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] px-4 pt-8 pb-28 sm:px-8 lg:px-16 lg:pt-[38px]">
+      <main
+        className={cn(
+          'mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-16',
+          fitScreen ? 'flex min-h-0 flex-1 flex-col pt-5 pb-4 sm:pb-6 lg:pt-6' : 'pt-8 pb-28 lg:pt-[38px]',
+        )}
+      >
         <Outlet />
       </main>
     </div>

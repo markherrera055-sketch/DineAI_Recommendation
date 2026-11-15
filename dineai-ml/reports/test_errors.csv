@@ -1,0 +1,204 @@
+text,intent,predicted,confidence,language,source
+i'm bored,general_conversation,fallback,0.1986454816117558,English,generated
+i'm just exploring the app,general_conversation,greeting,0.6235673268364966,English,generated
+im only exploring the app,general_conversation,greeting,0.42214452425931165,English,generated
+im only looking around,general_conversation,food_category,0.4543690005185586,English,generated
+ilang resto ang alam mo,general_conversation,restaurant_search,0.5255544844050374,Tagalog,generated
+"DineAI, what places to eat would u suggest before my shift?",restaurant_search,food_recommendation,0.6313953357636476,English,generated
+"What places to eat do you know, since I'm starving?",restaurant_search,general_conversation,0.44152852626410977,English,generated
+What places to eat would you suggest after work thanks?,restaurant_search,food_recommendation,0.6784112319575569,English,generated
+what places to eat do you know tomorrow?,restaurant_search,general_conversation,0.6025867583248558,English,generated
+What places to eat do you know right now thank you,restaurant_search,thanks,0.530181528403489,English,generated
+What places to eat would you suggest tonight?,restaurant_search,food_recommendation,0.7097262290455605,English,generated
+what places to eat would you suggest on payday?,restaurant_search,food_recommendation,0.7165443423516059,English,generated
+Tulungan mo kami ng masarap na kainan,restaurant_search,food_recommendation,0.5306549307199967,Tagalog,generated
+"Tanong lang po, tulungan mo ako ng masarap na kainan",restaurant_search,food_recommendation,0.8526227339656295,Tagalog,generated
+"Magandang umaga po, tulungan mo ako na makahanap ng masarap na kainan",restaurant_search,food_recommendation,0.8267654439287049,Tagalog,generated
+Recommend some leche flan places,food_category,restaurant_search,0.4833945188168289,English,generated
+recommend some liempo places,food_category,restaurant_search,0.4614733013831212,English,generated
+"excuse me, recommend some chicken inasal places",food_category,food_information,0.2897559397308188,English,generated
+"Hi, restaurants near me for our road trip",location_based_recommendation,restaurant_search,0.5531138365355457,English,generated
+"Um, restaurants near me after class pls",location_based_recommendation,restaurant_search,0.5724465901070904,English,generated
+"restaurants near me, since i'm too tired to cook",location_based_recommendation,restaurant_search,0.4970071347523728,English,generated
+"DineAI, recommend healthy restaurants, since I'm starving",dietary_preference,restaurant_search,0.8216778370487489,English,generated
+Recommend low-fat restaurants before my shift,dietary_preference,restaurant_search,0.5067739110051377,English,generated
+"Um, recommend pork-free restaurants, since I'm too tired to cook",dietary_preference,restaurant_search,0.5350630901216175,English,generated
+Reco healthy restaurants,dietary_preference,restaurant_search,0.4488074778679441,English,generated
+Recommend spicy restaurants,dietary_preference,restaurant_search,0.43307403103453795,English,generated
+"Excuse me, recommend mild restos",dietary_preference,restaurant_search,0.49621225827442883,English,generated
+"hmm, recommend halal restaurants, since i'm too tired to cook asap",dietary_preference,restaurant_search,0.6630675483687342,English,generated
+"Magandang umaga poh, ituro mo nga kung san ang Dampa ni Mang Tony nga",restaurant_location,comparison,0.2968933011503896,Tagalog,generated
+tell me about bahay kubo kainan,restaurant_information,fallback,0.572129426909069,English,generated
+tell me about kapehan sa bayan thank you,restaurant_information,fallback,0.5208030403089826,English,generated
+tell me about isla brew asap,restaurant_information,fallback,0.6593123345703116,English,generated
+"hey dineai, tell me about hapag kainan",restaurant_information,fallback,0.38043367211956086,English,generated
+tell me about lola's turo-turo please,restaurant_information,fallback,0.4776982751056715,English,generated
+"Hey, tell me about Kambingan sa Kanto",restaurant_information,fallback,0.5789470268322682,English,generated
+Tell me about Sizzling Plato,restaurant_information,fallback,0.6382557276985968,English,generated
+tell me about kainan sa tabing-dagat,restaurant_information,fallback,0.5846061651681903,English,generated
+Tell me about Tagpuan Grill,restaurant_information,fallback,0.6249056288730884,English,generated
+tell me about lutong bahay ni lola iska,restaurant_information,fallback,0.5769931932594612,English,generated
+Tell me about La Mesa Verde,restaurant_information,fallback,0.6257894872244938,English,generated
+"Hello, tell me about Tita Nena's Eatery",restaurant_information,fallback,0.5773867067261722,English,generated
+tell me about mang ben's lomihan,restaurant_information,fallback,0.6061129148658704,English,generated
+Tell me about Dampa ni Mang Tony,restaurant_information,fallback,0.5852993458441459,English,generated
+Tell me about Golden Wok House pls,restaurant_information,fallback,0.5777491787537655,English,generated
+tell me about sakura bento pls,restaurant_information,fallback,0.6119556416822762,English,generated
+is dine-in available at balay lutuan?,restaurant_information,menu_inquiry,0.53913531329394,English,generated
+Is dine-in available at Kusina ni Aling Rosa?,restaurant_information,menu_inquiry,0.7036765594575519,English,generated
+Is dine-in available at Tambayan ni Kuya Jun?,restaurant_information,menu_inquiry,0.6286957545868571,English,generated
+is dine-in available at golden wok house,restaurant_information,menu_inquiry,0.5957586911224478,English,generated
+is dine-in available at kapehan sa bayan asap,restaurant_information,menu_inquiry,0.5218273341890706,English,generated
+Is dine-in available at Lutong Bahay ni Lola Iska thank you?,restaurant_information,menu_inquiry,0.6588985479194465,English,generated
+Is dine-in available at Bahay Kubo Kainan thanks??,restaurant_information,menu_inquiry,0.4953299174440091,English,generated
+is dine-in available at ihaw republic?,restaurant_information,menu_inquiry,0.6050879390758205,English,generated
+"Um, is dine-in available at The Bamboo Table",restaurant_information,menu_inquiry,0.43551442194830076,English,generated
+is dine-in available at kambingan sa kanto,restaurant_information,menu_inquiry,0.6704266959952654,English,generated
+is dine-in available at dampa ni mang tony,restaurant_information,menu_inquiry,0.6370141526495837,English,generated
+Is dine-in available at Lola's Turo-Turo?,restaurant_information,menu_inquiry,0.6077677252830839,English,generated
+Is dine-in available at Sizzling Plato?,restaurant_information,menu_inquiry,0.5635428526179647,English,generated
+Is dine-in available at Isla Brew pls,restaurant_information,menu_inquiry,0.6362214156201335,English,generated
+"Quick question, is dine-in available at Kubo sa Burol",restaurant_information,menu_inquiry,0.5067545962661729,English,generated
+"hey dineai, is dine-in available at mang ben's lomihan pls?",restaurant_information,menu_inquiry,0.5177012408278041,English,generated
+is dine-in available at seaside ihaw-ihaw,restaurant_information,menu_inquiry,0.6089585994973926,English,generated
+Tell me about Seaside Ihaw-Ihaw,restaurant_information,fallback,0.5879948360224456,English,generated
+Ano ang store hoours ng Ihaw Republic?,restaurant_information,food_information,0.30047922005393246,Tagalog,generated
+"DineAI, list the dishes at Kubo sa Burol",menu_inquiry,comparison,0.39568528632004124,English,generated
+list the dishes at golden wok house,menu_inquiry,comparison,0.3400765727341131,English,generated
+List the dishes at Seaside Ihaw-Ihaw,menu_inquiry,comparison,0.3635112239984539,English,generated
+List the dishes at Tambayan ni Kuya Jun asap,menu_inquiry,comparison,0.40001870096119047,English,generated
+list the dishes at bay kitchen,menu_inquiry,price_inquiry,0.3240601558717843,English,generated
+List the dishes at The Bamboo Table,menu_inquiry,comparison,0.30497334542726573,English,generated
+list the dishes at kambingan sa kanto,menu_inquiry,price_inquiry,0.3588588710172495,English,generated
+"quick question, list the dishes at dampa ni mang tony",menu_inquiry,price_inquiry,0.3118098288392,English,generated
+"Excuse me, list the dishes at Tita Nena's Eatery",menu_inquiry,comparison,0.3146970604597705,English,generated
+List the dishes at Sakura Bento,menu_inquiry,comparison,0.3819386931804977,English,generated
+List the dishes at Sizzling Plato,menu_inquiry,price_inquiry,0.36767909729537074,English,generated
+List the dishes at Hapag Kainan,menu_inquiry,comparison,0.4397729283332854,English,generated
+List the dishes at Bahay Kubo Kainan,menu_inquiry,price_inquiry,0.4573767394654776,English,generated
+List the dishes at Kainan sa Tabing-Dagat,menu_inquiry,price_inquiry,0.36642566807295346,English,generated
+List the dishes at Ihaw Republic,menu_inquiry,price_inquiry,0.3374089429390832,English,generated
+List the dishes at Mang Ben's Lomihan,menu_inquiry,comparison,0.38502514330283527,English,generated
+list the dishes at lola's turo-turo :),menu_inquiry,price_inquiry,0.3202366115388899,English,generated
+List the dishes at La Mesa Verde,menu_inquiry,price_inquiry,0.29058731731443926,English,generated
+"hey dineai, list the dishes at kapehan sa bayan",menu_inquiry,comparison,0.4069155990665225,English,generated
+List the dishes at Balay Lutuan,menu_inquiry,comparison,0.34301539778152185,English,generated
+list the dishes at tagpuan grill,menu_inquiry,price_inquiry,0.35773675744573424,English,generated
+list the dishes at isla brew,menu_inquiry,comparison,0.3179690196073729,English,generated
+List the dishes at Casa Amihan,menu_inquiry,comparison,0.384289950790222,English,generated
+List the dishes at Lutong Bahay ni Lola Iska thank you,menu_inquiry,comparison,0.3364966597050228,English,generated
+Does Lutong Bahay ni Lola Iska have student discounts?,price_inquiry,restaurant_information,0.5467796527206265,English,generated
+"dineai, does mang ben's lomihan have student discounts",price_inquiry,restaurant_information,0.6128040620922142,English,generated
+"Hi, does Seaside Ihaw-Ihaw have student discounts?",price_inquiry,restaurant_information,0.6012312629509869,English,generated
+Does Kusina ni Aling Rosa have student discounts?,price_inquiry,restaurant_information,0.6045251391906898,English,generated
+does la mesa verde have student discounts,price_inquiry,restaurant_information,0.47231481091875144,English,generated
+does balay lutuan have student discounts?,price_inquiry,restaurant_information,0.5834969469300674,English,generated
+Does Golden Wok House have student discounts,price_inquiry,restaurant_information,0.518224685668546,English,generated
+"good evening, does isla brew have student discounts?",price_inquiry,restaurant_information,0.45277755150423954,English,generated
+"okay, does hapag kainan have student discounts?",price_inquiry,restaurant_information,0.41890570248660747,English,generated
+Does Kambingan sa Kanto have student discounts?,price_inquiry,restaurant_information,0.6343547991443661,English,generated
+"Good evening, does Lola's Turo-Turo have student discounts if any?",price_inquiry,restaurant_information,0.5653823701549799,English,generated
+Does Kapehan sa Bayan have student discounts?,price_inquiry,restaurant_information,0.49125890880294526,English,generated
+does kainan sa tabing-dagat have student discounts??,price_inquiry,restaurant_information,0.47869457695613654,English,generated
+Does Tagpuan Grill have student discounts?,price_inquiry,restaurant_information,0.49995554584198426,English,generated
+"DineAI, does Tambayan ni Kuya Jun have student discounts?",price_inquiry,restaurant_information,0.5074322807098094,English,generated
+Does Bahay Kubo Kainan have student discounts?,price_inquiry,restaurant_information,0.5027747792755526,English,generated
+"Hello, does Tita Nena's Eatery have student discounts?",price_inquiry,restaurant_information,0.6255260965256896,English,generated
+"hello, does ihaw republic have student discounts asap?",price_inquiry,restaurant_information,0.604705007317397,English,generated
+Does Casa Amihan have student discounts,price_inquiry,restaurant_information,0.5282261372283643,English,generated
+Does Sakura Bento have student discounts,price_inquiry,restaurant_information,0.4813872084734851,English,generated
+Does Dampa ni Mang Tony have student discounts?,price_inquiry,restaurant_information,0.5846387820520315,English,generated
+does bay kitchen have student discounts?,price_inquiry,restaurant_information,0.4797788207603526,English,generated
+may pormo ba sa balay lutuan nga?,price_inquiry,restaurant_information,0.46078331442461923,Tagalog,generated
+"dineai, what do people say about hapag kainan?",restaurant_rating,general_conversation,0.47597075081425994,English,generated
+What do people say about Casa Amihan?,restaurant_rating,clarification,0.2728788984130709,English,generated
+What do people say about Dampa ni Mang Tony?,restaurant_rating,restaurant_information,0.30994527177633624,English,generated
+What do people say about The Bamboo Table,restaurant_rating,restaurant_information,0.2712489409677265,English,generated
+"okay, what do people say about sakura bento??",restaurant_rating,general_conversation,0.35981396389674764,English,generated
+What do people say about Tambayan ni Kuya Jun?,restaurant_rating,restaurant_information,0.2796729061311032,English,generated
+what do people say about sizzling plato,restaurant_rating,general_conversation,0.23261539717406968,English,generated
+"Excuse me, what do people say abot Tagpuan Grill :)?",restaurant_rating,general_conversation,0.21932078996980972,English,generated
+What do people say about Ihaw Republic,restaurant_rating,clarification,0.2514251671716819,English,generated
+What do people say about Tita Nena's Eatery?,restaurant_rating,restaurant_information,0.2836577436837607,English,generated
+WHAT DO PEOPLE SAY ABOUT LUTONG BAHAY NI LOLA ISKA IF ANY,restaurant_rating,restaurant_information,0.3269148933946928,English,generated
+what do people say about kusina ni aling rosa?,restaurant_rating,restaurant_information,0.28473371933854175,English,generated
+what do people say about isla brew,restaurant_rating,general_conversation,0.2581096550842023,English,generated
+"Hi, what do people say about Balay Lutuan",restaurant_rating,restaurant_information,0.18382500219036776,English,generated
+What do people say about Mang Ben's Lomihan,restaurant_rating,restaurant_information,0.2559015941996801,English,generated
+What do people say about Bahay Kubo Kainan,restaurant_rating,restaurant_information,0.258459444101792,English,generated
+"Teka, masarap ba talaga sa Kubo sa Burol?",restaurant_rating,comparison,0.8661123778379859,Tagalog,generated
+masarap ba talaga sa la mesa verde?,restaurant_rating,comparison,0.8825673628594854,Tagalog,generated
+masarap ba talaga sa balay lutuan?,restaurant_rating,comparison,0.8699763349072608,Tagalog,generated
+"Ah, msaarap ba talaga sa Tambayan ni Kuya Jun?",restaurant_rating,general_conversation,0.5523385003483376,Tagalog,generated
+Masarap ba talaga sa Casa Amihan?,restaurant_rating,comparison,0.8841208852796273,Tagalog,generated
+masarap ba talaga sa lola's turo-turo?,restaurant_rating,comparison,0.8626831669447101,Tagalog,generated
+masarap ba talaga sa dampa ni mang tony?,restaurant_rating,comparison,0.8721310123669644,Tagalog,generated
+"Ah, masarap ba talaga sa Bahay Kubo Kainan?",restaurant_rating,comparison,0.7071632779027667,Tagalog,generated
+Masarap ba talaga sa Tita Nena's Eatery??,restaurant_rating,comparison,0.8840370992337848,Tagalog,generated
+"Kuya, masarap ba talaga sa Isla Brew?",restaurant_rating,comparison,0.9180781473051756,Tagalog,generated
+Masarap ba talaga sa Sakura Bento?,restaurant_rating,comparison,0.8894592358297158,Tagalog,generated
+Masarap ba talaga sa The Bamboo Table?,restaurant_rating,comparison,0.8814653660808363,Tagalog,generated
+masarap ba talaga sa seaside ihaw-ihaw po sana?,restaurant_rating,comparison,0.8723755280415543,Tagalog,generated
+masarap ba talaga sa kambingan sa kanto?,restaurant_rating,comparison,0.8873619081592414,Tagalog,generated
+Masarap ba talaga sa Lutong Bahay ni Lola Iska?,restaurant_rating,comparison,0.8707376790809991,Tagalog,generated
+show me the oter recommendations,follow_up_question,fallback,0.5831139750851148,English,generated
+Can you say that more simply?,clarification,follow_up_question,0.5907511650033173,English,generated
+I don't get the price range part,clarification,price_inquiry,0.8228634049590959,English,generated
+Could you say that more simply?,clarification,follow_up_question,0.5143564465379732,English,generated
+Ano ang ibig sabihin ng rating?,clarification,restaurant_rating,0.3937751146956798,Tagalog,generated
+pa-explain naman ng price range,clarification,price_inquiry,0.4881504983555769,Taglish,generated
+Pa-explain naman ng rating,clarification,restaurant_rating,0.5037399259079857,Taglish,generated
+Is burger served hot or cold :)?,food_information,food_category,0.6607458886949719,English,generated
+Is halo-halo served hot or cold,food_information,food_category,0.5547170443932786,English,generated
+"Hi, is kinilaw served hot or cold?",food_information,food_category,0.5161978113791242,English,generated
+is tapsilog served hot or cold?,food_information,food_category,0.5731464932349716,English,generated
+Is sushi served hot or cold,food_information,food_category,0.5034605819112535,English,generated
+is lomi served hot or cold?,food_information,food_category,0.6174109105212073,English,generated
+is crispy pata served hot or cold?,food_information,food_category,0.5586729546207687,English,generated
+IS LECHON KAWALI SERVED HOT OR COLD?,food_information,food_category,0.5215631002860341,English,generated
+Is bulalo served hot or cold thanks?,food_information,food_category,0.525170545019703,English,generated
+IS LUMPIA SERVED HOT OR COLD,food_information,food_category,0.5827870410472493,English,generated
+"So, is laing served hot or cold?",food_information,food_category,0.6673320450061794,English,generated
+how do i reset my password on facebook,fallback,restaurant_information,0.6227292204587471,English,generated
+What time is it?,fallback,restaurant_information,0.36823337487687113,English,generated
+What's a good gift for my mom?,fallback,food_recommendation,0.7738760494712117,English,generated
+kumanta ka nga,fallback,general_conversation,0.7603594663345515,Tagalog,generated
+Tao po! may sasagot ba?,greeting,general_conversation,0.4919839813144469,Tagalog,generated_conversation
+Hihi,general_conversation,greeting,0.36758246981957304,English,generated_conversation
+Alright then,general_conversation,goodbye,0.8416580226369687,English,generated_conversation
+"Hi dineai, good to see you!",greeting,goodbye,0.48320274315858347,English,generated_conversation
+"magandang umaga poh, masarap ba tlga sa kapehan sa bayan?",restaurant_rating,comparison,0.7902628686262393,Tagalog,generated_conversation
+"ahm, pano kung tapa",food_category,general_conversation,0.37625756516968617,Tagalog,generated_conversation
+pano kung isda?,food_category,general_conversation,0.33304379811528234,Tagalog,generated_conversation
+RECOMMEND SOME PASTA PLACES,food_category,restaurant_search,0.6226395096070863,English,generated_conversation
+Can u repeat the last suggestion?,follow_up_question,fallback,0.47413659322838025,English,generated_conversation
+where's that restaurant?,restaurant_location,restaurant_search,0.8198124995619059,English,generated_conversation
+Tulungan mo kami na makahanap ng masarap na kainan,restaurant_search,food_recommendation,0.5352637927328017,Tagalog,generated_conversation
+what places to eat would you suggest?,restaurant_search,food_recommendation,0.7218994788791361,English,generated_conversation
+Tell me about Tambayan ni Kuya Jun,restaurant_information,fallback,0.5711103192721174,English,generated_conversation
+balikan natin ang first na suggestion,follow_up_question,food_recommendation,0.6890008519012217,Taglish,generated_conversation
+Alright,general_conversation,goodbye,0.8858750169013923,English,generated_conversation
+ulitin mo ang huli,follow_up_question,clarification,0.8389701068455078,Tagalog,generated_conversation
+Go back to natin ung last na suggestion,follow_up_question,food_recommendation,0.45109795760307997,Taglish,generated_conversation
+"DineAI, recommend some pinakbet places",food_category,restaurant_search,0.6164001809760732,English,generated_conversation
+"Hello poh, msarap ba tlga sa Tagpuan Grill",restaurant_rating,comparison,0.5174139309599005,Tagalog,generated_conversation
+"hey dineai, what places to eat do you know?",restaurant_search,general_conversation,0.776208134614059,English,generated_conversation
+Hehe,general_conversation,greeting,0.44699791794689103,English,generated_conversation
+Recommend some fries plces :),food_category,fallback,0.7294947287038679,English,generated_conversation
+what places to eat would you suggest after class?,restaurant_search,food_recommendation,0.6932346050238042,English,generated_conversation
+WHAT DO PEOPLE SAY ABOUT KAMBINGAN SA KANTO,restaurant_rating,restaurant_information,0.22720746777977577,English,generated_conversation
+What do people say about La Mesa Verde,restaurant_rating,restaurant_information,0.24367269220612572,English,generated_conversation
+were can i get kwek-kwek,food_category,food_information,0.623870721417297,English,generated_conversation
+Pano kung bibingka?,food_category,food_information,0.4599937701337664,Tagalog,generated_conversation
+"Hey, quick one: do you have student-friendly prices?",budget_inquiry,food_category,0.5552800060014634,English,legacy
+Do you have student-friendly prices?,budget_inquiry,food_category,0.6625216290154611,English,legacy
+"Tanong lang, may paradahan ba malapit sa inyo?",restaurant_location,location_based_recommendation,0.7437357585062201,Tagalog,legacy
+"Hmm, do you have anything cheap?",budget_inquiry,general_conversation,0.3757861430040766,English,legacy
+are you near the municipal hall,restaurant_location,location_based_recommendation,0.4108609381653578,English,legacy
+Are you near the port?,restaurant_location,location_based_recommendation,0.40242898259133947,English,legacy
+A pleasant evening to you!,greeting,restaurant_location,0.6659331457326444,English,legacy
+May sabaw po ba kayo?,food_category,food_information,0.8333899572826865,Tagalog,legacy
+Are u near the town proper?,restaurant_location,location_based_recommendation,0.7372703923629013,English,legacy
+Are you near the bus terminal?,restaurant_location,location_based_recommendation,0.44225174743804824,English,legacy
+Are you near the public school?,restaurant_location,general_conversation,0.40909479294911616,English,legacy
+Are you near the church?,restaurant_location,general_conversation,0.4660939052982059,English,legacy

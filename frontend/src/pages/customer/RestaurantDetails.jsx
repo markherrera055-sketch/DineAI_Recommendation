@@ -5,13 +5,13 @@ import { OpenNowTag, RestaurantImage } from '../../components/restaurant/Restaur
 import ReviewsSection from '../../components/restaurant/ReviewsSection';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import { ArrowUpRightIcon, ChevronDownIcon, ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from '../../components/ui/Icons';
+import { ChevronDownIcon, ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from '../../components/ui/Icons';
 import { ErrorPanel, LoadingPanel } from '../../components/ui/PageStates';
 import { RatingBadge } from '../../components/ui/StarRating';
 import { useApiData } from '../../hooks/useApiData';
 import { cn } from '../../lib/cn';
 import { SOURCES, trackInteraction } from '../../lib/endpoints';
-import { formatPrice, formatPriceRange, openStreetMapUrl } from '../../lib/restaurants';
+import { formatPrice, formatPriceRange } from '../../lib/restaurants';
 
 // Leaflet is only downloaded for restaurants that have a map pin.
 const LocationMap = lazy(() => import('../../components/map/LocationMap'));
@@ -164,8 +164,13 @@ export default function RestaurantDetails() {
           )}
 
           {hasPin ? (
-            <Button as="a" href={openStreetMapUrl(restaurant.latitude, restaurant.longitude)} target="_blank" rel="noreferrer" block className="mt-6">
-              Open in maps <ArrowUpRightIcon size={12} />
+            <Button
+              as={Link}
+              to={`/explore?${new URLSearchParams({ restaurant: restaurant.id, municipality: restaurant.municipality ?? '' })}`}
+              block
+              className="mt-6"
+            >
+              <MapPinIcon size={15} /> Open in maps
             </Button>
           ) : (
             <p className="mt-6 rounded-lg bg-canvas px-3 py-2.5 text-[13px] text-muted">This restaurant hasn’t added a map pin yet, so directions aren’t available.</p>

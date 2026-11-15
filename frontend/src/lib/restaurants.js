@@ -16,8 +16,3 @@ export function formatPriceRange(range) {
 export function restaurantTags(restaurant) {
   return [...new Set([restaurant.cuisine, ...(restaurant.categories ?? []).map((category) => category.name)].filter(Boolean))];
 }
-
-/** OpenStreetMap link centred on a pin, for "Open in maps". */
-export function openStreetMapUrl(latitude, longitude) {
-  return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`;
-}

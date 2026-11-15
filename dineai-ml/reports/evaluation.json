@@ -1,0 +1,310 @@
+{
+  "model": "word+char tfidf + calibrated LinearSVC C=0.5",
+  "overall": {
+    "rows": 2722,
+    "accuracy": 0.9254,
+    "macro_precision": 0.9191,
+    "macro_recall": 0.9169,
+    "macro_f1": 0.9155,
+    "weighted_precision": 0.9292,
+    "weighted_recall": 0.9254,
+    "weighted_f1": 0.9252
+  },
+  "per_intent": {
+    "budget_inquiry": {
+      "precision": 1.0,
+      "recall": 0.9822,
+      "f1-score": 0.991,
+      "support": 169.0
+    },
+    "clarification": {
+      "precision": 0.9348,
+      "recall": 0.8776,
+      "f1-score": 0.9053,
+      "support": 49.0
+    },
+    "comparison": {
+      "precision": 0.7786,
+      "recall": 1.0,
+      "f1-score": 0.8755,
+      "support": 109.0
+    },
+    "cuisine_preference": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 149.0
+    },
+    "dietary_preference": {
+      "precision": 1.0,
+      "recall": 0.9626,
+      "f1-score": 0.9809,
+      "support": 187.0
+    },
+    "fallback": {
+      "precision": 0.7556,
+      "recall": 0.9444,
+      "f1-score": 0.8395,
+      "support": 72.0
+    },
+    "follow_up_question": {
+      "precision": 0.9677,
+      "recall": 0.9231,
+      "f1-score": 0.9449,
+      "support": 65.0
+    },
+    "food_category": {
+      "precision": 0.9333,
+      "recall": 0.9469,
+      "f1-score": 0.94,
+      "support": 207.0
+    },
+    "food_information": {
+      "precision": 0.9515,
+      "recall": 0.8991,
+      "f1-score": 0.9245,
+      "support": 109.0
+    },
+    "food_recommendation": {
+      "precision": 0.9456,
+      "recall": 1.0,
+      "f1-score": 0.972,
+      "support": 226.0
+    },
+    "general_conversation": {
+      "precision": 0.7681,
+      "recall": 0.8548,
+      "f1-score": 0.8092,
+      "support": 62.0
+    },
+    "goodbye": {
+      "precision": 0.9758,
+      "recall": 1.0,
+      "f1-score": 0.9878,
+      "support": 121.0
+    },
+    "greeting": {
+      "precision": 0.9626,
+      "recall": 0.9717,
+      "f1-score": 0.9671,
+      "support": 106.0
+    },
+    "location_based_recommendation": {
+      "precision": 0.9709,
+      "recall": 0.9824,
+      "f1-score": 0.9766,
+      "support": 170.0
+    },
+    "menu_inquiry": {
+      "precision": 0.8559,
+      "recall": 0.808,
+      "f1-score": 0.8313,
+      "support": 125.0
+    },
+    "price_inquiry": {
+      "precision": 0.871,
+      "recall": 0.7788,
+      "f1-score": 0.8223,
+      "support": 104.0
+    },
+    "restaurant_information": {
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1-score": 0.75,
+      "support": 144.0
+    },
+    "restaurant_location": {
+      "precision": 0.9903,
+      "recall": 0.9189,
+      "f1-score": 0.9533,
+      "support": 111.0
+    },
+    "restaurant_rating": {
+      "precision": 0.9789,
+      "recall": 0.7266,
+      "f1-score": 0.8341,
+      "support": 128.0
+    },
+    "restaurant_search": {
+      "precision": 0.9192,
+      "recall": 0.9286,
+      "f1-score": 0.9239,
+      "support": 196.0
+    },
+    "thanks": {
+      "precision": 0.9912,
+      "recall": 1.0,
+      "f1-score": 0.9956,
+      "support": 113.0
+    }
+  },
+  "by_language": {
+    "English": {
+      "rows": 1180,
+      "accuracy": 0.8602,
+      "macro_precision": 0.8402,
+      "macro_recall": 0.839,
+      "macro_f1": 0.8325,
+      "weighted_precision": 0.8685,
+      "weighted_recall": 0.8602,
+      "weighted_f1": 0.8593
+    },
+    "Tagalog": {
+      "rows": 1245,
+      "accuracy": 0.9727,
+      "macro_precision": 0.9743,
+      "macro_recall": 0.9699,
+      "macro_f1": 0.9702,
+      "weighted_precision": 0.9756,
+      "weighted_recall": 0.9727,
+      "weighted_f1": 0.9723
+    },
+    "Taglish": {
+      "rows": 297,
+      "accuracy": 0.9865,
+      "macro_precision": 0.9773,
+      "macro_recall": 0.9583,
+      "macro_f1": 0.9602,
+      "weighted_precision": 0.9882,
+      "weighted_recall": 0.9865,
+      "weighted_f1": 0.9852
+    }
+  },
+  "by_source": {
+    "generated": {
+      "rows": 1643,
+      "accuracy": 0.9002,
+      "macro_precision": 0.8349,
+      "macro_recall": 0.8673,
+      "macro_f1": 0.84,
+      "weighted_precision": 0.9067,
+      "weighted_recall": 0.9002,
+      "weighted_f1": 0.9001
+    },
+    "generated_conversation": {
+      "rows": 491,
+      "accuracy": 0.945,
+      "macro_precision": 0.8352,
+      "macro_recall": 0.8441,
+      "macro_f1": 0.8356,
+      "weighted_precision": 0.9596,
+      "weighted_recall": 0.945,
+      "weighted_f1": 0.9499
+    },
+    "legacy": {
+      "rows": 588,
+      "accuracy": 0.9796,
+      "macro_precision": 0.842,
+      "macro_recall": 0.838,
+      "macro_f1": 0.839,
+      "weighted_precision": 0.9873,
+      "weighted_recall": 0.9796,
+      "weighted_f1": 0.9826
+    }
+  },
+  "conversation_turns": {
+    "first_turns": {
+      "rows": 163,
+      "accuracy": 0.9387,
+      "macro_precision": 0.6504,
+      "macro_recall": 0.6339,
+      "macro_f1": 0.6406,
+      "weighted_precision": 0.9713,
+      "weighted_recall": 0.9387,
+      "weighted_f1": 0.9527
+    },
+    "follow_up_turns": {
+      "rows": 328,
+      "accuracy": 0.9482,
+      "macro_precision": 0.783,
+      "macro_recall": 0.8086,
+      "macro_f1": 0.7878,
+      "weighted_precision": 0.969,
+      "weighted_recall": 0.9482,
+      "weighted_f1": 0.9553
+    }
+  },
+  "most_confused": [
+    {
+      "actual": "price_inquiry",
+      "predicted": "restaurant_information",
+      "count": 23
+    },
+    {
+      "actual": "restaurant_information",
+      "predicted": "fallback",
+      "count": 18
+    },
+    {
+      "actual": "restaurant_information",
+      "predicted": "menu_inquiry",
+      "count": 17
+    },
+    {
+      "actual": "restaurant_rating",
+      "predicted": "comparison",
+      "count": 16
+    },
+    {
+      "actual": "menu_inquiry",
+      "predicted": "comparison",
+      "count": 14
+    },
+    {
+      "actual": "food_information",
+      "predicted": "food_category",
+      "count": 11
+    },
+    {
+      "actual": "restaurant_rating",
+      "predicted": "restaurant_information",
+      "count": 11
+    },
+    {
+      "actual": "menu_inquiry",
+      "predicted": "price_inquiry",
+      "count": 10
+    },
+    {
+      "actual": "restaurant_search",
+      "predicted": "food_recommendation",
+      "count": 10
+    },
+    {
+      "actual": "dietary_preference",
+      "predicted": "restaurant_search",
+      "count": 7
+    },
+    {
+      "actual": "restaurant_rating",
+      "predicted": "general_conversation",
+      "count": 6
+    },
+    {
+      "actual": "restaurant_location",
+      "predicted": "location_based_recommendation",
+      "count": 5
+    },
+    {
+      "actual": "food_category",
+      "predicted": "food_information",
+      "count": 4
+    },
+    {
+      "actual": "food_category",
+      "predicted": "restaurant_search",
+      "count": 4
+    },
+    {
+      "actual": "general_conversation",
+      "predicted": "greeting",
+      "count": 4
+    }
+  ],
+  "threshold": {
+    "threshold": 0.55,
+    "coverage": 0.9291,
+    "accuracy_when_answered": 0.9628,
+    "share_of_errors_caught_as_unknown": 0.5369
+  }
+}

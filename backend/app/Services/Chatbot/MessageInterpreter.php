@@ -36,7 +36,7 @@ class MessageInterpreter
      *
      * @var array<string, list<string>>
      */
-    private const CATEGORY_SYNONYMS = [
+    public const CATEGORY_SYNONYMS = [
         'filipino-food' => ['filipino', 'pinoy', 'lutong bahay', 'local food', 'ulam'],
         'chicken' => ['chicken', 'inasal', 'manok', 'wings', 'fried chicken'],
         'seafood' => ['seafood', 'seafoods', 'fish', 'shrimp', 'prawn', 'crab', 'squid', 'tuna', 'bangus', 'tilapia', 'shellfish', 'isda', 'hipon'],
@@ -81,22 +81,54 @@ class MessageInterpreter
         'ako', 'ko', 'gusto', 'saan', 'ano', 'ng', 'sa', 'na', 'ang', 'mga', 'mura', 'masarap', 'kain', 'kumain', 'po', 'yung',
         'magkano', 'bukas', 'malapit', 'dito', 'meron', 'may', 'kainan', 'pagkain', 'go', 'try', 'new', 'same', 'other',
         'up', 'not', 'just', 'really', 'very', 'so', 'too', 'family', 'friends', 'friend', 'date', 'kids', 'group',
+        'japanese', 'korean', 'chinese', 'american', 'italian', 'mexican', 'filipino', 'pinoy', 'cuisine', 'rating',
+        'ratings', 'rated', 'review', 'reviews', 'stars', 'highest', 'lowest', 'one', 'first', 'second', 'third', 'last',
+        'difference', 'mean', 'others', 'else', 'pa', 'yun', 'nila', 'sila', 'naman', 'sana', 'lang', 'ba', 'kayo',
+        'yung', 'hindi', 'affordable', 'restawran', 'find', 'meal', 'item', 'items', 'option', 'options', 'between',
     ];
 
-    public function interpret(string $message): ChatQuery
+    private const CUISINE_WORDS = [
+        'filipino' => ['filipino', 'pinoy'], 'japanese' => ['japanese'], 'korean' => ['korean', 'samgyup'],
+        'chinese' => ['chinese'], 'american' => ['american'], 'italian' => ['italian'], 'mexican' => ['mexican'],
+    ];
+
+    /**
+     * @param  AiAnalysis|null  $ai  the AI service's analysis; null means "use the rules"
+     */
+    public function interpret(string $message, ?AiAnalysis $ai = null): ChatQuery
     {
         $text = $this->normalize($message);
 
-        [$maxPrice, $budgetLabel, $assumedBudget] = $this->budget($text);
+        // Category names, restaurant names and dishes are always matched against the live
+        // database, so restaurants, menu items and categories added after the model was
+        // trained are recognised immediately.
         [$categoryIds, $categoryNames, $categoryWords] = $this->categories($text);
         $restaurants = $this->restaurants($text);
         [$dishes, $keywords, $unmatched] = $this->dishes($text, $categoryWords, $restaurants);
 
+        return $ai === null
+            ? $this->fromRules($text, $categoryIds, $categoryNames, $restaurants, $dishes, $keywords, $unmatched)
+            : $this->fromModel($ai, $text, $categoryIds, $categoryNames, $restaurants, $dishes, $keywords, $unmatched);
+    }
+
+    /**
+     * @param  list<int>  $categoryIds
+     * @param  array<int, string>  $categoryNames
+     * @param  Collection<int, Restaurant>  $restaurants
+     * @param  Collection<int, MenuItem>  $dishes
+     * @param  list<string>  $keywords
+     * @param  list<string>  $unmatched
+     */
+    private function fromRules(string $text, array $categoryIds, array $categoryNames, Collection $restaurants, Collection $dishes, array $keywords, array $unmatched): ChatQuery
+    {
+        [$maxPrice, $budgetLabel, $assumedBudget] = $this->budget($text);
+        $comparative = (bool) preg_match('/\b(cheaper|cheapest|mas mura|pinakamura|better|best|highest|which one|which is|alin)\b/u', $text);
+
         return new ChatQuery(
             intent: $this->intent($text, $restaurants),
-            maxPrice: $maxPrice,
-            budgetLabel: $budgetLabel,
-            assumedBudget: $assumedBudget,
+            maxPrice: $comparative && $assumedBudget ? null : $maxPrice,
+            budgetLabel: $comparative && $assumedBudget ? null : $budgetLabel,
+            assumedBudget: $assumedBudget && ! $comparative,
             municipality: $this->municipality($text),
             outsideArea: $this->outsideArea($text),
             nearMe: (bool) preg_match('/\b(near me|nearby|around here|close to me|malapit)\b/u', $text),
@@ -108,7 +140,89 @@ class MessageInterpreter
             dishes: $dishes,
             keywords: $keywords,
             unmatchedWords: $unmatched,
+            analyzer: 'rules',
+            language: ReplyWriter::detectLanguage($text),
+            cuisines: $this->cuisines($text),
+            mentionedDishes: FoodGlossary::mentioned($text),
+            referencesPrevious: (bool) preg_match('/\b(that|those|it|they|them|their|which one|yun|iyon|nila|sila|dun|doon)\b/u', $text),
+            comparative: $comparative,
+            shortFragment: count(preg_split('/\s+/', trim($text))) <= 4,
         );
+    }
+
+    /**
+     * @param  list<int>  $categoryIds
+     * @param  array<int, string>  $categoryNames
+     * @param  Collection<int, Restaurant>  $restaurants
+     * @param  Collection<int, MenuItem>  $dishes
+     * @param  list<string>  $keywords
+     * @param  list<string>  $unmatched
+     */
+    private function fromModel(AiAnalysis $ai, string $text, array $categoryIds, array $categoryNames, Collection $restaurants, Collection $dishes, array $keywords, array $unmatched): ChatQuery
+    {
+        // Categories: the model's slugs (seeded categories) plus any category whose name
+        // appears in the message (catches categories administrators add later).
+        $dietary = $ai->entity('dietary', []);
+        $slugs = array_values(array_unique([...$ai->entity('food_categories', []), ...(in_array('healthy', $dietary, true) ? ['healthy-food'] : [])]));
+        if ($slugs !== []) {
+            $extra = FoodCategory::query()->whereIn('slug', $slugs)->whereNotIn('id', $categoryIds)->orderBy('id')->pluck('name', 'id');
+            $categoryIds = [...$categoryIds, ...$extra->keys()->all()];
+            $categoryNames += $extra->all();
+        }
+
+        $maxPrice = $ai->entity('max_price') !== null ? (float) $ai->entity('max_price') : null;
+        $minPrice = $ai->entity('min_price') !== null ? (float) $ai->entity('min_price') : null;
+        $assumed = (bool) $ai->entity('assumed_budget', false);
+        $comparative = $ai->signal('comparative');
+        // "Which one is cheaper?" compares results; it is not a ₱150 budget.
+        if ($assumed && $comparative) {
+            [$maxPrice, $assumed] = [null, false];
+        }
+        $budgetLabel = match (true) {
+            $maxPrice === null => null,
+            $minPrice !== null => '₱'.self::amount($minPrice).'–₱'.self::amount($maxPrice),
+            default => 'up to ₱'.self::amount($maxPrice),
+        };
+
+        $municipality = Municipality::tryFrom((string) $ai->entity('municipality'));
+
+        return new ChatQuery(
+            intent: $ai->accepted ? $ai->intent : ChatQuery::INTENT_UNKNOWN,
+            maxPrice: $maxPrice,
+            budgetLabel: $budgetLabel,
+            assumedBudget: $assumed,
+            municipality: $municipality?->isInSecondDistrict() ? $municipality : null,
+            outsideArea: $ai->entity('outside_area') ?: null,
+            nearMe: (bool) $ai->entity('near_me', false),
+            openNow: (bool) $ai->entity('open_now', false),
+            categoryIds: array_values(array_unique($categoryIds)),
+            categoryNames: $categoryNames,
+            foodAttributes: array_values(array_intersect($dietary, FoodAttribute::values())),
+            restaurants: $restaurants,
+            dishes: $dishes,
+            keywords: $keywords,
+            unmatchedWords: $unmatched,
+            analyzer: 'model',
+            modelIntent: $ai->intent,
+            confidence: $ai->confidence,
+            language: $ai->language,
+            minPrice: $minPrice,
+            unsupportedDietary: array_values($ai->entity('unsupported_dietary', [])),
+            cuisines: array_values($ai->entity('cuisines', [])),
+            mealTime: $ai->entity('meal_time'),
+            mentionedDishes: array_values(array_unique([...$ai->entity('dishes', []), ...FoodGlossary::mentioned($text)])),
+            referencesPrevious: $ai->signal('references_previous'),
+            comparative: $comparative,
+            shortFragment: $ai->signal('short_fragment'),
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function cuisines(string $text): array
+    {
+        return array_keys(array_filter(self::CUISINE_WORDS, fn (array $words) => (bool) preg_match('/\b('.implode('|', $words).')\b/u', $text)));
     }
 
     private function normalize(string $message): string
@@ -138,6 +252,11 @@ class MessageInterpreter
             $value = (float) $limit[1];
 
             return [$value, 'up to ₱'.self::amount($value), false];
+        }
+
+        // An explicit peso sign makes even a one-digit amount a price ("below ₱1").
+        if (preg_match('/(?:₱|php\s?)(\d(?:\.\d{1,2})?)\b/u', $text, $tiny) && (float) $tiny[1] > 0) {
+            return [(float) $tiny[1], 'up to ₱'.self::amount((float) $tiny[1]), false];
         }
 
         if (preg_match('/\b(cheap|cheapest|affordable|budget|budget-friendly|mura|tipid)\b/u', $text)) {
@@ -223,10 +342,14 @@ class MessageInterpreter
      */
     private function restaurants(string $text): Collection
     {
+        // Read on every message, so restaurants added through management are recognised
+        // immediately. If two listings share a name, the one with available dishes wins.
         return Restaurant::query()
             ->listed()
             ->inSecondDistrict()
+            ->withCount(['menuItems as available_dishes' => fn (Builder $items) => $items->available()])
             ->orderByRaw('length(name) desc')
+            ->orderByDesc('available_dishes')
             ->get()
             ->filter(function (Restaurant $restaurant) use ($text) {
                 $name = $this->normalize($restaurant->name);
@@ -287,24 +410,34 @@ class MessageInterpreter
     }
 
     /**
+     * Rule-based intent in the same 21 labels as the model. Used only when the AI
+     * service is disabled or unreachable.
+     *
      * @param  Collection<int, Restaurant>  $restaurants
      */
     private function intent(string $text, Collection $restaurants): string
     {
         $named = $restaurants->count();
+        $reference = (bool) preg_match('/\b(that|this|their|they|it|yun|iyon|nila|sila|doon|dun)\b/u', $text);
 
         return match (true) {
-            $named >= 1 && (bool) preg_match('/\b(compare|versus|vs|difference between|better)\b/u', $text) => ChatQuery::INTENT_COMPARE,
-            (bool) preg_match('/\b(compare|versus|vs)\b/u', $text) => ChatQuery::INTENT_COMPARE,
-            $named >= 1 && (bool) preg_match('/\b(hours|open|close|closing|opening|oras|bukas|schedule)\b/u', $text) => ChatQuery::INTENT_HOURS,
-            $named >= 1 && (bool) preg_match('/\b(contact|phone|number|call|email|address|where is|located|location|directions)\b/u', $text) => ChatQuery::INTENT_CONTACT,
-            $named >= 1 && (bool) preg_match('/\b(menu|serve|serves|dishes|what can i (eat|order)|offer)\b/u', $text) => ChatQuery::INTENT_MENU,
+            (bool) preg_match('/\b(compare|versus|vs|difference between|pinagkaiba)\b/u', $text) => ChatQuery::INTENT_COMPARISON,
+            $named >= 1 && (bool) preg_match('/\bbetter\b/u', $text) => ChatQuery::INTENT_COMPARISON,
+            (bool) preg_match('/\b(cheaper|which one is|alin ang mas)\b/u', $text) => ChatQuery::INTENT_COMPARISON,
+            (bool) preg_match('/\b(rating|ratings|rated|reviews?|stars?)\b/u', $text) => ChatQuery::INTENT_RATING,
+            ($named >= 1 || $reference) && (bool) preg_match('/\b(hours|open|close|closing|opening|oras|bukas|schedule)\b/u', $text) => ChatQuery::INTENT_RESTAURANT_INFO,
+            ($named >= 1 || $reference) && (bool) preg_match('/\b(contact|phone|number|call|email|address|where is|located|location|directions|saan banda)\b/u', $text) => ChatQuery::INTENT_RESTAURANT_LOCATION,
+            ($named >= 1 || $reference) && (bool) preg_match('/\b(menu|serve|serves|dishes|what can i (eat|order)|offer)\b/u', $text) => ChatQuery::INTENT_MENU,
             (bool) preg_match('/\b(how much|price of|magkano|cost of|presyo)\b/u', $text) => ChatQuery::INTENT_PRICE,
             $named === 1 && mb_strlen($text) <= 60 => ChatQuery::INTENT_MENU,
+            (bool) preg_match("/^(what is|what's|ano ang|ano yung)\b/u", $text) && FoodGlossary::mentioned($text) !== [] => ChatQuery::INTENT_FOOD_INFO,
+            (bool) preg_match('/\b(any others|anything else|ano pa|iba pa|more options|show more)\b/u', $text) => ChatQuery::INTENT_FOLLOW_UP,
+            (bool) preg_match('/\b(what do you mean|di ko gets|hindi ko gets|huh|pakiulit)\b/u', $text) => ChatQuery::INTENT_CLARIFICATION,
             (bool) preg_match('/^(thanks|thank you|salamat|ty)\b/u', $text) => ChatQuery::INTENT_THANKS,
-            (bool) preg_match('/\b(help|what can you do|how does this work|how do you work)\b/u', $text) => ChatQuery::INTENT_HELP,
-            (bool) preg_match('/^(hi|hello|hey|good (morning|afternoon|evening)|kumusta|musta)\b/u', $text) && mb_strlen($text) <= 30 => ChatQuery::INTENT_GREETING,
-            default => ChatQuery::INTENT_RECOMMEND,
+            (bool) preg_match('/\b(bye|goodbye|paalam|babay)\b/u', $text) => ChatQuery::INTENT_GOODBYE,
+            (bool) preg_match('/\b(help|what can you do|how does this work|how do you work|who are you)\b/u', $text) => ChatQuery::INTENT_GENERAL,
+            (bool) preg_match('/^(hi|hello|hey|good (morning|afternoon|evening)|kumusta|musta|magandang)\b/u', $text) && mb_strlen($text) <= 30 => ChatQuery::INTENT_GREETING,
+            default => ChatQuery::INTENT_RESTAURANT_SEARCH,
         };
     }
 

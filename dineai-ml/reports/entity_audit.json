@@ -1,0 +1,39 @@
+{
+  "municipality": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "gold_values": 1587
+  },
+  "max_price": {
+    "precision": 1.0,
+    "recall": 0.9992,
+    "gold_values": 1195
+  },
+  "min_price": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "gold_values": 93
+  },
+  "food_categories": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "gold_values": 2277
+  },
+  "cuisines": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "gold_values": 1303
+  },
+  "dietary": {
+    "precision": 1.0,
+    "recall": 0.9991,
+    "gold_values": 1153
+  },
+  "restaurants": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "gold_values": 5175
+  },
+  "rows_checked": 15685,
+  "rows_with_any_mismatch": 2
+}

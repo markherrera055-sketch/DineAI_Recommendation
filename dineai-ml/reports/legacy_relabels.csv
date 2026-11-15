@@ -1,0 +1,585 @@
+text,from,to,reason
+May kainan ba malapit sa highway sa Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town proper in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa plaza sa San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+are there dineai partner restaurants around calapan,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa bayan sa Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public market in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the church in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa simbahan sa Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town plaza in San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public school in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa pantalan sa Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa bayan sa Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the municipal hall in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public school in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the church in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa eskwelahan sa Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa eskwelahan sa Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public school in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa pantalan sa Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the port in Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+where's the nearest place to eat in naujan,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the national highway in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa bayan sa Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa eskwelahan sa bansud,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the national highway in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa munisipyo sa Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa bayan sa San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town plaza in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa pantalan sa bongabong,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town plaza in Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa munisipyo sa Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa simbahan sa Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the municipal hall in Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the national highway in Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa munisipyo sa San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa bayan sa Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa simbahan sa Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public school in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the municipal hall in Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the church in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa simbahan sa Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa bayan sa Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the church in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public school in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the bus terminal in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town plaza in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the bus terminal in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the national highway in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa plaza sa Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the municipal hall in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+is there a place to eat close to the bus terminal in pola,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+are there dineai partner restaurants around pinamalayan,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public school in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town plaza in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town plaza in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa pantalan sa Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa eskwelahan sa roxas,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the national highway in San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa munisipyo sa Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa eskwelahan sa Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+where's the nearest place to eat in pola,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town plaza in Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the church in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the municipal hall in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa pantalan sa Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town proper in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public market in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the national highway in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa eskwelahan sa Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the church in Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the municipal hall in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+is there a place to eat close to the national highway in naujan,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the national highway in Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public market in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the municipal hall in Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public school in San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public school in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa munisipyo sa Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the national highway in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the church in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa bayan sa Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+is there a restaurant near the national highway in bulalacao,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa pantalan sa pinamalayan,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the bus terminal in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+is there a restaurant near the bus terminal in roxas,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa bayan sa puerto galera,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the bus terminal in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa munisipyo sa Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa eskwelahan sa Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town proper in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the church in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the bus terminal in Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the port in San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa eskwelahan sa San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the national highway in Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town plaza in Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public market in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa plaza sa pola,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town proper in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+saan ang pinakamalapit na kainan dito sa puerto galera,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town proper in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa simbahan sa Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the church in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the church in Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the municipal hall in Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town plaza in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the church in Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the public school in Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town plaza in Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the port in Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the municipal hall in Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa plaza sa Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the bus terminal in Bansud?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa plaza sa Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the bus terminal in Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa plaza sa Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the municipal hall in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the port in Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa eskwelahan sa mansalay,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa simbahan sa Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the national highway in Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa simbahan sa Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa terminal ng bus sa Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the church in Socorro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+are there dineai partner restaurants around gloria,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the bus terminal in San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the national highway in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the church in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the municipal hall in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town plaza in Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa eskwelahan sa Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+is there a place to eat close to the port in naujan,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa simbahan sa San Teodoro?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa eskwelahan sa Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in Bulalacao?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the national highway in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+is there a restaurant near the church in bongabong,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa munisipyo sa bansud,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the municipal hall in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+is there a place to eat close to the municipal hall in bulalacao,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the port in Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa munisipyo sa Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the church in Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public market in Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Are there DineAI partner restaurants around Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Victoria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Gloria?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the bus terminal in Pola?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the port in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Where's the nearest place to eat in Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a place to eat close to the town plaza in Puerto Galera?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa plaza sa bongabong,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+is there a restaurant near the port in bongabong,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa palengke sa Baco?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+may kainan ba malapit sa simbahan sa bansud,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Roxas?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Saan ang pinakamalapit na kainan dito sa Calapan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the public school in Bongabong?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+May kainan ba malapit sa highway sa Naujan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Mansalay?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+Is there a restaurant near the town proper in Pinamalayan?,restaurant_location,location_based_recommendation,"asks for places to eat in/near a town, not where a known restaurant is"
+magkano ang isang set meal,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, are there any promos or discounts today?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Quick question: how much is a set meal?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Tanong lang, magkano ang range ng presyo ninyo?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Are your prices affordable?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, magkano ang range ng presyo ninyo?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much does it cost per person on average?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, magkano ang range ng presyo ninyo?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Quick question: are your prices affordable?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, what's the price range of your meals?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"excuse me, what's the price range of your meals",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang aabutin kung kakain kaming apat?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, magkano po ang combo meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Quick question: are there any promos or discounts today?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, are your prices affordable?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, sulit ba ang presyo ng mga ulam ninyo?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, how much is a meal for two?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Tanong lang, magkano ang average na gastos bawat tao?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, what's the most expensive item on the menu?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang kailangan kong dalhin para sa isang tao?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, is the food here pricey?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, magkano po ang combo meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang aabutin kung oorder ako para sa sampung tao?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Tanong lang, magkano ang isang set meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"tanong lang, may promo o discount ba kayo ngayon",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, may promo o discount ba kayo ngayon?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hey, quick one: how much is a set meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang kailangan kong dalhin para sa pamilya naming apat?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"excuse me, how much does a combo meal cost",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Quick question: how much is a meal for two?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much should I prepare for two people?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, mahal ba ang mga pagkain dito?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me, are there any promos or discounts today?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, how much is a set meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Mahal ba ang mga pagkain dito?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, mahal ba ang mga pagkain dito?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"So, what's the most expensive item on the menu?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, may promo o discount ba kayo ngayon?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, magkano ang isang set meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Quick question: is the food here pricey?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"tanong lang, sulit ba ang presyo ng mga ulam ninyo",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, sulit ba ang presyo ng mga ulam ninyo?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, magkano ang isang set meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much should I prepare for a group of ten?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me, is the food here pricey?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me, what's the most expensive item on the menu?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hey, quick one: how much is a meal for two?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+may promo o discount ba kayo ngayon,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, magkano ang isang set meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, magkano ang average na gastos bawat tao?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, how much does a combo meal cost?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang kailangan kong dalhin para sa dalawang tao?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hmm, how much does it cost per person on average?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, mahal ba ang mga pagkain dito?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much should I prepare for my barkada of six?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+are there any promos or discounts today,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"hey, quick one: how much does it cost per person on average",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hey, quick one: how much does a combo meal cost?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me, how much is a meal for two?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hey, quick one: is the food here pricey?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"So, how much is a meal for two?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+What's the price range of your meals?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"So, how much does it cost per person on average?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Quick question: what's the most expensive item on the menu?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+quick question: what's the price range of your meals,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"So, is the food here pricey?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me, how much does it cost per person on average?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much should I prepare for just one person?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"So, are your prices affordable?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, magkano ang isang meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, magkano ang range ng presyo ninyo?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Is the food here pricey?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang kailangan kong dalhin para sa aming mag-asawa?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang pinakamahal sa menu?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, magkano ang pinakamahal sa menu?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano po ang combo meal?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang aabutin kung mag-isa lang akong kakain?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much is a set meal?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"So, are there any promos or discounts today?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+What's the most expensive item on the menu?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Tanong lang, magkano ang pinakamahal sa menu?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Tanong lang, magkano ang isang meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, magkano po ang combo meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, magkano ang pinakamahal sa menu?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much should I prepare for me and my partner?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang average na gastos bawat tao?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, magkano ang average na gastos bawat tao?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"So, how much does a combo meal cost?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Tanong lang, mahal ba ang mga pagkain dito?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang kailangan kong dalhin para sa tatlong bata?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Sulit ba ang presyo ng mga ulam ninyo?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me, how much is a set meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much should I prepare for a family of four?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much does a combo meal cost?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang aabutin kung kasama ko ang barkada?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Tanong lang, magkano po ang combo meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Quick question: how much does it cost per person on average?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+magkano ang range ng presyo ninyo,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, magkano ang isang meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang aabutin kung kakain ang buong pamilya?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, sulit ba ang presyo ng mga ulam ninyo?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, magkano ang pinakamahal sa menu?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much is a meal for two?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang kailangan kong dalhin para sa sampung tao?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"so, what's the price range of your meals",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hey, quick one: what's the price range of your meals?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang aabutin kung kakain kaming dalawa?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"So, how much is a set meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang kailangan kong dalhin para sa barkada naming anim?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+How much should I prepare for three kids?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Magkano ang isang meal?,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Ahm, magkano ang average na gastos bawat tao?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hey, quick one: are there any promos or discounts today?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me po, may promo o discount ba kayo ngayon?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Excuse me, are your prices affordable?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Hey, quick one: what's the most expensive item on the menu?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+quick question: how much does a combo meal cost,budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"hey, quick one: are your prices affordable",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+"Uy, magkano ang isang meal?",budget_inquiry,price_inquiry,asks what something costs rather than stating a spending limit
+Naghahanap ako ng halal na pagkain. Meron ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Are there any vegetarian meals on your menu?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Meron po ba kayong pagkaing vegetarian?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hey, quick one: do you offer vegetarian options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Ahm, may vegan options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hmm, do you offer pork-free options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Pwede ko bang makita ang listahan ng pagkaing vegetarian?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Saang bahagi ng menu makikita ang halal na pagkain?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Quick question: do you offer halal options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Ahm, may halal options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me, do you offer low-sugar options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Do u offer halal options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Naghahanap ako ng pagkaing vegetarian. Meron ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me, do you offer low-calorie options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+do you offer vegetarian options,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+May low-sugar options ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Ano-anong putahe ang nasa ilalim ng pagkaing vegetarian?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"So, do you offer low-sugar options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me, do you offer vegan options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Quick question: do you offer low-sugar options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Do you offer low-calorie options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Ano-anong putahe ang nasa ilalim ng halal na pagkain?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hmm, do you offer halal options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"uy, may healthy options ba kayo",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Tanong lang, may healthy options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Meron po ba kayong halal na pagkain?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Tanong lang, may vegetarian options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Tanong lang, may vegan options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Meron ba kayong pagkaing vegetarian?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"so, do you have vegetarian meals",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+I'm looking for vegetarian meals. Do you have any?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hey, quick one: do you offer pork-free options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hmm, do you offer vegetarian options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Can I see the list of vegetarian meals?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me, do u offer halal options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me po, may vegetarian options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me po, may vegan options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hey, quick one: do you offer low-sugar options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me, do you offer vegetarian options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me, do you have vegetarian meals?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hey, quick one: do you offer halal options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Quick question: do you offer vegetarian options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Ahm, may vegetarian options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+What's included in the vegetarian category?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"excuse me, is there a vegetarian section on the menu",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Tanong lang, may low-sugar options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hmm, do you offer low-sugar options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+May pagkaing vegetarian po ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Do u offer vegan options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+May halal options ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Uy, may halal options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Quick question: do you offer vegan options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me po, may healthy options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"So, do you offer low-calorie options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Quick question: do you offer low-calorie options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+May pagkaing vegetarian ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+May vegan options ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Tanong lang, may halal options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Uy, may vegan options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+May vegetarian options ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Saang bahagi ng menu makikita ang pagkaing vegetarian?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Ahm, may healthy options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hmm, do you offer vegan options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hey, quick one: do you have vegetarian meals?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Pwede ko bang makita ang listahan ng halal na pagkain?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Uy, may vegetarian options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me po, may low-sugar options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+May halal na pagkain po ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Uy, may low-sugar options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Excuse me, do you offer pork-free options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Ahm, may low-sugar options ba kayo?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+May healthy options ba kayo?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Meron ba kayong halal na pagkain?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+"Hey, quick one: do you offer vegan options?",food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Do you offer low-sugar options?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Do you have vegetarian meals?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+Is there a vegetarian section on the menu?,food_category,dietary_preference,dietary need outranks food category (labelling policy rule 2)
+What sections does your menu have?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me, what are the main categories on your menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+Anong mga section ang nasa menu?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Ahm, anong mga section ang nasa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"So, what are the main categories on your menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+How is your menu organized?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hmm, what are the main categories on your menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me po, anong mga section ang nasa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Quick question: what's on your menu, category-wise?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hmm, what food categories do you have?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hey, quick one: what types of dishes are on the menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Tanong lang, ano ang mga pangunahing kategorya sa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me, can you show me the menu categories?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me po, ano-ano ang mga kategorya ng pagkain ninyo?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+Paano nakaayos ang menu ninyo?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+Ano-ano ang mga kategorya ng pagkain ninyo?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Ahm, ano-ano ang laman ng menu ninyo?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hey, quick one: what's on your menu, category-wise?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Uy, ano ang mga pangunahing kategorya sa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"So, what food categories do you have?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+Quick question: what sections does your menu have?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Tanong lang, paano nakaayos ang menu ninyo?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+ano ang mga pangunahing kategorya sa menu,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+Quick question: can you show me the menu categories?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Uy, anong mga section ang nasa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hmm, how is your menu organized?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me, what's on your menu, category-wise?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"So, what types of dishes are on the menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+What types of dishes are on the menu?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"So, how is your menu organized?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Tanong lang, ano-ano ang mga kategorya ng pagkain ninyo?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+Quick question: what food categories do you have?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hmm, what's on your menu, category-wise?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Tanong lang, pwede ko bang makita ang mga kategorya sa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hey, quick one: what sections does your menu have?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+Pwede ko bang makita ang mga kategorya sa menu?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hmm, can you show me the menu categories?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"What's on your menu, category-wise?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me, how is your menu organized?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me, what types of dishes are on the menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hey, quick one: what are the main categories on your menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+can you show me the menu categories,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hey, quick one: how is your menu organized?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"hmm, what sections does your menu have",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Tanong lang, anong mga section ang nasa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me po, ano-ano ang laman ng menu ninyo?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Tanong lang, ano-ano ang laman ng menu ninyo?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Ahm, ano ang mga pangunahing kategorya sa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"So, what sections does your menu have?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me po, ano ang mga pangunahing kategorya sa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+Quick question: what are the main categories on your menu?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+what are the main categories on your menu,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+What food categories do you have?,food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hmm, what types of dishes are on the menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Uy, pwede ko bang makita ang mga kategorya sa menu?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Hey, quick one: what food categories do you have?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me po, paano nakaayos ang menu ninyo?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"So, can you show me the menu categories?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+"Excuse me, what food categories do you have?",food_category,menu_inquiry,"asks about the whole menu, not a specific food"
+What Filipino dishes options do u have?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+Do u serve Filipino or international food?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+"Ahm, pinoy food lang ba ang meron kayo o may international din?",food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+What kinds of Filipino dishes do you serve?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+Do you have Filipino classics?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+Are there any Filipino classics on your menu?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+"Tanong lang, pinoy food lang ba ang meron kayo o may international din?",food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+"So, do you serve Filipino or international food?",food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+Quick question: what kinds of Filipino dishes do you serve?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+Quick question: do you serve Filipino or international food?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+"Excuse me po, pinoy food lang ba ang meron kayo o may international din?",food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+"Uy, pinoy food lang ba ang meron kayo o may international din?",food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+Quick question: do you have Filipino classics?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+Can I see the list of Filipino classics?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+Pinoy food lang ba ang meron kayo o may international din?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+"Excuse me, what kinds of Filipino dishes do you serve?",food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+"Hmm, do you have Filipino classics?",food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+I'm looking for Filipino classics. Do you have any?,food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+"Hmm, do you serve Filipino or international food?",food_category,cuisine_preference,cuisine outranks food category (labelling policy rule 2)
+What would you suggest right now for someone who doesn't eat pork?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Ano kaya ang bagay sa hindi kumakain ng baboy?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+What would you suggest for lunch for someone who loves spicy food?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+What would you suggest for merienda for someone who doesn't eat pork?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+"Hey, quick one: any suggestions for someone who doesn't eat pork?",food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest something spicy for a picky eater.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Quick question: any suggestions for someone who loves spicy food?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest something spicy for my lola.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+May mairerekomenda ka bang maanghang na ulam para sa hapunan?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+"Excuse me, any suggestions for someone who loves spicy food?",food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Ano kaya ang bagay sa mahilig sa maanghang?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest something light for someone who doesn't eat pork.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+What would you suggest for a date night for someone who doesn't eat pork?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest something spicy for someone who doesn't eat pork.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Pa-suggest naman ng maanghang na ulam para sa hapunan.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest something savory for someone who loves spicy food.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Can you recommend something spicy tonight?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest something spicy for my family of five.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest a hearty meal for someone who loves spicy food.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Pa-suggest naman ng maanghang na ulam.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+"Excuse me, can you recommend something spicy for a date night?",food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+"hmm, any suggestions for someone who doesn't eat pork",food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+I love spicy food. What would you recommend?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+May mairerekomenda ka bang maanghang na ulam ngayon?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Pa-suggest naman ng maanghang na ulam pang-merienda.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Nagke-crave ako ng maanghang. Ano ang maganda?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+What would you suggest for a family celebration for someone who doesn't eat pork?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Pa-suggest naman ng maanghang na ulam para sa mabilisang kain.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+May mairerekomenda ka bang maanghang na ulam?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Ano ang pwede mong i-suggest sa mahilig sa maanghang?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest a good dish for someone who loves spicy food.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+"Hmm, any suggestions for someone who loves spicy food?",food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+What would you suggest for lunch for someone who doesn't eat pork?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Any suggestions for someone who doesn't eat pork?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Can you recommend something spicy for a quick bite?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Mahilig ako sa maanghang. Ano kaya ang masarap na orderin?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+"Excuse me, any suggestions for someone who doesn't eat pork?",food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+May mairerekomenda ka bang maanghang na ulam para sa date namin?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+"Excuse me, can you recommend something spicy for a quick bite?",food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Pa-suggest naman ng maanghang na ulam ngayong gabi.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest something I haven't tried before for someone who doesn't eat pork.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest a good comfort food for someone who loves spicy food.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Pa-suggest naman ng maanghang na ulam para sa handaan ng pamilya.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Mahilig ako sa maanghang. Ano ang mairerekomenda mo?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+What would you suggest for breakfast for someone who loves spicy food?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest something delicious for someone who loves spicy food.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+what would you suggest after a long day at work for someone who doesn't eat pork,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+May mairerekomenda po ba kayong maanghang na ulam?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Suggest a hearty meal for someone who doesn't eat pork.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Ano ang pwede mong i-suggest sa hindi kumakain ng baboy?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+pa-suggest naman ng maanghang na ulam pang-almusal,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+pa-suggest naman po ng maanghang na ulam,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Quick question: any suggestions for someone who doesn't eat pork?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+Pa-suggest naman ng maanghang na ulam pagkatapos ng trabaho.,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+May mairerekomenda ka bang maanghang na ulam pang-merienda?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+May mairerekomenda ka bang maanghang na ulam ngayong maulan?,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)
+suggest something delicious for someone who doesn't eat pork,food_recommendation,dietary_preference,dietary need outranks a general recommendation (labelling policy rule 2)

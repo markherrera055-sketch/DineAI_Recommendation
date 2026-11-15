@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import DistrictMap from '../../components/map/DistrictMap';
 import LocationPanel from '../../components/map/LocationPanel';
 import MapFilters from '../../components/map/MapFilters';
@@ -92,13 +92,26 @@ export default function ExploreMap() {
   const listItemRefs = useRef(new Map());
   const mapSectionRef = useRef(null);
 
-  // Start from the customer's saved municipality. Filters are view-only and never saved back.
+  // "Open in maps" on a restaurant page links here with ?restaurant=<id>&municipality=<slug>.
+  const [searchParams] = useSearchParams();
+  const [focusId, setFocusId] = useState(() => Number(searchParams.get('restaurant')) || null);
+  const linkedMunicipality = municipalityLabel(searchParams.get('municipality')) ? searchParams.get('municipality') : null;
+
+  // Start from the linked restaurant's municipality, else the customer's saved one (or the whole
+  // district when a restaurant is linked without one). Filters are view-only and never saved back.
   if (setup.status === 'ready' && filters === null) {
-    setFilters({ ...NO_FILTERS, municipality: setup.preferredMunicipality });
+    const municipality = linkedMunicipality ?? (focusId ? '' : setup.preferredMunicipality);
+    setFilters({ ...NO_FILTERS, municipality });
   }
 
   const location = useGeolocation();
   const { restaurants, error, isFetching } = useMapRestaurants(filters, reloadKey);
+
+  // Select the linked restaurant once its pin has loaded, so the map flies to it and routes there.
+  if (focusId && !isFetching && filters) {
+    if (restaurants.some((restaurant) => restaurant.id === focusId)) setSelection({ id: focusId, source: 'link' });
+    setFocusId(null);
+  }
   const activeSelection = restaurants.some((restaurant) => restaurant.id === selection?.id) ? selection : null;
 
   const selectedRestaurant = restaurants.find((restaurant) => restaurant.id === activeSelection?.id) ?? null;
@@ -129,7 +142,7 @@ export default function ExploreMap() {
     const desktop = window.matchMedia('(min-width: 1024px)').matches;
     if (activeSelection.source === 'map' && desktop) {
       listItemRefs.current.get(activeSelection.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    } else if (activeSelection.source === 'list' && !desktop) {
+    } else if (activeSelection.source !== 'map' && !desktop) {
       mapSectionRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   }, [activeSelection]);

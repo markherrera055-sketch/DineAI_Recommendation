@@ -1,0 +1,155 @@
+text,intent,oof_pred,oof_conf,source,group_id
+magkano ang load?,fallback,price_inquiry,0.9999584565189659,generated,tpl|fallback|tg|4
+TOP RTAED RESTAURANTS IN BULALACAO,restaurant_rating,location_based_recommendation,0.9951824107758512,generated,tpl|restaurant_rating|en|4
+Where's that restaurant,restaurant_location,restaurant_search,0.9942839819257315,generated_conversation,tpl|restaurant_location|en|18
+May bagyo ba sa Roxas?,fallback,location_based_recommendation,0.9884779597786177,generated,tpl|fallback|tl|27
+may bagyo ba sa bansud?,fallback,location_based_recommendation,0.983618175171354,generated,tpl|fallback|tl|27
+may bagyo ba sa gloria,fallback,location_based_recommendation,0.9831002805321452,generated,tpl|fallback|tl|27
+may bagyo ba sa mansalay??,fallback,location_based_recommendation,0.9828359425480188,generated,tpl|fallback|tl|27
+What's a good gift for my mom?,fallback,food_recommendation,0.9822994735441996,generated,tpl|fallback|en|23
+Sige,general_conversation,goodbye,0.981525981741755,generated_conversation,tpl|general_conversation|tl|15
+May bagyo ba sa bulalacao,fallback,location_based_recommendation,0.9767582778476512,generated,tpl|fallback|tl|27
+what's the bitcoin price?,fallback,price_inquiry,0.976263954840119,generated,tpl|fallback|en|12
+May bagyo ba sa Pinamalayan,fallback,location_based_recommendation,0.9747004149834789,generated,tpl|fallback|tl|27
+may bagyo ba sa bongabong??,fallback,location_based_recommendation,0.9708676481604263,generated,tpl|fallback|tl|27
+may htel ba sa mansalay?,fallback,location_based_recommendation,0.9673519785935146,generated,tpl|fallback|tg|20
+RECOMMEND MILD RESTAURANTS FOR LATER,dietary_preference,restaurant_search,0.9662303414092631,generated,tpl|dietary_preference|en|9
+Is your restaurant in Mansalay?,restaurant_location,location_based_recommendation,0.9644705694469623,legacy,legacy|restaurant_location|g15
+Nasa Mansalay ba ang restaurant ninyo?,restaurant_location,location_based_recommendation,0.9578140250917503,legacy,legacy|restaurant_location|g19
+what's 25 times 4?,fallback,budget_inquiry,0.9535301255433088,generated,tpl|fallback|en|3
+"manay, saan may kainan sa bulalacao na nasa 60 piso sa sweldo?",budget_inquiry,location_based_recommendation,0.9521058291419898,generated,tpl|budget_inquiry|tl|11
+How are you?,greeting,general_conversation,0.9520530107505025,legacy,legacy|greeting|g34
+Is your restaurant in Gloria?,restaurant_location,location_based_recommendation,0.9516489412705693,legacy,legacy|restaurant_location|g15
+I just opened the app.,greeting,general_conversation,0.9510320686725562,legacy,legacy|greeting|g20
+is your restaurant in roxas,restaurant_location,location_based_recommendation,0.9504148384016898,legacy,legacy|restaurant_location|g15
+Is your restaurant in Pinamalayan?,restaurant_location,location_based_recommendation,0.950069150174577,legacy,legacy|restaurant_location|g15
+ano meaning ng rating??,clarification,restaurant_rating,0.9497230439740041,generated,tpl|clarification|tg|9
+Is your restaurant in Bansud?,restaurant_location,location_based_recommendation,0.9451426052111488,legacy,legacy|restaurant_location|g15
+Is your restaurant in Bongabong?,restaurant_location,location_based_recommendation,0.9445821745882519,legacy,legacy|restaurant_location|g15
+Do you have mild dishes?,dietary_preference,food_category,0.9434447128270105,generated,tpl|dietary_preference|en|1
+Nasa Roxas ba ang restaurant ninyo?,restaurant_location,location_based_recommendation,0.9430317842774922,legacy,legacy|restaurant_location|g19
+Nasa Bulalacao ba ang restaurant ninyo?,restaurant_location,location_based_recommendation,0.9367071135920092,legacy,legacy|restaurant_location|g19
+Nasa Gloria ba ang restaurant ninyo?,restaurant_location,location_based_recommendation,0.9344148766853622,legacy,legacy|restaurant_location|g19
+do you have feelings,general_conversation,food_category,0.9322027460081541,generated,tpl|general_conversation|en|31
+Nasa Pinamalayan ba ang restaurant ninyo?,restaurant_location,location_based_recommendation,0.9308058834287559,legacy,legacy|restaurant_location|g19
+Is it going to rain in Bulalacao?,fallback,location_based_recommendation,0.9299852981743781,generated,tpl|fallback|en|31
+Is your restaurant in Bulalacao?,restaurant_location,location_based_recommendation,0.9293358267516009,legacy,legacy|restaurant_location|g15
+Is it going to rain in Pinamalayan,fallback,location_based_recommendation,0.925592830389014,generated,tpl|fallback|en|31
+Uluan ba sa Roxas bukas?,fallback,location_based_recommendation,0.9248647467226337,generated,tpl|fallback|tl|22
+Is it going to rain in Mansalay?,fallback,location_based_recommendation,0.9227300755016441,generated,tpl|fallback|en|31
+Nasa Bansud ba ang restaurant ninyo?,restaurant_location,location_based_recommendation,0.922219283607332,legacy,legacy|restaurant_location|g19
+is it going to rain in gloria?,fallback,location_based_recommendation,0.9212608708876531,generated,tpl|fallback|en|31
+is it going to rain in bongabong??,fallback,location_based_recommendation,0.9195404186598,generated,tpl|fallback|en|31
+Nasa Bongabong ba ang restaurant ninyo?,restaurant_location,location_based_recommendation,0.9165742135176157,legacy,legacy|restaurant_location|g19
+Sana okay ka lang.,greeting,general_conversation,0.9114022421368885,legacy,legacy|greeting|g62
+"excuse me, do you have pork-free dishes?",dietary_preference,food_category,0.9109663536400174,generated,tpl|dietary_preference|en|1
+Is it going to rain in Bansud,fallback,location_based_recommendation,0.910026772370007,generated,tpl|fallback|en|31
+Ikinagagalak makilala ka,general_conversation,greeting,0.9097437809541569,generated,tpl|general_conversation|tl|33
+is pares a filipino dish?,food_information,cuisine_preference,0.9095254504970852,generated,tpl|food_information|en|11
+Ito po ba ang DineAI?,greeting,general_conversation,0.9073619865187942,legacy,legacy|greeting|g53
+Could you be more specific,clarification,follow_up_question,0.9054386990651164,generated_conversation,tpl|clarification|en|24
+Is it going to rain in Roxas?,fallback,location_based_recommendation,0.9031353717922068,generated,tpl|fallback|en|31
+Uuln ba sa Bansud bukas?,fallback,location_based_recommendation,0.8955020965315005,generated,tpl|fallback|tl|22
+Do you have healthy dishes?,dietary_preference,food_category,0.8944963340669589,generated,tpl|dietary_preference|en|1
+"hi, is lomi a filipino dish?",food_information,cuisine_preference,0.893692900421184,generated,tpl|food_information|en|11
+Do you have mild dishes after work?,dietary_preference,food_category,0.8921795791258401,generated,tpl|dietary_preference|en|1
+Do you have pork-free dishes tomorrow?,dietary_preference,food_category,0.8917509943356992,generated,tpl|dietary_preference|en|1
+Malapit ba kayo sa plaza ng Roxas?,restaurant_location,location_based_recommendation,0.8873706215806054,legacy,legacy|restaurant_location|g16
+"Hmm, do you have vegan dishes?",dietary_preference,food_category,0.8864764187871069,generated,tpl|dietary_preference|en|1
+Tell me about yourself,general_conversation,restaurant_information,0.8863190584190194,generated,tpl|general_conversation|en|11
+Ikinagagalak kitang makilala.,greeting,general_conversation,0.8820495769127291,legacy,legacy|greeting|g70
+can you read filipino??,general_conversation,cuisine_preference,0.8779489293413775,generated,tpl|general_conversation|en|65
+Hiya! I just opened the app.,greeting,general_conversation,0.8777405018624884,legacy,legacy|greeting|g20
+malapit ba kayo sa plaza ng mansalay,restaurant_location,location_based_recommendation,0.8766363079329744,legacy,legacy|restaurant_location|g16
+Malapit ba kayo sa plaza ng Gloria?,restaurant_location,location_based_recommendation,0.8749915124968433,legacy,legacy|restaurant_location|g16
+Gets ko,general_conversation,clarification,0.8740088128134018,generated_conversation,tpl|general_conversation|tl|17
+Malapit ba kayo sa plaza ng Bansud?,restaurant_location,location_based_recommendation,0.8732263048870771,legacy,legacy|restaurant_location|g16
+Ano ang paborito mong pagkain?,general_conversation,food_recommendation,0.8724813994996707,generated,tpl|general_conversation|tl|36
+Recommend healthy restaurants later today,dietary_preference,restaurant_search,0.8713615416602211,generated,tpl|dietary_preference|en|9
+Malapit ba kayo sa plaza ng Bongabong?,restaurant_location,location_based_recommendation,0.8708629339710168,legacy,legacy|restaurant_location|g16
+"i'm on a diet, saan pwede kumain??",dietary_preference,restaurant_search,0.8678565961179004,generated,tpl|dietary_preference|tg|4
+may resto ba sa pinamalayan na around a hundred pesos?,budget_inquiry,location_based_recommendation,0.8676660937053535,generated,tpl|budget_inquiry|tg|11
+Saan may kainan sa Bansud na pasok sa 200 piso?,budget_inquiry,location_based_recommendation,0.8670949381141955,generated,tpl|budget_inquiry|tl|11
+What should I call you?,general_conversation,food_recommendation,0.8662493519140823,generated,tpl|general_conversation|en|58
+Hey! I just opened the app.,greeting,general_conversation,0.864465723199662,legacy,legacy|greeting|g20
+Can u learn from me,general_conversation,restaurant_location,0.8634614052784095,generated,tpl|general_conversation|en|29
+Malapit ba kayo sa highway ng Bulalacao?,restaurant_location,location_based_recommendation,0.8604964414435654,legacy,legacy|restaurant_location|g16
+Recommend healthy restaurants for our road trip,dietary_preference,restaurant_search,0.8603715165981892,generated,tpl|dietary_preference|en|9
+Is sushi a Filipino dish?,food_information,cuisine_preference,0.8594702611946711,generated,tpl|food_information|en|11
+Anong oras na?,fallback,restaurant_information,0.8594617518117255,generated,tpl|fallback|tl|11
+halal food in pinamalayan,dietary_preference,location_based_recommendation,0.859000322231659,generated,tpl|dietary_preference|en|11
+where can i get grilled fish in mansalay?,location_based_recommendation,food_category,0.8587256955295578,generated,tpl|location_based_recommendation|en|17
+Is tacos a Filipino dish,food_information,cuisine_preference,0.8564876711941646,generated,tpl|food_information|en|11
+is pizza a filipino dish?,food_information,cuisine_preference,0.8564111346940567,generated,tpl|food_information|en|11
+"Una na ako ha, salamat",goodbye,thanks,0.8549704909247907,generated_conversation,tpl|goodbye|tl|1
+Do you have spicy dishes?,dietary_preference,food_category,0.8538222140864175,generated,tpl|dietary_preference|en|1
+Malapit ba kayo sa highway ng Gloria?,restaurant_location,location_based_recommendation,0.8537456820681231,legacy,legacy|restaurant_location|g16
+"Una na ako, salamat",goodbye,thanks,0.853728425061151,generated_conversation,tpl|goodbye|tl|1
+is sisig a filipino dish?,food_information,cuisine_preference,0.8536832012934362,generated,tpl|food_information|en|11
+Saan exactly ung resto?,restaurant_location,restaurant_search,0.8527543451937336,generated_conversation,tpl|restaurant_location|tg|7
+What's the neearest restaurant after work if any?,location_based_recommendation,restaurant_search,0.8524970109410454,generated,tpl|location_based_recommendation|en|9
+"recommend meatless restaurants, since i'm starving",dietary_preference,restaurant_search,0.8508098877716509,generated_conversation,tpl|dietary_preference|en|9
+Malapit ba kayo sa highway ng Bansud?,restaurant_location,location_based_recommendation,0.8504111312852876,legacy,legacy|restaurant_location|g16
+Malapit ba kayo sa terminal ng bus ng Bulalacao?,restaurant_location,location_based_recommendation,0.8501627018219035,legacy,legacy|restaurant_location|g16
+Malapit ba kayo sa terminal ng bus ng Gloria?,restaurant_location,location_based_recommendation,0.8498311083995486,legacy,legacy|restaurant_location|g16
+"i'm on a diet, saan pwede kumain, while we're in town?",dietary_preference,restaurant_search,0.8489327931888911,generated,tpl|dietary_preference|tg|4
+Greetings! I just opened the app.,greeting,general_conversation,0.8487650113852016,legacy,legacy|greeting|g20
+Malapit ba kayo sa pantalan ng Gloria?,restaurant_location,location_based_recommendation,0.8486101685125319,legacy,legacy|restaurant_location|g16
+"Hi, is paksiw a Filipino dish",food_information,cuisine_preference,0.8477694561836259,generated,tpl|food_information|en|11
+Ikinagagalak maausap ka,general_conversation,greeting,0.8474314966114739,generated,tpl|general_conversation|tl|33
+Malapit ba kayo sa terminal ng bus ng Mansalay?,restaurant_location,location_based_recommendation,0.8465671603110573,legacy,legacy|restaurant_location|g16
+Malapit ba kayo sa bayan ng Bulalacao?,restaurant_location,location_based_recommendation,0.845466345368687,legacy,legacy|restaurant_location|g16
+magknao ang pinakamahal sa menu ng kubo sa burol?,price_inquiry,menu_inquiry,0.8450617627638561,generated,tpl|price_inquiry|tl|9
+Malapit ba kayo sa bayan ng Bansud?,restaurant_location,location_based_recommendation,0.8444760369456029,legacy,legacy|restaurant_location|g16
+do you have healthy dishes tonight?,dietary_preference,food_category,0.8439164462891653,generated,tpl|dietary_preference|en|1
+How much is the bus fare to bansud,fallback,price_inquiry,0.8431909228432947,generated,tpl|fallback|en|32
+malapit ba kayo sa pantalan ng mansalay,restaurant_location,location_based_recommendation,0.8431311496297599,legacy,legacy|restaurant_location|g16
+Malapit ba kayo sa terminal ng bus ng Bongabong?,restaurant_location,location_based_recommendation,0.8424853283175193,legacy,legacy|restaurant_location|g16
+Huy! Ito ba ang DineAI?,greeting,general_conversation,0.8421904829275794,legacy,legacy|greeting|g53
+Malapit ba kayo sa bayan ng Mansalay?,restaurant_location,location_based_recommendation,0.8419038444823597,legacy,legacy|restaurant_location|g16
+how much is the bus fare to roxas?,fallback,price_inquiry,0.8406214026704787,generated,tpl|fallback|en|32
+Kumanta ka nga,fallback,general_conversation,0.8401935021760766,generated,tpl|fallback|tl|7
+Malapit ba kayo sa pantalan ng Bongabong?,restaurant_location,location_based_recommendation,0.8396915391138996,legacy,legacy|restaurant_location|g16
+Malapit ba kayo sa highway ng Pinamalayan?,restaurant_location,location_based_recommendation,0.8394042062431624,legacy,legacy|restaurant_location|g16
+recommend vegan restaurants,dietary_preference,restaurant_search,0.8375954028689226,generated,tpl|dietary_preference|en|9
+Uulan ba sa Mansalay bukas?,fallback,location_based_recommendation,0.8364288683659934,generated,tpl|fallback|tl|22
+What places to eat would you suggest right now,restaurant_search,food_recommendation,0.8361745023057056,generated,tpl|restaurant_search|en|32
+Gets,general_conversation,clarification,0.8353690447118454,generated_conversation,tpl|general_conversation|tl|17
+Uulan ba sa gloria bukas,fallback,location_based_recommendation,0.8344762200402593,generated,tpl|fallback|tl|22
+Malapit ba kayo sa bayan ng Bongabong?,restaurant_location,location_based_recommendation,0.8338248593423849,legacy,legacy|restaurant_location|g16
+Malapit ba kayo sa bayan ng Gloria?,restaurant_location,location_based_recommendation,0.833122677139452,legacy,legacy|restaurant_location|g16
+HOW MUCH IS THE BUS FARE TO MANSALAY,fallback,price_inquiry,0.8323444510690022,generated,tpl|fallback|en|32
+Any alternatives?,follow_up_question,food_category,0.8291496939465232,generated_conversation,tpl|follow_up_question|en|3
+Is pizza served hot or cold :),food_information,food_category,0.8288032920003493,generated,tpl|food_information|en|12
+Pautang naman,fallback,food_category,0.8283008225960937,generated,tpl|fallback|tl|13
+Which restaurant were you referring to,clarification,restaurant_search,0.8279258717320189,generated,tpl|clarification|en|31
+do you have spicy dishes later today?,dietary_preference,food_category,0.8276571940341595,generated,tpl|dietary_preference|en|1
+Uy! Ito ba ang DineAI?,greeting,general_conversation,0.8270053839912966,legacy,legacy|greeting|g53
+Malapit ba kayo sa pantalan ng Pinamalayan?,restaurant_location,location_based_recommendation,0.8236286062617992,legacy,legacy|restaurant_location|g16
+is kinilaw a filipino dish?,food_information,cuisine_preference,0.8232527925396785,generated,tpl|food_information|en|11
+pa-load naman,fallback,follow_up_question,0.8224162855550385,generated,tpl|fallback|tl|6
+sino ang crush mo?,fallback,general_conversation,0.8220451686307404,generated,tpl|fallback|tl|10
+I want pork.,food_category,dietary_preference,0.8193233096787236,generated,tpl|food_category|en|3
+"Hey, quick one: do you have student-friendly prices?",budget_inquiry,price_inquiry,0.8191417712941839,legacy,legacy|budget_inquiry|g9
+Recommend mild restos later today,dietary_preference,restaurant_search,0.8175589580026489,generated,tpl|dietary_preference|en|9
+Do you read filipino?,general_conversation,cuisine_preference,0.8169061983152588,generated,tpl|general_conversation|en|65
+Do you have vegan dishes after class?,dietary_preference,food_category,0.8167371385336752,generated,tpl|dietary_preference|en|1
+How much is the bus fare to Gloria,fallback,price_inquiry,0.8160873491065948,generated,tpl|fallback|en|32
+Is burger served hot or cold,food_information,food_category,0.8154290805258303,generated,tpl|food_information|en|12
+I see poh,general_conversation,goodbye,0.812165921674009,generated_conversation,tpl|general_conversation|tg|13
+Kakabukas ko lang ng app.,greeting,general_conversation,0.8118710746190284,legacy,legacy|greeting|g54
+explain math please,fallback,clarification,0.811584380428279,generated,tpl|fallback|en|40
+"Excuse me poh, kasunod na resto nmn",follow_up_question,restaurant_search,0.8103584359661286,generated_conversation,tpl|follow_up_question|tg|33
+What are the best restaurants these days,restaurant_search,restaurant_rating,0.8093900693978027,generated_conversation,tpl|restaurant_search|en|14
+Recommend spicy restaurants,dietary_preference,restaurant_search,0.8087945828899081,generated,tpl|dietary_preference|en|9
+nagbabayad ba ang mga kainan para mailista dito,general_conversation,restaurant_search,0.8087761984500397,generated,tpl|general_conversation|tl|29
+"hello, do you have healthy dishes this weekend?",dietary_preference,food_category,0.8077210153034,generated,tpl|dietary_preference|en|1
+Ano pwede kong kainin sa La Mesa Verde?,menu_inquiry,food_recommendation,0.80753296258059,generated,tpl|menu_inquiry|tl|14
+ano ang masarap na kainan para sa mga katrabaho ko naman,restaurant_search,food_recommendation,0.8072939032810735,generated,tpl|restaurant_search|tl|19
+do you have halal dishes?,dietary_preference,food_category,0.8066995692858204,generated,tpl|dietary_preference|en|1
+what's ur favorite dish?,general_conversation,food_recommendation,0.8061966620906014,generated,tpl|general_conversation|en|48
+Do you have student-friendly prices?,budget_inquiry,price_inquiry,0.8051329509140686,legacy,legacy|budget_inquiry|g9
+may new restaurants ba na worth it?,restaurant_search,restaurant_rating,0.8051179656562467,generated_conversation,tpl|restaurant_search|tg|12
+is burger a filipino dish?,food_information,cuisine_preference,0.8019084217359769,generated,tpl|food_information|en|11
+What's the best route from Mansalay to the restaurant?,restaurant_location,location_based_recommendation,0.8013404707744369,legacy,legacy|restaurant_location|g32
+i don't get the price range part,clarification,price_inquiry,0.8009309670064413,generated_conversation,tpl|clarification|en|18

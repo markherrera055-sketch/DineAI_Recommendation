@@ -88,7 +88,7 @@ test('places outside the 2nd District are refused instead of invented', function
 
 test('menus, contact details and hours come from the restaurant record', function () {
     $menu = ask("What's on the menu at Pinamalayan Inasal?")->assertOk();
-    expect($menu->json('data.understood.intent'))->toBe('menu')
+    expect($menu->json('data.understood.intent'))->toBe('menu_inquiry')
         ->and($menu->json('data.reply'))->toContain('Halo-halo special — ₱85')
         ->and($menu->json('data.restaurant.id'))->toBe($this->chicken->id);
 
@@ -108,7 +108,7 @@ test('menus, contact details and hours come from the restaurant record', functio
 
 test('dish prices are looked up by name and unknown dishes are reported, not invented', function () {
     $price = ask('How much is halo-halo?')->assertOk();
-    expect($price->json('data.understood.intent'))->toBe('price')
+    expect($price->json('data.understood.intent'))->toBe('price_inquiry')
         ->and($price->json('data.dishes.0.name'))->toBe('Halo-halo special')
         ->and($price->json('data.dishes.0.price'))->toEqual(85)
         ->and($price->json('data.reply'))->toContain('at Pinamalayan Inasal (Pinamalayan)');
@@ -120,7 +120,7 @@ test('dish prices are looked up by name and unknown dishes are reported, not inv
 test('two named restaurants can be compared', function () {
     $response = ask('Compare Roxas Fish Grill and Pinamalayan Inasal')->assertOk();
 
-    expect($response->json('data.understood.intent'))->toBe('compare')
+    expect($response->json('data.understood.intent'))->toBe('comparison')
         ->and($response->json('data.comparison'))->toHaveCount(2)
         ->and($response->json('data.reply'))->toContain('not rated yet');
 });

@@ -56,6 +56,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
             Route::get('/chatbot', [ChatbotController::class, 'show'])->name('chatbot');
             Route::post('/chatbot/messages', [ChatbotController::class, 'message'])->middleware('throttle:30,1')->name('chatbot.messages');
+            Route::delete('/chatbot/conversations/{conversation}', [ChatbotController::class, 'forget'])->middleware('throttle:30,1')->name('chatbot.conversations.forget');
 
             Route::get('/restaurants', [RestaurantBrowseController::class, 'index'])->name('restaurants.index');
             Route::get('/restaurants/{id}', [CustomerController::class, 'restaurant'])

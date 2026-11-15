@@ -1,0 +1,11 @@
+# Python virtual environment and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Generated artifacts: rebuild with `python preprocess_data.py` then `python train_model.py`
+models/*.joblib
+
+# Baseline backups and the held-out evaluation model are regenerated or local-only too
+models/**/*.joblib

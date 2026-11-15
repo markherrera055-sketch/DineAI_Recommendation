@@ -1,0 +1,211 @@
+===== DINEAI DEMO: multi-turn conversations =====
+
+----- Conversation 1 -----
+
+Customer : Recommend affordable restaurants.
+Intent   : restaurant_search  [98.4%]
+Entities : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'assumed_budget': True}
+Action   : search
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150'}
+
+Customer : In Gloria.
+Intent   : location_based_recommendation  [97.9%]
+Entities : {'municipality': 'gloria'}
+Action   : refine_search
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'municipality': 'gloria'}
+
+Customer : What about chicken?
+Intent   : food_category  [97.6%]
+Entities : {'food_categories': ['chicken']}
+Action   : refine_search
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'municipality': 'gloria', 'food_categories': ['chicken']}
+
+Customer : Below 150 pesos.
+Intent   : budget_inquiry  [99.2%]
+Entities : {'max_price': 150.0, 'budget_label': 'up to ₱150'}
+Action   : refine_search
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'municipality': 'gloria', 'food_categories': ['chicken']}
+
+Customer : Which has the highest rating?
+Intent   : restaurant_rating  [98.1%]
+Entities : -
+Action   : answer_about_previous_results
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'municipality': 'gloria', 'food_categories': ['chicken']}
+
+Customer : Salamat!
+Intent   : thanks  [97.6%]
+Entities : -
+Action   : respond
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'municipality': 'gloria', 'food_categories': ['chicken']}
+
+----- Conversation 2 -----
+
+Customer : Hi po!
+Intent   : greeting  [97.2%]
+Entities : -
+Action   : none
+
+Customer : Manoy, saan may masarap na kainan?
+Intent   : restaurant_search  [98.1%]
+Entities : -
+Action   : search
+
+Customer : sa Pinamalayan sana
+Intent   : location_based_recommendation  [96.8%]
+Entities : {'municipality': 'pinamalayan'}
+Action   : refine_search
+State    : {'municipality': 'pinamalayan'}
+
+Customer : walang baboy ha
+Intent   : dietary_preference  [93.5%]
+Entities : {'dietary': ['no_pork']}
+Action   : refine_search
+State    : {'municipality': 'pinamalayan', 'dietary': ['no_pork']}
+
+Customer : yung mura lang
+Intent   : budget_inquiry  [95.3%]
+Entities : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'assumed_budget': True}
+Action   : refine_search
+State    : {'municipality': 'pinamalayan', 'dietary': ['no_pork'], 'max_price': 150.0, 'budget_label': 'up to ₱150'}
+
+Customer : ano pa?
+Intent   : follow_up_question  [88.9%]
+Entities : -
+Action   : answer_about_previous_results
+State    : {'municipality': 'pinamalayan', 'dietary': ['no_pork'], 'max_price': 150.0, 'budget_label': 'up to ₱150'}
+
+Customer : Magkano ang halo-halo nila?
+Intent   : price_inquiry  [97.4%]
+Entities : {'food_categories': ['desserts'], 'dishes': ['halo-halo']}
+Action   : answer_about_previous_results
+State    : {'municipality': 'pinamalayan', 'dietary': ['no_pork'], 'max_price': 150.0, 'budget_label': 'up to ₱150'}
+
+Customer : sige, bye!
+Intent   : goodbye  [98.3%]
+Entities : -
+Action   : reset
+
+----- Conversation 3 -----
+
+Customer : Gusto ko ng Japanese food tonight
+Intent   : cuisine_preference  [99.4%]
+Entities : {'cuisines': ['japanese']}
+Action   : search
+State    : {'cuisines': ['japanese']}
+
+Customer : how about sa Roxas?
+Intent   : location_based_recommendation  [97.3%]
+Entities : {'municipality': 'roxas'}
+Action   : refine_search
+State    : {'cuisines': ['japanese'], 'municipality': 'roxas'}
+
+Customer : ₱200-₱300 lang kaya namin
+Intent   : budget_inquiry  [99.6%]
+Entities : {'max_price': 300.0, 'min_price': 200.0, 'budget_label': '₱200–₱300'}
+Action   : refine_search
+State    : {'cuisines': ['japanese'], 'municipality': 'roxas', 'max_price': 300.0, 'budget_label': '₱200–₱300', 'min_price': 200.0}
+
+Customer : compare Sakura Bento and Golden Wok House
+Intent   : comparison  [97.4%]
+Entities : {'restaurants': ['Golden Wok House', 'Sakura Bento']}
+Action   : answer_about_previous_results
+State    : {'cuisines': ['japanese'], 'municipality': 'roxas', 'max_price': 300.0, 'budget_label': '₱200–₱300', 'min_price': 200.0, 'restaurants_in_focus': ['Golden Wok House', 'Sakura Bento']}
+
+Customer : where is Sakura Bento?
+Intent   : restaurant_location  [94.3%]
+Entities : {'restaurants': ['Sakura Bento']}
+Action   : answer_about_previous_results
+State    : {'cuisines': ['japanese'], 'municipality': 'roxas', 'max_price': 300.0, 'budget_label': '₱200–₱300', 'min_price': 200.0, 'restaurants_in_focus': ['Sakura Bento']}
+
+Customer : open pa ba sila?
+Intent   : restaurant_information  [90.3%]
+Entities : {'open_now': True}
+Action   : answer_about_previous_results
+State    : {'cuisines': ['japanese'], 'municipality': 'roxas', 'max_price': 300.0, 'budget_label': '₱200–₱300', 'min_price': 200.0, 'restaurants_in_focus': ['Sakura Bento']}
+
+
+===== DINEAI DEMO: single messages =====
+
+Customer : Can you recommend affordable restaurants?
+Intent   : restaurant_search  [98.7%]
+Entities : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'assumed_budget': True}
+Action   : search
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150'}
+
+Customer : Where can I find good pasta?
+Intent   : food_category  [96.3%]
+Entities : {'food_categories': ['noodles-and-pasta']}
+Action   : search
+State    : {'food_categories': ['noodles-and-pasta']}
+
+Customer : I want something delicious for dinner.
+Intent   : food_recommendation  [98.8%]
+Entities : {'meal_time': 'dinner'}
+Action   : search
+State    : {'meal_time': 'dinner'}
+
+Customer : Saan may masarap na kainan?
+Intent   : restaurant_search  [98.3%]
+Entities : -
+Action   : search
+
+Customer : Ano ang magandang kainin ngayon?
+Intent   : food_recommendation  [93.9%]
+Entities : -
+Action   : search
+
+Customer : May murang chicken meal ba?
+Intent   : budget_inquiry  [65.2%]
+Entities : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'assumed_budget': True, 'food_categories': ['chicken']}
+Action   : search
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'food_categories': ['chicken']}
+
+Customer : Manoy, saan may affordable na food?
+Intent   : restaurant_search  [98.7%]
+Entities : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'assumed_budget': True}
+Action   : search
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150'}
+
+Customer : Recommend ka naman ng restaurant sa Gloria.
+Intent   : location_based_recommendation  [89.4%]
+Entities : {'municipality': 'gloria'}
+Action   : search
+State    : {'municipality': 'gloria'}
+
+Customer : Gusto ko ng chicken meal below 150 pesos.
+Intent   : budget_inquiry  [98.3%]
+Entities : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'food_categories': ['chicken']}
+Action   : search
+State    : {'max_price': 150.0, 'budget_label': 'up to ₱150', 'food_categories': ['chicken']}
+
+Customer : Kasya ba ang tatlong daang piso para sa aming apat?
+Intent   : budget_inquiry  [98.2%]
+Entities : {'max_price': 300.0, 'budget_label': 'up to ₱300'}
+Action   : search
+State    : {'max_price': 300.0, 'budget_label': 'up to ₱300'}
+
+Customer : diabetic ako, may low sugar ba?
+Intent   : dietary_preference  [98.8%]
+Entities : {'unsupported_dietary': ['low_sugar']}
+Action   : search
+State    : {'unsupported_dietary': ['low_sugar']}
+
+Customer : maanghang ba ang bicol express?
+Intent   : food_information  [98.0%]
+Entities : {'dishes': ['bicol express'], 'dietary': ['spicy']}
+Action   : respond
+
+Customer : di ko gets
+Intent   : clarification  [94.3%]
+Entities : -
+Action   : answer
+
+Customer : Uulan ba sa Bansud bukas?
+Intent   : fallback  [94.2%]
+Entities : {'municipality': 'bansud'}
+Action   : respond
+
+Customer : asdfgh
+Intent   : fallback  [95.0%]
+Entities : -
+Action   : respond
