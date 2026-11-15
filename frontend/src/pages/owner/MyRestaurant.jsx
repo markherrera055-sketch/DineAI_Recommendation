@@ -143,7 +143,7 @@ function MenuManager({ items, categories, onChange }) {
               </li>
             ) : (
               <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                {item.image_url && <img src={item.image_url} alt="" className="size-11 rounded-lg object-cover" />}
+                {item.image_url && <img src={item.image_url} alt="" loading="lazy" decoding="async" className="size-11 rounded-lg object-cover" />}
                 <span className="min-w-0 flex-1">
                   <span className={cn('block font-medium', !item.is_available && 'text-muted line-through')}>{item.name}</span>
                   <span className="block text-[12px] text-muted">

@@ -16,7 +16,7 @@ export function OpenNowTag({ isOpen }) {
 /** Photo or a neutral placeholder; never a decorative stand-in that looks like real content. */
 export function RestaurantImage({ imageUrl, className = 'h-[150px]' }) {
   return imageUrl ? (
-    <img src={imageUrl} alt="" className={`w-full rounded-xl object-cover ${className}`} />
+    <img src={imageUrl} alt="" loading="lazy" decoding="async" className={`w-full rounded-xl object-cover ${className}`} />
   ) : (
     <div className={`flex w-full items-center justify-center rounded-xl bg-mint text-sage ${className}`} aria-hidden="true">
       <UtensilsIcon size={34} />

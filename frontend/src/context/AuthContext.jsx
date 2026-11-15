@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api, { fetchCsrfCookie } from '../lib/api';
+import { cachedGet, clearCache } from '../lib/requestCache';
 
 const AuthContext = createContext(null);
 
@@ -7,13 +8,13 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Restore an existing session on first load.
+  // Restore an existing session on first load. (cachedGet: StrictMode's second mount in
+  // development shares the first request instead of sending another.)
   useEffect(() => {
     let active = true;
 
-    api
-      .get('/api/user')
-      .then(({ data }) => active && setUser(data.data))
+    cachedGet('/api/user')
+      .then((body) => active && setUser(body.data))
       .catch(() => active && setUser(null))
       .finally(() => active && setIsLoading(false));
 
@@ -30,7 +31,10 @@ export function AuthProvider({ children }) {
       (response) => response,
       (error) => {
         const { status, data } = error.response ?? {};
-        if (status === 401) setUser(null);
+        if (status === 401) {
+          clearCache();
+          setUser(null);
+        }
         if (status === 403 && data?.account_status) {
           setUser((current) => (current ? { ...current, status: data.account_status } : current));
         }
@@ -44,6 +48,8 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (credentials) => {
     await fetchCsrfCookie();
     const { data } = await api.post('/api/login', credentials);
+    // Cached responses belong to whoever was signed in before.
+    clearCache();
     setUser(data.data);
     return data.data;
   }, []);
@@ -55,6 +61,7 @@ export function AuthProvider({ children }) {
   const register = useCallback(async (details) => {
     await fetchCsrfCookie();
     const { data } = await api.post('/api/register/customer', details);
+    clearCache();
     setUser(data.data);
     return data;
   }, []);
@@ -70,6 +77,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/api/logout');
     } finally {
+      clearCache();
       setUser(null);
     }
   }, []);

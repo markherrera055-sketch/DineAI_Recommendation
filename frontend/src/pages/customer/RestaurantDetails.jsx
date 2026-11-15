@@ -46,7 +46,7 @@ function Dish({ dish, restaurantId }) {
       </button>
       {open && hasDetails && (
         <div className="flex gap-4 px-2 pb-4">
-          {dish.image_url && <img src={dish.image_url} alt="" className="size-20 shrink-0 rounded-lg object-cover" />}
+          {dish.image_url && <img src={dish.image_url} alt="" loading="lazy" decoding="async" className="size-20 shrink-0 rounded-lg object-cover" />}
           <div>
             {dish.description && <p className="text-[14px] text-ink">{dish.description}</p>}
             {dish.food_attributes.length > 0 && (

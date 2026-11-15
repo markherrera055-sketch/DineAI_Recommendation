@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
 import { cn } from '../../lib/cn';
 import { ActivityIcon, ClipboardIcon, GearIcon, GridIcon, ListIcon, LogOutIcon, StarIcon, StoreIcon, TagIcon, UsersIcon } from '../ui/Icons';
 import Logo from '../ui/Logo';
+import PageOutlet from './PageOutlet';
 import UserMenu from './UserMenu';
 
 const SIDEBAR_ITEMS = [
@@ -93,7 +94,7 @@ export default function AdminLayout() {
               </NavLink>
             ))}
           </nav>
-          <Outlet />
+          <PageOutlet />
         </main>
       </div>
     </div>

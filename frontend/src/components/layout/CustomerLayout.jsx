@@ -1,6 +1,7 @@
-import { NavLink, Outlet, useMatch } from 'react-router';
+import { NavLink, useMatch } from 'react-router';
 import { cn } from '../../lib/cn';
 import Logo from '../ui/Logo';
+import PageOutlet from './PageOutlet';
 import UserMenu from './UserMenu';
 
 const NAV_ITEMS = [
@@ -46,7 +47,7 @@ export default function CustomerLayout() {
           fitScreen ? 'flex min-h-0 flex-1 flex-col pt-5 pb-4 sm:pb-6 lg:pt-6' : 'pt-8 pb-28 lg:pt-[38px]',
         )}
       >
-        <Outlet />
+        <PageOutlet />
       </main>
     </div>
   );

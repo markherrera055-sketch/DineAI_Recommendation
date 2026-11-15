@@ -1,7 +1,8 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink } from 'react-router';
 import { cn } from '../../lib/cn';
 import { GridIcon, ListIcon, StarIcon, TargetIcon } from '../ui/Icons';
 import Logo from '../ui/Logo';
+import PageOutlet from './PageOutlet';
 import UserMenu from './UserMenu';
 
 const SIDEBAR_ITEMS = [
@@ -54,7 +55,7 @@ export default function OwnerLayout() {
               </NavLink>
             ))}
           </nav>
-          <Outlet />
+          <PageOutlet />
         </main>
       </div>
     </div>
