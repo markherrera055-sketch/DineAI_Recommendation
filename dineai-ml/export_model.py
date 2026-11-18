@@ -13,7 +13,7 @@ parameters are copied bit-for-bit (IEEE-754 float64) into a versioned, checksumm
         vocab.json      TF-IDF vocabularies (word 1-2 grams, char_wb 2-5 grams) -> feature index
         weights.bin     per feature: idf, then the LinearSVC weight of every (fold, class), float64 LE
         nlp.json        word lists used by clean_text / detect_language / EntityExtractor
-        selftest.json   ~600 messages with Python's exact outputs; the server refuses to activate
+        selftest.json   833 messages with Python's exact outputs; the server refuses to activate
                         a bundle whose PHP results differ
     exports/<version>/parity/golden_full.jsonl
                         every dataset + benchmark + edge-case message with Python's exact outputs

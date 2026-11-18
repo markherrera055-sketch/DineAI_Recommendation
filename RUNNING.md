@@ -1,25 +1,27 @@
-
 # Running DineAI locally (Windows + Laragon)
 
-DineAI is three separate applications that talk over local HTTP:
+DineAI is two applications that talk over local HTTP, plus the Python project that trains
+the chatbot's intent model:
 
 ```
 React (frontend, :5173) ──/api──▶ Laravel (backend, :8000) ──▶ MySQL (Laragon, :3306)
                                         │
-                                        └──POST /analyze──▶ Python AI service (dineai-ml, :8010)
+                                        └── trained intent model, run in PHP
+                                            (storage\app\intent-model, exported from dineai-ml)
 ```
 
 - **React** only talks to Laravel (through the Vite dev proxy).
 - **Laravel** owns authentication, the database, conversation memory, recommendations
-  and the wording of every reply. It calls the AI service for each chat message.
-- **Python AI service** loads the trained intent model once and returns the intent,
-  entities (budget, town, food, cuisine, dietary needs) and language of a message.
-  It is stateless and never touches the database.
+  and the wording of every reply. For each chat message it runs the trained intent model
+  itself and gets the intent, entities (budget, town, food, cuisine, dietary needs) and
+  language, exactly as scikit-learn would.
+- **dineai-ml (Python)** trains the model and exports it for Laravel. It is not needed
+  while the app runs.
 
-**Default since the PHP inference work: no Python at runtime.** With `DINEAI_AI_DRIVER=local`
-(the default) Laravel runs the same trained model itself, from a bundle exported by
-`dineai-ml/export_model.py` and installed with `php artisan dineai:model:install`
-(see "Trained model inside Laravel" below). The Python service is then only needed for
+**No Python at runtime by default.** With `DINEAI_AI_DRIVER=local` (the default) Laravel
+runs the trained model from a bundle exported by `dineai-ml/export_model.py` and installed
+with `php artisan dineai:model:install` (see "Trained model inside Laravel" below). The
+optional Python AI service (`dineai-ml/service`, :8010) is only used with
 `DINEAI_AI_DRIVER=service`.
 
 If the model (or, with the `service` driver, the AI service) is unavailable, the chatbot
@@ -51,7 +53,7 @@ On a server, upload only the `bundle` folder and run the same `install` command.
 ## One-time setup
 
 ```powershell
-# Python environment for the AI service
+# Python environment (training, export, and the optional AI service)
 cd C:\laragon\www\DineAI\dineai-ml
 python -m venv venv
 venv\Scripts\python -m pip install -r requirements.txt
@@ -66,6 +68,9 @@ In `backend\.env` (already set on this machine):
 
 ```
 DINEAI_AI_ENABLED=true
+DINEAI_AI_DRIVER=local        # "service" = ask the Python AI service instead
+
+# Only used with DINEAI_AI_DRIVER=service:
 DINEAI_AI_URL=http://127.0.0.1:8010
 DINEAI_AI_TOKEN=<any long random string; the AI service must get the same value>
 DINEAI_AI_TIMEOUT=3
@@ -79,24 +84,26 @@ Start **MySQL** in Laragon first, then from `C:\laragon\www\DineAI`:
 powershell -ExecutionPolicy Bypass -File .\start-dineai.ps1
 ```
 
-It opens one window per service, skips any service whose port is already in use, passes
-the token from `backend\.env` to the AI service, and waits for the model to load.
+It opens a window for Laravel and one for the frontend, skips any service whose port is
+already in use, and reports whether a verified model release is active. With
+`DINEAI_AI_DRIVER=service` it also starts the Python AI service (passing the token from
+`backend\.env`) and waits for the model to load.
 
-### Or start each service yourself (three terminals)
+### Or start each service yourself (two terminals)
 
 ```powershell
-# Terminal 1 - Python AI service
-cd C:\laragon\www\DineAI\dineai-ml
-$env:DINEAI_AI_TOKEN = "<value of DINEAI_AI_TOKEN in backend\.env>"
-venv\Scripts\python -m uvicorn service.app:app --host 127.0.0.1 --port 8010
-
-# Terminal 2 - Laravel API
+# Terminal 1 - Laravel API
 cd C:\laragon\www\DineAI\backend
 php artisan serve --host=127.0.0.1 --port=8000
 
-# Terminal 3 - React frontend
+# Terminal 2 - React frontend
 cd C:\laragon\www\DineAI\frontend
 npm run dev
+
+# Only with DINEAI_AI_DRIVER=service - Python AI service
+cd C:\laragon\www\DineAI\dineai-ml
+$env:DINEAI_AI_TOKEN = "<value of DINEAI_AI_TOKEN in backend\.env>"
+venv\Scripts\python -m uvicorn service.app:app --host 127.0.0.1 --port 8010
 ```
 
 Open http://localhost:5173, sign in as a customer and open **Assistant**.
@@ -104,10 +111,14 @@ Open http://localhost:5173, sign in as a customer and open **Assistant**.
 ## Checks
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8010/health        # AI service + model details
+cd C:\laragon\www\DineAI\backend
+php artisan dineai:model:status --verify   # active model release, checksums, self-test
+php artisan test                           # Laravel tests, incl. PHP/Python parity on every
+                                           # exported message (needs an export, else skipped)
+cd C:\laragon\www\DineAI\dineai-ml
+venv\Scripts\python -m unittest tests.test_service -v
 
-cd C:\laragon\www\DineAI\backend;  php artisan test   # Laravel tests (AI calls are faked)
-cd C:\laragon\www\DineAI\dineai-ml; venv\Scripts\python -m unittest tests.test_service -v
+Invoke-RestMethod http://127.0.0.1:8010/health   # only with DINEAI_AI_DRIVER=service
 ```
 
 `dineai-ml\tests\e2e_chatbot.py` runs the full React-API → Laravel → AI → MySQL
@@ -124,3 +135,25 @@ against a **copy** of the database (see its docstring), never against `dineai`.
   6 hours; chat history lives in the customer's own browser.
 - Performance tip: enable OPcache in Laragon's `php.ini`. Most of each reply's time is
   Laravel booting on `php artisan serve`, not the AI model (about 15 ms per message).
+
+## Production notes (shared hosting, e.g. Hostinger)
+
+- **No Python on the server.** Keep `DINEAI_AI_DRIVER=local`. Upload only
+  `dineai-ml\exports\<version>\bundle` (outside the web root) and run
+  `php artisan dineai:model:install <path to bundle>` over SSH. Releases live in
+  `storage/app/intent-model`; never upload `dineai-ml\models` (the `.joblib` files).
+- Point the domain's web root at `backend/public`, never at the project folder, so `.env`,
+  `storage` and the model cannot be downloaded.
+- PHP 8.3 with the `intl` and `mbstring` extensions (the model's text normalisation needs
+  them) and OPcache. No queue worker or cron job is needed: nothing is queued or scheduled.
+- `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=error`, https `APP_URL` and
+  `FRONTEND_URL`, and `SANCTUM_STATEFUL_DOMAINS` / `CORS_ALLOWED_ORIGINS` /
+  `SESSION_DOMAIN` for the real domain. Then `php artisan migrate --force` (never
+  `migrate:fresh`), `php artisan storage:link`, `php artisan config:cache`.
+- Build the frontend with `VITE_API_BASE_URL` set to the API's https origin (a build
+  without it calls `http://localhost:8000`), and serve `frontend\dist` with a fallback to
+  `index.html` for client-side routes. The site and API must share a domain (for example
+  `example.com` and `api.example.com`) for Sanctum's session cookies.
+- The Explore Map's road routing defaults to the public OSRM demo server, and the map
+  tiles to public tile servers. Both are fair-use only; set `VITE_ROUTING_URL` to an OSRM
+  server you control before real traffic.
