@@ -1,3 +1,4 @@
+
 # Running DineAI locally (Windows + Laragon)
 
 DineAI is three separate applications that talk over local HTTP:
@@ -15,8 +16,37 @@ React (frontend, :5173) ──/api──▶ Laravel (backend, :8000) ──▶ M
   entities (budget, town, food, cuisine, dietary needs) and language of a message.
   It is stateless and never touches the database.
 
-If the AI service is stopped, the chatbot keeps working with Laravel's rule-based
-interpreter (the reply metadata says `analyzer: "rules"` and the chat shows a notice).
+**Default since the PHP inference work: no Python at runtime.** With `DINEAI_AI_DRIVER=local`
+(the default) Laravel runs the same trained model itself, from a bundle exported by
+`dineai-ml/export_model.py` and installed with `php artisan dineai:model:install`
+(see "Trained model inside Laravel" below). The Python service is then only needed for
+`DINEAI_AI_DRIVER=service`.
+
+If the model (or, with the `service` driver, the AI service) is unavailable, the chatbot
+answers HTTP 503 with "The DineAI assistant is temporarily unavailable" and logs the cause.
+It does not fall back to rules. Only `DINEAI_AI_ENABLED=false` selects the rule-based
+interpreter (the reply metadata then says `analyzer: "rules"` and the chat shows a notice).
+
+## Trained model inside Laravel (PHP inference)
+
+```powershell
+# 1. Export the trained model (reads models\dineai_intent_model.joblib, never changes it).
+#    Refuses to finish unless the exported files reproduce scikit-learn on every message.
+cd C:\laragon\www\DineAI\dineai-ml
+venv\Scripts\python export_model.py            # --force to replace an existing export
+
+# 2. Install it: SHA-256 check + self-test against Python's outputs, then atomic activation.
+cd C:\laragon\www\DineAI\backend
+php artisan dineai:model:install ..\dineai-ml\exports\<version>\bundle
+
+php artisan dineai:model:status --verify       # active release, integrity, self-test
+php artisan dineai:model:activate <release>    # switch releases (re-verified first)
+php artisan dineai:model:rollback              # back to the previous release
+php artisan dineai:model:prune --keep=3        # delete old releases (active/previous kept)
+```
+
+Releases live in `backend\storage\app\intent-model` (not web-accessible, ignored by git).
+On a server, upload only the `bundle` folder and run the same `install` command.
 
 ## One-time setup
 

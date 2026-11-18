@@ -29,11 +29,19 @@ return [
     ],
 
     /*
-     * The DineAI intent/entity service (dineai-ml/service). When it is disabled or
-     * unreachable the chatbot falls back to the rule-based MessageInterpreter.
+     * The trained DineAI intent model.
+     *
+     * driver "local" (default): the model runs inside Laravel from an installed release
+     * (config/dineai.php intent_model, php artisan dineai:model:install). No Python needed.
+     * driver "service": the FastAPI service in dineai-ml/service (development/comparison).
+     *
+     * When enabled and the model is unavailable, the chatbot REFUSES to answer (HTTP 503,
+     * friendly message) instead of guessing with rules. enabled=false explicitly selects the
+     * rule-based interpreter (used by tests that don't involve the model).
      */
     'dineai_ai' => [
         'enabled' => (bool) env('DINEAI_AI_ENABLED', true),
+        'driver' => env('DINEAI_AI_DRIVER', 'local'),
         'url' => env('DINEAI_AI_URL', 'http://127.0.0.1:8010'),
         'token' => env('DINEAI_AI_TOKEN'),
         'timeout' => (float) env('DINEAI_AI_TIMEOUT', 3),

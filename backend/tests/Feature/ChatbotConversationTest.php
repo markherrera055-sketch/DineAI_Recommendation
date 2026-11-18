@@ -40,7 +40,7 @@ function analysis(string $intent, array $entities = [], array $signals = [], str
 
 function fakeAi(array $responses): void
 {
-    config(['services.dineai_ai.enabled' => true, 'services.dineai_ai.url' => 'http://ai.test', 'services.dineai_ai.token' => 'test-token']);
+    config(['services.dineai_ai.enabled' => true, 'services.dineai_ai.driver' => 'service', 'services.dineai_ai.url' => 'http://ai.test', 'services.dineai_ai.token' => 'test-token']);
     Http::fake(['ai.test/*' => function (Request $request) use ($responses) {
         $message = $request['message'];
 
@@ -169,21 +169,22 @@ test('unsupported places and impossible budgets are explained, not invented', fu
     expect($one->json('data.reply'))->toContain('Nothing fits up to ₱1');
 });
 
-test('when the AI service is down the rule-based interpreter answers instead', function () {
-    config(['services.dineai_ai.enabled' => true, 'services.dineai_ai.url' => 'http://ai.test']);
+test('when the AI service is down the chatbot refuses instead of guessing with rules', function () {
+    config(['services.dineai_ai.enabled' => true, 'services.dineai_ai.driver' => 'service', 'services.dineai_ai.url' => 'http://ai.test']);
     $calls = 0;
     Http::fake(function () use (&$calls) {
         $calls++;
         throw new ConnectionException('Connection refused');
     });
 
-    $response = chat('chicken under 150 in gloria')->assertOk();
-    expect($response->json('data.meta.analyzer'))->toBe('rules')
-        ->and(collect($response->json('data.recommendations'))->pluck('restaurant.name')->all())->toContain('Gloria Chicken House')
-        ->and(Cache::has('chatbot:ai-service-down'))->toBeTrue();
+    chat('chicken under 150 in gloria')
+        ->assertServiceUnavailable()
+        ->assertHeader('Retry-After', '60')
+        ->assertExactJson(['message' => 'The DineAI assistant is temporarily unavailable. Please try again in a few minutes.', 'code' => 'assistant_unavailable']);
+    expect(Cache::has('chatbot:ai-service-down'))->toBeTrue();
 
-    // While marked down, the service is not called again.
-    chat('hello')->assertOk();
+    // While marked down, the service is not called again and nothing is answered by rules.
+    chat('hello')->assertServiceUnavailable();
     expect($calls)->toBe(1);
 });
 

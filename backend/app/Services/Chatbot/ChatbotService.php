@@ -47,7 +47,7 @@ class ChatbotService
         private PreferenceRetriever $preferences,
         private RecommendationEngine $engine,
         private RecommendationRecorder $recorder,
-        private AiClient $ai,
+        private IntentAnalyzer $ai,
         private RestaurantAnswers $answers,
     ) {}
 
