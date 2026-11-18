@@ -1,6 +1,14 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext';
-import { homePathFor, ROLE_LABELS } from '../lib/roles';
+import {
+  ACCOUNT_STATUS_PATH,
+  homePathFor,
+  homePathForUser,
+  isApproved,
+  needsPersonalization,
+  PERSONALIZATION_PATH,
+  ROLE_LABELS,
+} from '../lib/roles';
 import Button from '../components/ui/Button';
 import Logo from '../components/ui/Logo';
 import { FullPageLoader } from '../components/ui/PageStates';
@@ -26,12 +34,47 @@ export function RequireRole({ role }) {
   return <Outlet />;
 }
 
+/** Any signed-in user, whatever their role or account status. */
+export function RequireUser() {
+  const { user, isLoading } = useAuth();
+  const location = useLocation();
+
+  if (isLoading) return <FullPageLoader />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.hash }} />;
+
+  return <Outlet />;
+}
+
+/**
+ * Pending, rejected and suspended accounts are sent to their status page.
+ * Must be nested inside <RequireRole>. Laravel's `approved` middleware enforces the same rule.
+ */
+export function RequireApproved() {
+  const { user } = useAuth();
+
+  if (!isApproved(user)) return <Navigate to={ACCOUNT_STATUS_PATH} replace />;
+
+  return <Outlet />;
+}
+
+/**
+ * Customers who haven't finished food preference onboarding are sent there first.
+ * Must be nested inside <RequireRole>, so a user is always present.
+ */
+export function RequirePreferences() {
+  const { user } = useAuth();
+
+  if (needsPersonalization(user)) return <Navigate to={PERSONALIZATION_PATH} replace />;
+
+  return <Outlet />;
+}
+
 /** Login and registration are only for signed-out visitors. */
 export function GuestOnly() {
   const { user, isLoading } = useAuth();
 
   if (isLoading) return <FullPageLoader />;
-  if (user) return <Navigate to={homePathFor(user.role)} replace />;
+  if (user) return <Navigate to={homePathForUser(user)} replace />;
 
   return <Outlet />;
 }

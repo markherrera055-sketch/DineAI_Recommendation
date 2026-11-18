@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
-import { shortName } from '../../lib/roles';
+import { PERSONALIZATION_PATH, ROLES, shortName } from '../../lib/roles';
 import { cn } from '../../lib/cn';
-import { ChevronDownIcon, LogOutIcon } from '../ui/Icons';
+import { ChevronDownIcon, GearIcon, LogOutIcon } from '../ui/Icons';
 
 export function Avatar({ name }) {
   return (
@@ -75,6 +75,39 @@ export default function UserMenu({ className }) {
             <p className="truncate text-[13px] text-muted">{user.email}</p>
             <span className="mt-2 inline-flex rounded-full bg-mint px-2 py-0.5 text-[11px] font-semibold text-forest">{user.role_label}</span>
           </div>
+          {user.role === ROLES.customer && (
+            <Link
+              to={PERSONALIZATION_PATH}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-canvas"
+            >
+              <GearIcon size={16} className="text-forest" />
+              Food preferences
+            </Link>
+          )}
+          {(user.role === ROLES.customer || user.role === ROLES.restaurantOwner) && user.status === 'approved' && (
+            <Link
+              to={user.role === ROLES.customer ? '/account' : '/owner/account'}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-canvas"
+            >
+              <GearIcon size={16} className="text-forest" />
+              Account settings
+            </Link>
+          )}
+          {user.role === ROLES.admin && (
+            <Link
+              to="/admin/account"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-canvas"
+            >
+              <GearIcon size={16} className="text-forest" />
+              Account settings
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

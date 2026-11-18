@@ -1,4 +1,7 @@
+/* Leaflet styles get their own layer so Tailwind utilities still win inside map popups. */
+@layer theme, base, leaflet, components, utilities;
 @import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css' layer(leaflet);
 
 /* DineAI design tokens — sampled from the reference mockups. */
 @theme {
@@ -19,6 +22,16 @@
   --color-line: #dfe7de;
   --color-danger: #b42318;
   --color-danger-soft: #fef3f2;
+
+  /* Customer GPS location on the maps. */
+  --color-gps: #2563eb;
+  --color-gps-deep: #1d4ed8;
+  --color-gps-soft: #eff6ff;
+
+  /* Road route on the Explore Map (ROUTE_STYLE in DistrictLeafletMap.jsx). The deeper shade keeps
+     white text on the distance label readable. */
+  --color-route: #e53935;
+  --color-route-deep: #c62828;
 }
 
 @layer base {
@@ -40,138 +53,379 @@
   }
 }
 
-/*
- * Sliding login / register card (pages/auth/AuthPage.jsx). `data-mode` on the card drives every
- * slide. Both form panels share one grid cell, so they always have identical dimensions and the
- * card itself never moves; only its insides slide.
- *   Phones:        one column; the hidden form waits off-card to the side and slides in.
- *   Tablet and up: forms on one half, a green overlay on the other; switching slides the overlay
- *                  across while the forms slide the opposite way beneath it.
- */
+/* Explore Map: municipality labels, restaurant pins and popups. */
 @layer components {
-  .auth-card {
-    --auth-duration: 600ms;
-    --auth-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  .leaflet-container {
+    font-family: inherit;
+  }
 
+  .dineai-muni-label span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--color-forest);
+    text-shadow:
+      0 0 3px #fff,
+      0 0 3px #fff,
+      0 0 6px #fff;
+  }
+
+  .dineai-muni-label--active span {
+    font-size: 14px;
+    color: var(--color-forest-deep);
+  }
+
+  .dineai-pin svg {
+    display: block;
+    filter: drop-shadow(0 2px 3px rgb(31 43 37 / 0.35));
+  }
+
+  .dineai-pin--default .dineai-pin__body {
+    fill: var(--color-forest);
+  }
+
+  .dineai-pin--selected .dineai-pin__body {
+    fill: var(--color-tangerine);
+  }
+
+  .dineai-popup .leaflet-popup-content-wrapper {
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgb(31 43 37 / 0.18);
+  }
+
+  .dineai-popup .leaflet-popup-content {
+    margin: 14px 16px;
+    font-size: inherit;
+    line-height: 1.4;
+  }
+
+  /* Leaflet adds paragraph margins inside popups; spacing here comes from utilities instead. */
+  .dineai-popup .leaflet-popup-content p {
+    margin: 0;
+  }
+
+  /* Softer street map so pins, the customer's dot and the distance line stand out. */
+  .dineai-tiles-soft {
+    filter: saturate(0.55) brightness(1.04) contrast(0.95);
+  }
+
+  /* The customer's GPS position: blue dot with a pulsing halo. */
+  .dineai-me {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    max-width: 440px;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid var(--color-line);
-    border-radius: 20px;
-    box-shadow:
-      0 24px 48px -28px rgb(31 43 37 / 0.3),
-      0 2px 6px rgb(31 43 37 / 0.04);
   }
 
-  .auth-panel {
-    grid-area: 1 / 1;
-    display: flex;
-    align-items: center;
-    padding: 32px 24px;
-    background: #fff;
-    transition:
-      transform var(--auth-duration) var(--auth-ease),
-      opacity var(--auth-duration) var(--auth-ease);
+  .dineai-me__dot,
+  .dineai-me__pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
   }
 
-  .auth-card[data-mode='login'] .auth-panel--register {
-    transform: translateX(100%);
-    opacity: 0;
+  .dineai-me__dot {
+    inset: 3px;
+    background: var(--color-gps);
+    border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgb(31 43 37 / 0.45);
   }
 
-  .auth-card[data-mode='register'] .auth-panel--login {
-    transform: translateX(-100%);
-    opacity: 0;
+  .dineai-me__pulse {
+    background: var(--color-gps);
+    opacity: 0.35;
+    animation: dineai-pulse 2s ease-out infinite;
   }
 
-  .auth-overlay-wrap {
+  @keyframes dineai-pulse {
+    from {
+      transform: scale(0.8);
+      opacity: 0.45;
+    }
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dineai-me__pulse {
+      animation: none;
+      transform: scale(1.6);
+      opacity: 0.2;
+    }
+  }
+
+  /* Distance label at the middle of the customer-to-restaurant line. */
+  .leaflet-tooltip.dineai-distance-label {
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    background: var(--color-route-deep);
+    border: 1.5px solid #fff;
+    border-radius: 9999px;
+    box-shadow: 0 1px 3px rgb(31 43 37 / 0.2);
+  }
+
+  .leaflet-tooltip.dineai-distance-label::before {
     display: none;
   }
 
+  .leaflet-tooltip.dineai-map-tooltip {
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-ink);
+    border-color: var(--color-line);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(31 43 37 / 0.15);
+  }
+
+  /* Cleaner Leaflet zoom buttons that match the other map controls. */
+  .leaflet-touch .leaflet-bar {
+    border: 0;
+    border-radius: 10px;
+    box-shadow:
+      0 4px 6px -1px rgb(31 43 37 / 0.1),
+      0 0 0 1px var(--color-line);
+  }
+
+  .leaflet-touch .leaflet-bar a {
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    color: var(--color-forest);
+  }
+
+  .leaflet-touch .leaflet-bar a:first-child {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+
+  .leaflet-touch .leaflet-bar a:last-child {
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+
+  .leaflet-container .leaflet-control-attribution {
+    font-size: 10px;
+  }
+}
+
+/* Login lockout card: entrance, padlock nudge, soft halo and a moving sheen on the progress bar. */
+@layer components {
+  .lockout-card {
+    animation: lockout-enter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .lockout-padlock {
+    animation: lockout-nudge 700ms ease-in-out 250ms both;
+  }
+
+  .lockout-halo {
+    animation: lockout-halo 2.4s ease-out infinite;
+  }
+
+  .lockout-sheen {
+    background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.45) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: lockout-sheen 2.2s linear infinite;
+  }
+
+  @keyframes lockout-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes lockout-nudge {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    20% {
+      transform: rotate(-12deg);
+    }
+    40% {
+      transform: rotate(10deg);
+    }
+    60% {
+      transform: rotate(-6deg);
+    }
+    80% {
+      transform: rotate(3deg);
+    }
+  }
+
+  @keyframes lockout-halo {
+    from {
+      transform: scale(0.9);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(1.55);
+      opacity: 0;
+    }
+  }
+
+  @keyframes lockout-sheen {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lockout-card,
+    .lockout-padlock,
+    .lockout-halo,
+    .lockout-sheen {
+      animation: none;
+    }
+
+    .lockout-halo {
+      opacity: 0.25;
+      transform: scale(1.2);
+    }
+  }
+}
+
+/*
+ * Sliding Login/Register card (pages/auth/AuthPage.jsx).
+ * Both forms sit side by side in .auth-track, so they always share one height.
+ * Narrow screens: the track slides one form width. Wide screens (56rem+): the card splits
+ * in half; the form window slides right while the green overlay slides left over it, so
+ * each form appears to stay in place while the panel sweeps across. The card never moves.
+ */
+@layer components {
+  .auth-slider {
+    --auth-slide-duration: 650ms;
+    --auth-slide-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .auth-forms {
+    position: relative;
+    overflow: hidden;
+    transition: transform var(--auth-slide-duration) var(--auth-slide-ease);
+    will-change: transform;
+  }
+
+  .auth-track {
+    display: flex;
+    width: 200%;
+    transition: transform var(--auth-slide-duration) var(--auth-slide-ease);
+    will-change: transform;
+  }
+
+  .auth-slider[data-mode='register'] .auth-track {
+    transform: translateX(-50%);
+  }
+
+  .auth-panel {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    width: 50%;
+    padding: 2rem 1.5rem;
+    transition: opacity calc(var(--auth-slide-duration) * 0.8) var(--auth-slide-ease);
+  }
+
+  .auth-panel[inert] {
+    opacity: 0;
+  }
+
+  .auth-overlay {
+    display: none;
+  }
+
+  .auth-submit {
+    transition:
+      background-color 150ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+
   .auth-submit:not(:disabled):hover {
-    box-shadow: 0 8px 18px -8px rgb(25 95 73 / 0.55);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -10px rgb(25 95 73 / 0.6);
   }
 
   .auth-overlay-button {
     transition:
-      background-color 150ms ease,
-      transform 150ms ease,
-      box-shadow 150ms ease;
+      background-color 200ms ease,
+      color 200ms ease,
+      transform 200ms ease;
   }
 
   .auth-overlay-button:hover {
+    background-color: #fff;
+    color: var(--color-forest);
     transform: translateY(-1px);
-    box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.45);
   }
 
-  @media (min-width: 768px) {
-    .auth-card {
-      max-width: 880px;
-      min-height: 560px;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
+  @media (min-width: 40rem) {
     .auth-panel {
-      padding: 40px 36px;
+      padding: 2.5rem;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .auth-switch-prompt {
+      display: none;
     }
 
-    /* Both forms start on the left half; register sits underneath, invisible. */
-    .auth-card[data-mode='login'] .auth-panel--login {
-      z-index: 2;
+    .auth-forms {
+      width: 50%;
     }
 
-    .auth-card[data-mode='login'] .auth-panel--register {
-      transform: translateX(0);
-      opacity: 0;
-    }
-
-    /* Register mode: both forms move to the right half, and register fades in on top. */
-    .auth-card[data-mode='register'] .auth-panel--login {
+    .auth-slider[data-mode='register'] .auth-forms {
       transform: translateX(100%);
-      opacity: 0;
     }
 
-    .auth-card[data-mode='register'] .auth-panel--register {
-      z-index: 2;
-      transform: translateX(100%);
-      opacity: 1;
-    }
-
-    /* The overlay window covers the right half, then slides to the left half. */
-    .auth-overlay-wrap {
-      display: block;
+    .auth-overlay {
       position: absolute;
       inset-block: 0;
       left: 50%;
       z-index: 10;
+      display: block;
       width: 50%;
       overflow: hidden;
-      transition: transform var(--auth-duration) var(--auth-ease);
+      transition: transform var(--auth-slide-duration) var(--auth-slide-ease);
+      will-change: transform;
     }
 
-    .auth-card[data-mode='register'] .auth-overlay-wrap {
+    .auth-slider[data-mode='register'] .auth-overlay {
       transform: translateX(-100%);
     }
 
-    /* Spans the whole card and counter-slides, so its background stays still while the window moves. */
-    .auth-overlay {
+    .auth-overlay-inner {
       position: relative;
       left: -100%;
       width: 200%;
       height: 100%;
       color: #fff;
       background:
-        radial-gradient(circle at 18% 12%, rgb(200 229 138 / 0.2), transparent 42%),
-        radial-gradient(circle at 85% 92%, rgb(245 139 67 / 0.18), transparent 38%),
+        radial-gradient(circle at 18% 12%, rgb(200 229 138 / 0.16), transparent 42%),
+        radial-gradient(circle at 85% 90%, rgb(245 139 67 / 0.16), transparent 45%),
         var(--color-forest);
-      transition: transform var(--auth-duration) var(--auth-ease);
+      transition: transform var(--auth-slide-duration) var(--auth-slide-ease);
+      will-change: transform;
     }
 
-    .auth-card[data-mode='register'] .auth-overlay {
+    .auth-slider[data-mode='register'] .auth-overlay-inner {
       transform: translateX(50%);
     }
 
@@ -184,39 +438,42 @@
       justify-content: center;
       width: 50%;
       height: 100%;
-      padding: 40px 36px;
+      padding: 2.5rem 3rem;
       text-align: center;
       transition:
-        transform var(--auth-duration) var(--auth-ease),
-        opacity var(--auth-duration) var(--auth-ease);
+        transform var(--auth-slide-duration) var(--auth-slide-ease),
+        opacity var(--auth-slide-duration) var(--auth-slide-ease);
     }
 
+    /* Shown on the left while Register is open. */
     .auth-overlay-panel--welcome {
       left: 0;
-      transform: translateX(-20%);
       opacity: 0;
+      transform: translateX(-20%);
     }
 
+    .auth-slider[data-mode='register'] .auth-overlay-panel--welcome {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Shown on the right while Login is open. */
     .auth-overlay-panel--join {
       right: 0;
     }
 
-    .auth-card[data-mode='register'] .auth-overlay-panel--welcome {
-      transform: translateX(0);
-      opacity: 1;
-    }
-
-    .auth-card[data-mode='register'] .auth-overlay-panel--join {
-      transform: translateX(20%);
+    .auth-slider[data-mode='register'] .auth-overlay-panel--join {
       opacity: 0;
+      transform: translateX(20%);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .auth-card {
-      --auth-duration: 1ms;
+    .auth-slider {
+      --auth-slide-duration: 1ms;
     }
 
+    .auth-submit:not(:disabled):hover,
     .auth-overlay-button:hover {
       transform: none;
     }

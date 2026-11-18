@@ -1,0 +1,148 @@
+===== DINEAI MODEL EVALUATION =====
+
+===== OVERALL ACCURACY =====
+Accuracy: 99.40%
+
+===== CLASSIFICATION REPORT =====
+                     precision    recall  f1-score   support
+
+     budget_inquiry       1.00      0.99      0.99       144
+      food_category       0.99      1.00      0.99       144
+food_recommendation       1.00      1.00      1.00       144
+            goodbye       0.97      1.00      0.99       144
+           greeting       1.00      0.97      0.99       144
+restaurant_location       1.00      1.00      1.00       144
+             thanks       1.00      1.00      1.00       144
+
+           accuracy                           0.99      1008
+          macro avg       0.99      0.99      0.99      1008
+       weighted avg       0.99      0.99      0.99      1008
+
+
+===== CONFUSION MATRIX =====
+Rows = Actual intent
+Columns = Predicted intent
+                     budget_inquiry  ...  thanks
+budget_inquiry                  142  ...       0
+food_category                     0  ...       0
+food_recommendation               0  ...       0
+goodbye                           0  ...       0
+greeting                          0  ...       0
+restaurant_location               0  ...       0
+thanks                            0  ...     144
+
+[7 rows x 7 columns]
+
+===== LANGUAGE EVALUATION =====
+
+English Accuracy: 99.21%
+Records: 504
+                     precision    recall  f1-score   support
+
+     budget_inquiry       1.00      0.97      0.99        72
+      food_category       0.97      1.00      0.99        72
+food_recommendation       1.00      1.00      1.00        72
+            goodbye       0.97      1.00      0.99        72
+           greeting       1.00      0.97      0.99        72
+restaurant_location       1.00      1.00      1.00        72
+             thanks       1.00      1.00      1.00        72
+
+           accuracy                           0.99       504
+          macro avg       0.99      0.99      0.99       504
+       weighted avg       0.99      0.99      0.99       504
+
+
+Tagalog Accuracy: 99.60%
+Records: 504
+                     precision    recall  f1-score   support
+
+     budget_inquiry       1.00      1.00      1.00        72
+      food_category       1.00      1.00      1.00        72
+food_recommendation       1.00      1.00      1.00        72
+            goodbye       0.97      1.00      0.99        72
+           greeting       1.00      0.97      0.99        72
+restaurant_location       1.00      1.00      1.00        72
+             thanks       1.00      1.00      1.00        72
+
+           accuracy                           1.00       504
+          macro avg       1.00      1.00      1.00       504
+       weighted avg       1.00      1.00      1.00       504
+
+
+===== UNSEEN MESSAGE TESTING =====
+
+Message: Good morning, DineAI!
+Expected: greeting
+Predicted: greeting
+Result: PASS
+
+Message: Hello po, nandiyan ka ba?
+Expected: greeting
+Predicted: greeting
+Result: PASS
+
+Message: Can you suggest something delicious?
+Expected: food_recommendation
+Predicted: food_recommendation
+Result: PASS
+
+Message: Ano kaya ang masarap kainin ngayon?
+Expected: food_recommendation
+Predicted: food_recommendation
+Result: PASS
+
+Message: Do you have seafood dishes?
+Expected: food_category
+Predicted: food_category
+Result: PASS
+
+Message: May mga gulay na pagkain ba kayo?
+Expected: food_category
+Predicted: food_category
+Result: PASS
+
+Message: Can I eat with only 150 pesos?
+Expected: budget_inquiry
+Predicted: budget_inquiry
+Result: PASS
+
+Message: Magkano ang pwede kong pagkasyahin sa 200 pesos?
+Expected: budget_inquiry
+Predicted: budget_inquiry
+Result: PASS
+
+Message: Where can I find a restaurant in Calapan?
+Expected: restaurant_location
+Predicted: restaurant_location
+Result: PASS
+
+Message: Saan banda ang kainan ninyo?
+Expected: restaurant_location
+Predicted: restaurant_location
+Result: PASS
+
+Message: I appreciate your help!
+Expected: thanks
+Predicted: thanks
+Result: PASS
+
+Message: Maraming salamat sa tulong mo!
+Expected: thanks
+Predicted: thanks
+Result: PASS
+
+Message: Talk to you later!
+Expected: goodbye
+Predicted: goodbye
+Result: PASS
+
+Message: Sige, hanggang sa muli!
+Expected: goodbye
+Predicted: goodbye
+Result: PASS
+
+===== UNSEEN TEST SUMMARY =====
+Correct: 14/14
+Accuracy: 100.00%
+
+===== EVALUATION COMPLETE =====

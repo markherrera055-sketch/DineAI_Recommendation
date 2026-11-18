@@ -1,0 +1,3 @@
+text,intent,mismatch
+sapat na ba ang dalaawang daang piso para sa tatlong tao bago ang shift ko,budget_inquiry,max_price: gold=[200.0] pred=[]
+Mahilig ako sa maanghang kaya kailangan ko ng pagkaing hindi maanghang sa sweldo,dietary_preference,"dietary: gold=['not_spicy', 'spicy'] pred=['not_spicy']"

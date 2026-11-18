@@ -3,21 +3,22 @@
 namespace App\Enums;
 
 /**
- * Account roles that can be chosen during public registration.
- *
- * Administrator access is intentionally not represented here so it can
- * never be self-assigned through the registration form.
+ * Account roles. The role is always set by the server: customers and restaurant
+ * owners each have their own registration endpoint, and administrators are only
+ * created by the AdminSeeder, never through a public request.
  */
 enum UserRole: string
 {
     case Customer = 'customer';
-    case RestaurantStaff = 'restaurant_staff';
+    case RestaurantOwner = 'restaurant_owner';
+    case Admin = 'admin';
 
     public function label(): string
     {
         return match ($this) {
             self::Customer => 'Customer',
-            self::RestaurantStaff => 'Restaurant Owner/Staff',
+            self::RestaurantOwner => 'Restaurant Owner',
+            self::Admin => 'System Administrator',
         };
     }
 }
