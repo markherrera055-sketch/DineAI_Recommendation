@@ -126,6 +126,47 @@ test('follow-up questions use the restaurants that were just shown', function ()
     expect($where->json('data.reply'))->toContain('Gloria Grill')->toContain('National Highway, Gloria');
 });
 
+test('a dish or restaurant named after a search is answered for itself, not for the previous results', function () {
+    fakeAi([
+        'Chicken in Gloria' => analysis('location_based_recommendation', ['municipality' => 'gloria', 'food_categories' => ['chicken']]),
+        'magkano ang sisig sa Bansud?' => analysis('price_inquiry', ['municipality' => 'bansud', 'dishes' => ['sisig']], language: 'Tagalog'),
+        'May chicken ba sa Bansud Diner?' => analysis('food_category', ['food_categories' => ['chicken']], language: 'Tagalog'),
+        'magkano ang chicken adobo doon?' => analysis('price_inquiry', ['dishes' => ['adobo']], ['references_previous' => true], language: 'Tagalog'),
+    ]);
+
+    chat('Chicken in Gloria')->assertOk();
+
+    // A dish nobody serves, in another town: not the price range of the restaurant shown last.
+    $sisig = chat('magkano ang sisig sa Bansud?')->assertOk();
+    expect($sisig->json('data.reply'))->toContain('sisig')
+        ->not->toContain('Gloria Chicken House')
+        ->not->toContain('Gloria Grill');
+
+    // A named restaurant in another town: its own menu, not a search of Gloria under ₱150.
+    $diner = chat('May chicken ba sa Bansud Diner?')->assertOk();
+    expect($diner->json('data.reply'))->toContain('Bansud Diner')->toContain('Fried Chicken')
+        ->and($diner->json('data.restaurant.id'))->toBe($this->bansud->id);
+
+    // A dish that is listed is still priced from the live menu.
+    $adobo = chat('magkano ang chicken adobo doon?')->assertOk();
+    expect($adobo->json('data.reply'))->toContain('Chicken Adobo')->toContain('₱50');
+});
+
+test('a single price is stated once, not as a range from a price to itself', function () {
+    fakeAi([
+        'How much at Gloria Chicken House?' => analysis('price_inquiry'),
+        'Tell me about Gloria Chicken House' => analysis('restaurant_information'),
+        'magkano sa Gloria Chicken House?' => analysis('price_inquiry', language: 'Tagalog'),
+    ]);
+
+    expect(chat('How much at Gloria Chicken House?')->assertOk()->json('data.reply'))
+        ->toContain('Chicken Adobo')->toContain('₱50')->not->toContain('₱50 to ₱50');
+    expect(chat('magkano sa Gloria Chicken House?')->assertOk()->json('data.reply'))
+        ->toContain('₱50')->not->toContain('₱50 hanggang ₱50');
+    expect(chat('Tell me about Gloria Chicken House')->assertOk()->json('data.reply'))
+        ->toContain('₱50')->not->toContain('₱50–₱50');
+});
+
 test('general food questions are answered without touching the active search', function () {
     fakeAi([
         'Restaurants in Gloria' => analysis('location_based_recommendation', ['municipality' => 'gloria']),
