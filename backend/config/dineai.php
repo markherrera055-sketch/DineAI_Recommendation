@@ -35,4 +35,27 @@ return [
         'check_compromised' => (bool) env('PASSWORD_CHECK_COMPROMISED', true),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Trained Intent Model (PHP inference)
+    |--------------------------------------------------------------------------
+    |
+    | The chatbot's trained classifier, exported by dineai-ml/export_model.py and installed
+    | with `php artisan dineai:model:install <bundle>`. Releases live here, OUTSIDE the
+    | public directory (the store refuses to use a publicly served path).
+    |
+    | pinned_manifest_sha256: optional. When set, only the release whose manifest.json has
+    | this SHA-256 may be installed, activated or used.
+    | verify_ttl: seconds between full SHA-256 re-checks of the active files (a change of
+    | size or modification time always triggers one).
+    |
+    */
+
+    'intent_model' => [
+        'path' => env('DINEAI_MODEL_PATH', storage_path('app/intent-model')),
+        'pinned_manifest_sha256' => env('DINEAI_MODEL_MANIFEST_SHA256'),
+        'verify_ttl' => (int) env('DINEAI_MODEL_VERIFY_TTL', 21600),
+        'log_channel' => env('DINEAI_MODEL_LOG_CHANNEL'),
+    ],
+
 ];

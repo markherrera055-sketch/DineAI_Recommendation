@@ -47,7 +47,7 @@ class ChatbotService
         private PreferenceRetriever $preferences,
         private RecommendationEngine $engine,
         private RecommendationRecorder $recorder,
-        private AiClient $ai,
+        private IntentAnalyzer $ai,
         private RestaurantAnswers $answers,
     ) {}
 
@@ -147,13 +147,20 @@ class ChatbotService
         }
 
         if ($query->intent === ChatQuery::INTENT_UNKNOWN) {
-            return match (true) {
+            $query = match (true) {
                 $query->hasCriteria() => $query->withIntent($query->municipality !== null ? ChatQuery::INTENT_LOCATION : ChatQuery::INTENT_RESTAURANT_SEARCH),
                 $query->restaurants->isNotEmpty() => $query->withIntent(ChatQuery::INTENT_RESTAURANT_INFO),
                 $query->referencesPrevious && $context->resultIds !== [] => $query->withIntent(ChatQuery::INTENT_FOLLOW_UP),
                 $query->mentionedDishes !== [] => $query->withIntent(ChatQuery::INTENT_FOOD_INFO),
                 default => $query,
             };
+        }
+
+        // "May chicken ba sa Bansud Diner?" asks about that restaurant's menu. As a search it
+        // would ignore the name, or inherit the previous search's town and budget.
+        if ($query->isSearch() && $query->restaurants->isNotEmpty() && $query->municipality === null
+            && ! $query->nearMe && ! $query->comparative) {
+            return $query->withIntent(ChatQuery::INTENT_MENU);
         }
 
         return $query;
@@ -615,7 +622,7 @@ class ChatbotService
 
         return match ($kind) {
             'location' => $this->answers->location($restaurant, $writer),
-            'menu' => $this->answers->menu($restaurant, $query->maxPrice ?? null, $query->budgetLabel, $writer),
+            'menu' => $this->answers->menu($restaurant, $query->maxPrice ?? null, $query->budgetLabel, $writer, $query->categoryIds),
             default => $this->answers->information($restaurant, $message, $writer),
         };
     }
@@ -631,11 +638,14 @@ class ChatbotService
 
             return $this->answers->dishPrices($query, $scope, $writer);
         }
+        // "Magkano ang sisig sa Bansud?" names a dish but no restaurant: price that dish, not
+        // the restaurant the conversation last showed.
+        if ($query->mentionedDishes !== [] && $query->restaurants->isEmpty()) {
+            return $this->answers->dishPrices($query, $query->referencesPrevious ? $context->resultIds : [], $writer);
+        }
         $restaurant = $this->target($query, $context);
         if ($restaurant === null) {
-            return $query->mentionedDishes !== []
-                ? $this->answers->dishPrices($query, [], $writer)
-                : ['reply' => $writer->say('need_restaurant')];
+            return ['reply' => $writer->say('need_restaurant')];
         }
         $context->focusId = $restaurant->id;
 

@@ -1,0 +1,21 @@
+# Apache (e.g. Hostinger) rules for the built React app in frontend/dist.
+# Vite copies this file into dist on every build.
+<IfModule mod_rewrite.c>
+    Options -MultiViews -Indexes
+    RewriteEngine On
+
+    # Serve real files and folders (assets, favicon, robots.txt) as they are.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Every other path (/explore, /restaurants/12, ...) is a client-side route.
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # index.html must stay fresh so a new deployment is picked up straight away.
+    <Files "index.html">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>

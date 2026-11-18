@@ -9,3 +9,6 @@ models/*.joblib
 
 # Baseline backups and the held-out evaluation model are regenerated or local-only too
 models/**/*.joblib
+
+# PHP inference bundles from export_model.py (rebuild: python export_model.py)
+exports/

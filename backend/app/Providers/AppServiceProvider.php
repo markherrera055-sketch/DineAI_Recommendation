@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Rules\NotCommonPassword;
+use App\Services\Chatbot\AiClient;
+use App\Services\Chatbot\IntentAnalyzer;
+use App\Services\Chatbot\LocalModelAnalyzer;
+use App\Services\IntentModel\ModelStore;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -31,6 +35,12 @@ class AppServiceProvider extends ServiceProvider
             $app[HttpFactory::class],
             self::PWNED_TIMEOUT_SECONDS,
         ));
+
+        // The trained intent model: inside Laravel ("local", the default) or the FastAPI service.
+        $this->app->bind(ModelStore::class, fn () => ModelStore::fromConfig());
+        $this->app->bind(IntentAnalyzer::class, fn ($app) => config('services.dineai_ai.driver') === 'service'
+            ? $app->make(AiClient::class)
+            : $app->make(LocalModelAnalyzer::class));
     }
 
     /**

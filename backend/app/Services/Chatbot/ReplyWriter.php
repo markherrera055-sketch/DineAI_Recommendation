@@ -277,6 +277,14 @@ final class ReplyWriter
     }
 
     /**
+     * "₱50–₱120", or just "₱50" when every price is the same.
+     */
+    public static function priceSpan(float|string $min, float|string $max): string
+    {
+        return (float) $min === (float) $max ? self::price($min) : self::price($min).'–'.self::price($max);
+    }
+
+    /**
      * Language guess for the rule-based fallback (the AI service normally decides).
      */
     public static function detectLanguage(string $text): string

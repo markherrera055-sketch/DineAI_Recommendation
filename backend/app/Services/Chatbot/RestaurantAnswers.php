@@ -88,7 +88,7 @@ class RestaurantAnswers
             "{$restaurant->name} — {$restaurant->municipality->label()}".($restaurant->cuisine ? ", {$restaurant->cuisine}" : ''),
             $restaurant->address ? "Address: {$restaurant->address}" : null,
             $rating['average'] === null ? 'Not rated yet' : "Rating: {$rating['average']}★ from {$rating['count']} ".($rating['count'] === 1 ? 'review' : 'reviews'),
-            $dishes->isEmpty() ? 'No available dishes listed yet' : 'Dishes: '.ReplyWriter::price($dishes->min('price')).'–'.ReplyWriter::price($dishes->max('price')).' ('.$dishes->count().' available)',
+            $dishes->isEmpty() ? 'No available dishes listed yet' : 'Dishes: '.ReplyWriter::priceSpan($dishes->min('price'), $dishes->max('price')).' ('.$dishes->count().' available)',
             $dishes->isEmpty() ? null : 'Try: '.$dishes->take(3)->map(fn (MenuItem $dish) => "{$dish->name} (".ReplyWriter::price($dish->price).')')->implode(', '),
             match ($open) {
                 true => 'Open right now',
@@ -126,14 +126,20 @@ class RestaurantAnswers
     }
 
     /**
+     * @param  list<int>  $categoryIds  food categories the customer asked about, if any
      * @return array<string, mixed>
      */
-    public function menu(Restaurant $restaurant, ?float $maxPrice, ?string $budgetLabel, ReplyWriter $writer): array
+    public function menu(Restaurant $restaurant, ?float $maxPrice, ?string $budgetLabel, ReplyWriter $writer, array $categoryIds = []): array
     {
         $dishes = $restaurant->menuItems()->available()
             ->when($maxPrice !== null, fn ($items) => $items->where('price', '<=', $maxPrice))
             ->orderBy('price')
             ->get();
+        // "May chicken ba sa …?": list the matching dishes when there are any, else the menu.
+        $matching = $dishes->filter(fn (MenuItem $dish) => in_array($dish->food_category_id, $categoryIds, true));
+        if ($matching->isNotEmpty()) {
+            $dishes = $matching->values();
+        }
 
         if ($dishes->isEmpty()) {
             return $this->about($restaurant, $maxPrice !== null
@@ -161,10 +167,17 @@ class RestaurantAnswers
             return $this->about($restaurant, "{$restaurant->name} hasn't listed any available dishes on DineAI yet.", $writer);
         }
         $cheapest = $dishes->first();
+        $min = ReplyWriter::price($dishes->min('price'));
+        $max = ReplyWriter::price($dishes->max('price'));
+        $only = $dishes->count() === 1;
 
-        return $this->about($restaurant, match ($writer->lang()) {
-            'tl' => "Sa {$restaurant->name}, ".ReplyWriter::price($dishes->min('price')).' hanggang '.ReplyWriter::price($dishes->max('price'))." ang presyo ng ulam. Pinakamura ang {$cheapest->name} sa ".ReplyWriter::price($cheapest->price).'.',
-            default => "Dishes at {$restaurant->name} range from ".ReplyWriter::price($dishes->min('price')).' to '.ReplyWriter::price($dishes->max('price')).". The cheapest is {$cheapest->name} at ".ReplyWriter::price($cheapest->price).'.',
+        return $this->about($restaurant, match (true) {
+            $writer->lang() === 'tl' && $only => "Isa ang available na ulam sa {$restaurant->name}: {$cheapest->name} sa {$min}.",
+            $writer->lang() === 'tl' && $min === $max => "{$min} ang lahat ng {$dishes->count()} available na ulam sa {$restaurant->name}, kasama ang {$cheapest->name}.",
+            $writer->lang() === 'tl' => "Sa {$restaurant->name}, {$min} hanggang {$max} ang presyo ng ulam. Pinakamura ang {$cheapest->name} sa {$min}.",
+            $only => "{$restaurant->name} lists one available dish: {$cheapest->name} at {$min}.",
+            $min === $max => "All {$dishes->count()} available dishes at {$restaurant->name} cost {$min}, including {$cheapest->name}.",
+            default => "Dishes at {$restaurant->name} range from {$min} to {$max}. The cheapest is {$cheapest->name} at {$min}.",
         }, $writer);
     }
 
@@ -310,7 +323,7 @@ class RestaurantAnswers
 
         $lines = $rows->map(function (array $row) {
             $rating = $row['rating'] === null ? 'not rated yet' : "{$row['rating']}★ ({$row['reviews_count']} ".($row['reviews_count'] === 1 ? 'review' : 'reviews').')';
-            $prices = $row['price_range'] === null ? 'no dishes listed' : ReplyWriter::price($row['price_range']['min']).'–'.ReplyWriter::price($row['price_range']['max']);
+            $prices = $row['price_range'] === null ? 'no dishes listed' : ReplyWriter::priceSpan($row['price_range']['min'], $row['price_range']['max']);
             $open = match ($row['is_open_now']) {
                 true => 'open now',
                 false => 'closed now',

@@ -1,5 +1,5 @@
 """
-End-to-end check of the DineAI chatbot: React's API path -> Laravel -> Python AI service -> MySQL.
+End-to-end check of the DineAI chatbot: React's API path -> Laravel -> trained intent model -> MySQL.
 
     venv\\Scripts\\python tests\\e2e_chatbot.py --base http://127.0.0.1:8001 --db dineai_e2e
 
@@ -8,7 +8,9 @@ items through the admin API). Every reply is checked against direct MySQL querie
 and the transcript is written to reports/e2e_chatbot_results.md.
 
     --phase main      the 13 conversation tests, dynamic-records test and latency
-    --phase offline   test 14 (run after stopping the Python service)
+    --phase offline   test 14, with the model unavailable: restart Laravel with DINEAI_MODEL_PATH
+                      pointing to an empty folder (or, with DINEAI_AI_DRIVER=service, stop the
+                      Python service). The chatbot must refuse with HTTP 503, not guess.
 """
 
 from __future__ import annotations
@@ -71,9 +73,9 @@ class Report:
         self.rows: list[dict] = []
         self.lines: list[str] = []
 
-    def turn(self, test: str, message: str, response, elapsed: float, checks: list[tuple[str, bool]]):
+    def turn(self, test: str, message: str, response, elapsed: float, checks: list[tuple[str, bool]], expected_status: int = 200):
         data = response.json().get("data", {}) if response.status_code == 200 else {}
-        ok = response.status_code == 200 and all(passed for _, passed in checks)
+        ok = response.status_code == expected_status and all(passed for _, passed in checks)
         self.rows.append({"test": test, "ok": ok, "ms": round(elapsed), "server_ms": data.get("meta", {}).get("response_ms")})
         recs = [f"{r['restaurant']['name']} ({', '.join(d['name'] + ' ₱' + str(d['price']) for d in r['dishes'])})" for r in data.get("recommendations", [])]
         self.lines += [
@@ -262,17 +264,19 @@ def latency(customer: Client, report: Report):
         server.append(r.json()["data"]["meta"]["response_ms"])
     report.lines += ["## Latency (15 identical requests, local machine)", "",
                      f"- Client round trip: median {statistics.median(samples):.0f} ms, min {min(samples):.0f} ms, max {max(samples):.0f} ms",
-                     f"- Laravel ChatbotService time (meta.response_ms, includes the AI call and DB queries): median {statistics.median(server):.0f} ms", ""]
+                     f"- Laravel ChatbotService time (meta.response_ms, includes intent-model inference and DB queries): median {statistics.median(server):.0f} ms", ""]
     print(f"latency median {statistics.median(samples):.0f} ms (server {statistics.median(server):.0f} ms)")
 
 
 def offline_phase(base: str, report: Report):
     customer = Client(base, "e2e.customer@dineai.test")
-    for label, message in (("TEST 14a service down", "Recommend chicken meals in Gloria"), ("TEST 14b still answering", "Hello DineAI!")):
+    for label, message in (("TEST 14a model unavailable", "Recommend chicken meals in Gloria"), ("TEST 14b still refusing", "Hello DineAI!")):
         r, ms = customer.chat(message, "e2e-offline")
-        d = r.json().get("data", {})
-        report.turn(label, message, r, ms, [("HTTP 200, no crash", r.status_code == 200),
-                                            ("fell back to the rule-based interpreter", d.get("meta", {}).get("analyzer") == "rules")])
+        body = r.json()
+        report.turn(label, message, r, ms, [("HTTP 503, no crash", r.status_code == 503),
+                                            ("explains the assistant is unavailable", body.get("code") == "assistant_unavailable"),
+                                            ("tells the client when to retry", r.headers.get("retry-after") is not None),
+                                            ("no rule-based guess", "data" not in body)], expected_status=503)
 
 
 if __name__ == "__main__":
@@ -288,7 +292,7 @@ if __name__ == "__main__":
     else:
         offline_phase(args.base, report)
         with REPORT.open("a", encoding="utf-8") as f:
-            f.write("\n## Python AI service stopped\n\n" + "\n".join(report.lines))
+            f.write("\n## Intent model unavailable\n\n" + "\n".join(report.lines))
     failed = [row for row in report.rows if not row["ok"]]
     print(f"\n{len(report.rows) - len(failed)}/{len(report.rows)} passed")
     sys.exit(1 if failed else 0)
