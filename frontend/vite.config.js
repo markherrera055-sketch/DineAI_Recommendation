@@ -23,6 +23,28 @@ function cliPort() {
   return args[index].includes('=') ? args[index].split('=')[1] : args[index + 1];
 }
 
+// Vite serves its pre-bundled packages (node_modules/.vite/deps/*?v=<hash>) as "immutable"
+// for a year, but a restart can re-bundle them under the SAME ?v= hash. A browser then keeps
+// old copies that import chunks which no longer exist, and the whole app renders a blank
+// page ("Invalid hook call", react-*.js 404). Development only: make the browser revalidate
+// them instead (unchanged files come back as a cheap 304 via their ETag).
+function revalidateOptimizedDeps() {
+  return {
+    name: 'dineai:revalidate-optimized-deps',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.includes('/node_modules/.vite')) {
+          const setHeader = res.setHeader.bind(res);
+          res.setHeader = (name, value) =>
+            setHeader(name, String(name).toLowerCase() === 'cache-control' ? 'no-cache' : value);
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, '');
   const target = env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8000';
@@ -31,7 +53,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     cacheDir: port && port !== '5173' ? `node_modules/.vite-${port}` : 'node_modules/.vite',
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), revalidateOptimizedDeps()],
     server: {
       host: 'localhost',
       port: 5173,
