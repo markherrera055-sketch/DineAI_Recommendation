@@ -152,7 +152,9 @@ against a **copy** of the database (see its docstring), never against `dineai`.
   `migrate:fresh`), `php artisan storage:link`, `php artisan config:cache`.
 - Build the frontend with `VITE_API_BASE_URL` set to the API's https origin (a build
   without it calls `http://localhost:8000`), and serve `frontend\dist` with a fallback to
-  `index.html` for client-side routes. The site and API must share a domain (for example
+  `index.html` for client-side routes. On Apache that fallback is the `.htaccess` the build
+  copies into `dist` (from `frontend\public`); upload it with the rest of `dist` (it is a
+  hidden file). The site and API must share a domain (for example
   `example.com` and `api.example.com`) for Sanctum's session cookies.
 - The Explore Map's road routing defaults to the public OSRM demo server, and the map
   tiles to public tile servers. Both are fair-use only; set `VITE_ROUTING_URL` to an OSRM
