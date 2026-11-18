@@ -65,7 +65,7 @@ export default function RegisterForm({ onSwitch }) {
     <>
       <AuthFormHeader title="Create your account" subtitle="Join DineAI to find food that fits you." />
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="mt-6 space-y-4">
         {formError && <Alert>{formError}</Alert>}
 
         <TextField label="Full name" name="name" autoComplete="name" placeholder="Juan Dela Cruz" value={form.name} onChange={update('name')} error={errors.name} required />
