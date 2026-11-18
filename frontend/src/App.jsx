@@ -71,10 +71,12 @@ export default function App() {
           <Route index element={<Landing />} />
 
           <Route element={<GuestOnly />}>
-            {/* One sliding Login/Register card for both paths, so switching animates instead of remounting. */}
+            {/* One sliding Login/Register card for both paths, so switching animates instead of remounting.
+                AuthPage draws both forms itself, so the paths render nothing (element={null} says so
+                explicitly; leaving it out makes React Router warn about an "empty" leaf route). */}
             <Route element={<AuthPage />}>
-              <Route path="login" />
-              <Route path="register" />
+              <Route path="login" element={null} />
+              <Route path="register" element={null} />
             </Route>
             {/* Owner accounts are created by the System Admin; old links land on the customer form. */}
             <Route path="register/restaurant-owner" element={<Navigate to="/register" replace />} />
