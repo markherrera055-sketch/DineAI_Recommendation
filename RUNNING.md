@@ -138,6 +138,9 @@ against a **copy** of the database (see its docstring), never against `dineai`.
 
 ## Production notes (shared hosting, e.g. Hostinger)
 
+The complete step-by-step procedure is in [DEPLOYMENT-HOSTINGER.md](DEPLOYMENT-HOSTINGER.md);
+the notes below are a summary.
+
 - **No Python on the server.** Keep `DINEAI_AI_DRIVER=local`. Upload only
   `dineai-ml\exports\<version>\bundle` (outside the web root) and run
   `php artisan dineai:model:install <path to bundle>` over SSH. Releases live in
@@ -146,12 +149,16 @@ against a **copy** of the database (see its docstring), never against `dineai`.
   `storage` and the model cannot be downloaded.
 - PHP 8.3 with the `intl` and `mbstring` extensions (the model's text normalisation needs
   them) and OPcache. No queue worker or cron job is needed: nothing is queued or scheduled.
-- `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=error`, https `APP_URL` and
-  `FRONTEND_URL`, and `SANCTUM_STATEFUL_DOMAINS` / `CORS_ALLOWED_ORIGINS` /
-  `SESSION_DOMAIN` for the real domain. Then `php artisan migrate --force` (never
-  `migrate:fresh`), `php artisan storage:link`, `php artisan config:cache`.
-- Build the frontend with `VITE_API_BASE_URL` set to the API's https origin (a build
-  without it calls `http://localhost:8000`), and serve `frontend\dist` with a fallback to
+- `.env`: start from `backend\.env.production.example` (`APP_ENV=production`,
+  `APP_DEBUG=false`, daily logs, https `APP_URL` and `FRONTEND_URL`, and
+  `SANCTUM_STATEFUL_DOMAINS` / `CORS_ALLOWED_ORIGINS` / `SESSION_DOMAIN` for the real
+  domain). Then `php artisan migrate --force` (never `migrate:fresh`),
+  `php artisan storage:link`, `php artisan optimize`. Outside `local`/`testing`,
+  `db:seed` creates only the food categories and the administrator, never the
+  `test@example.com` demo customer.
+- Build the frontend with `VITE_API_BASE_URL` set to the API's https origin
+  (`frontend\.env.production`; `npm run build` refuses to build without a valid HTTPS
+  address), and serve `frontend\dist` with a fallback to
   `index.html` for client-side routes. On Apache that fallback is the `.htaccess` the build
   copies into `dist` (from `frontend\public`); upload it with the rest of `dist` (it is a
   hidden file). The site and API must share a domain (for example

@@ -48,7 +48,8 @@ test('administrators can add a restaurant without an owner and customers see it'
         ->assertJsonPath('data.name', 'Admin Added Kitchen')
         ->assertJsonPath('data.owner', null)
         ->assertJsonPath('data.is_listed', true)
-        ->assertJsonPath('data.opening_hours.sun', ['closed' => true, 'open' => null, 'close' => null])
+        // Compared key by key: MySQL's JSON type stores object keys in its own order.
+        ->assertJsonPath('data.opening_hours.sun', fn (array $sunday) => collect($sunday)->sortKeys()->all() === ['close' => null, 'closed' => true, 'open' => null])
         ->assertJsonCount(2, 'data.categories');
 
     $id = $response->json('data.id');

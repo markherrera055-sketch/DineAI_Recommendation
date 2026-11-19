@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # Never serve dotfiles (.env, .git, .htaccess copies); .well-known stays reachable for HTTPS certificates.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Uploaded images live under /storage: refuse anything there that a server could execute.
+    RewriteRule ^storage/.*\.(php\d?|phtml|phar|cgi|pl|py|sh)$ - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

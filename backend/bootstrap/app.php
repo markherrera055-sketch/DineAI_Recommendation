@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAccountIsApproved;
 use App\Http\Middleware\EnsureTokenHasAbility;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+
+        // Which proxies are trusted comes from TRUSTED_PROXIES (config/trustedproxy.php; none by
+        // default). Even from a trusted proxy, only the client IP, scheme and port are accepted:
+        // X-Forwarded-Host could otherwise make generated URLs point at a host the client chose.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
+
+        // Outside local development, only answer requests addressed to APP_URL's host (or its
+        // subdomains). On shared hosting the API folder can also be reachable through the main
+        // domain; this refuses those requests (HTTP 400) and any forged Host header.
+        $middleware->trustHosts();
+
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,

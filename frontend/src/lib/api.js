@@ -3,9 +3,12 @@ import axios from 'axios';
 /**
  * Where the Laravel API is. When VITE_API_BASE_URL isn't set, development uses the same
  * origin (Vite proxies /api, /sanctum and /storage to Laravel; see vite.config.js), which
- * avoids a CORS preflight before every call. Production builds default to localhost:8000.
+ * avoids a CORS preflight before every call.
+ *
+ * Production builds never guess: `vite build` stops unless VITE_API_BASE_URL is a valid
+ * HTTPS address (see checkBuildEnvironment in vite.config.js and .env.production.example).
  */
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? '' : 'http://localhost:8000')).replace(/\/+$/, '');
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 
 /**
  * Axios instance for the Laravel API.
