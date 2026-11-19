@@ -56,7 +56,7 @@ class AdminRestaurantResource extends JsonResource
             'menu_items_count' => $this->whenCounted('menuItems'),
             'reviews_count' => $this->whenCounted('reviews'),
             'favorites_count' => $this->whenCounted('favoritedBy'),
-            'rating' => $this->when($request->routeIs('admin.restaurants.show'), fn () => $this->ratingSummary()),
+            'rating' => $this->when($request->routeIs('admin.restaurants.show', 'v1.admin.restaurants.show'), fn () => $this->ratingSummary()),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
