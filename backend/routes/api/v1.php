@@ -115,6 +115,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
             Route::post('/menu-items', [OwnerMenuItemController::class, 'store'])->name('menu-items.store');
             Route::put('/menu-items/{menuItem}', [OwnerMenuItemController::class, 'update'])->whereNumber('menuItem')->name('menu-items.update');
+            // Partial update: only the fields sent change (e.g. just is_available or price).
+            Route::patch('/menu-items/{menuItem}', [OwnerMenuItemController::class, 'update'])->whereNumber('menuItem')->name('menu-items.patch');
             Route::delete('/menu-items/{menuItem}', [OwnerMenuItemController::class, 'destroy'])->whereNumber('menuItem')->name('menu-items.destroy');
             Route::post('/menu-items/{menuItem}/image', [OwnerMenuItemController::class, 'uploadImage'])->whereNumber('menuItem')->middleware('throttle:30,1')->name('menu-items.image.store');
             Route::delete('/menu-items/{menuItem}/image', [OwnerMenuItemController::class, 'deleteImage'])->whereNumber('menuItem')->name('menu-items.image.destroy');

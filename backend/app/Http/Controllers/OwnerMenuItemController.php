@@ -37,6 +37,10 @@ class OwnerMenuItemController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
+    /**
+     * PUT replaces the dish's details (every required field must be sent); PATCH changes
+     * only the fields sent (see MenuItemRequest).
+     */
     public function update(MenuItemRequest $request, MenuItem $menuItem): MenuItemResource
     {
         Gate::authorize('manage', $menuItem);
