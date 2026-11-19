@@ -3,10 +3,16 @@
 use App\Http\Middleware\EnsureAccountIsApproved;
 use App\Http\Middleware\EnsureTokenHasAbility;
 use App\Http\Middleware\EnsureUserHasRole;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\Exceptions\MissingAbilityException;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -29,7 +35,31 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => rtrim(config('app.frontend_url'), '/'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        $wantsJson = fn (Request $request) => $request->is('api/*') || $request->expectsJson();
+
+        $exceptions->shouldRenderJsonWhen($wantsJson);
+
+        // A missing record (findOrFail, route model binding) would otherwise be reported as
+        // "No query results for model [App\Models\User] 5", exposing internal class names.
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) use ($wantsJson) {
+            $missing = $e->getPrevious();
+
+            if ($missing instanceof ModelNotFoundException && $wantsJson($request)) {
+                $resource = Str::of(class_basename($missing->getModel()))->snake(' ')->toString();
+
+                return response()->json(['message' => "The requested {$resource} was not found."], Response::HTTP_NOT_FOUND);
+            }
+        });
+
+        // An API token without the ability a route needs (App\Enums\TokenAbility).
+        $exceptions->render(function (AccessDeniedHttpException $e, Request $request) use ($wantsJson) {
+            $missing = $e->getPrevious();
+
+            if ($missing instanceof MissingAbilityException && $wantsJson($request)) {
+                return response()->json([
+                    'message' => 'This API token does not have the ability needed for this request.',
+                    'required_abilities' => array_values($missing->abilities()),
+                ], Response::HTTP_FORBIDDEN);
+            }
+        });
     })->create();
