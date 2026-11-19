@@ -1,15 +1,69 @@
-# Apache (e.g. Hostinger) rules for the built React app in frontend/dist.
-# Vite copies this file into dist on every build.
+# DineAI on ONE domain (https://dineai.site), Apache or LiteSpeed (Hostinger shared hosting).
+#
+# This file is the web root's .htaccess (public_html/.htaccess). Vite copies it from
+# frontend/public into dist/ on every build, so it is published together with the React app.
+#
+#   /api/*, /sanctum/*, /up   -> Laravel, through public_html/index.php (a small loader that
+#                                 requires the Laravel app stored OUTSIDE public_html)
+#   /storage/*                -> uploaded photos (public_html/storage links to Laravel's
+#                                 storage/app/public); missing files are a plain 404
+#   /assets/*, real files     -> served as they are; missing build assets are a plain 404
+#   anything else             -> index.html (React Router: /explore, /restaurants/12, ...)
+#
+# The Laravel rules come BEFORE the React fallback, so an API URL can never be answered with
+# index.html. See DEPLOYMENT.md (repository root).
+
+DirectoryIndex index.html
+Options -MultiViews -Indexes
+
 <IfModule mod_rewrite.c>
-    Options -MultiViews -Indexes
     RewriteEngine On
 
-    # Serve real files and folders (assets, favicon, robots.txt) as they are.
+    # 1. One canonical origin: https://dineai.site (no plain HTTP, no www).
+    #    X-Forwarded-Proto covers an HTTPS proxy/CDN in front of the server (avoids a loop).
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+    # 2. Never serve hidden files (.env, .git, .htaccess); .well-known stays reachable for SSL.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # 3. Never serve files that only belong to the source tree, backups or the model.
+    RewriteRule (^|/)(composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js|web\.config)$ - [F,L,NC]
+    RewriteRule \.(env|log|sql|sqlite3?|db|bak|backup|old|orig|save|swp|dist|zip|tar|gz|tgz|7z|rar|joblib|pkl|ini|ya?ml|sh|ps1|bat|py|md)$ - [F,L,NC]
+
+    # 4. The Laravel loader is the only PHP file that may run. This also stops any script
+    #    that ends up among the uploaded photos under /storage.
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteRule \.(php\d?|phtml|pht|phps|phar|cgi|pl)$ - [F,L,NC]
+
+    # 5. Pass the Authorization header (API tokens: Authorization: Bearer ...) to PHP.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # 6. Laravel: the API, Sanctum's CSRF cookie and the health check. Always Laravel, even if
+    #    a file or folder with that name existed in public_html.
+    RewriteRule ^(api|sanctum)(/.*)?$ index.php [L]
+    RewriteRule ^up$ index.php [L]
+
+    # 7. Uploaded photos: existing files are served through the storage link; anything else
+    #    is a 404 (never the React page).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^storage(/|$) - [R=404,L]
+
+    # 8. Real files and folders (index.html, assets/, favicon.svg, robots.txt) as they are.
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Every other path (/explore, /restaurants/12, ...) is a client-side route.
+    # 9. A missing JS/CSS chunk is a 404, not index.html served as JavaScript.
+    RewriteRule ^assets/ - [R=404,L]
+
+    # 10. Every other path is a client-side React route.
     RewriteRule ^ index.html [L]
 </IfModule>
 
@@ -25,8 +79,13 @@
     </FilesMatch>
 
     # Baseline browser protections. Geolocation stays allowed for this site only (Explore Map).
+    # Laravel's SecurityHeaders middleware also sends these (and HSTS) on API responses.
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml
 </IfModule>

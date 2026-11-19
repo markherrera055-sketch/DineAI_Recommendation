@@ -15,11 +15,12 @@ In development leave `VITE_API_BASE_URL` unset: the dev server proxies `/api`, `
 `/storage` to Laravel (`VITE_API_PROXY_TARGET`, default `http://127.0.0.1:8000`).
 Open the app at **http://localhost:5173** (not `127.0.0.1`) so the session cookie is shared with the API.
 
-**Production build:** copy `.env.production.example` to `.env.production`, set
-`VITE_API_BASE_URL` to the API's HTTPS address, then `npm run build`. The build stops with an
+**Production build:** copy `.env.production.example` to `.env.production` (it already holds
+`VITE_API_BASE_URL=https://dineai.site`: the app and API share one domain, and the value is
+the origin only because every request path starts with `/api`), then `npm run build`. The build stops with an
 error if that address is missing, still the placeholder, local (`localhost`, `127.0.0.1`,
 `*.test`) or plain HTTP, so a bundle that calls a developer's machine can't be produced by
-accident. See `../DEPLOYMENT-HOSTINGER.md`.
+accident. See `../DEPLOYMENT.md`.
 
 ## Explore Map
 

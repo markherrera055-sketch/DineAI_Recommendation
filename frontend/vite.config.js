@@ -62,7 +62,7 @@ function urlProblem(name, value, strict) {
   try {
     url = new URL(value);
   } catch {
-    return { fatal: true, message: `${name} "${value}" is not a valid absolute URL (expected e.g. https://api.YOUR-DOMAIN.com).` };
+    return { fatal: true, message: `${name} "${value}" is not a valid absolute URL (expected e.g. https://dineai.site).` };
   }
   if (!['http:', 'https:'].includes(url.protocol)) return { fatal: true, message: `${name} must start with https:// (got "${value}").` };
   if (url.search || url.hash) return { fatal: true, message: `${name} must not contain a query string or #fragment (got "${value}").` };
@@ -86,11 +86,19 @@ function checkBuildEnvironment(mode, env) {
   if (apiBaseUrl === '') {
     problems.push({
       fatal: true,
-      message: 'VITE_API_BASE_URL is not set. Copy frontend/.env.production.example to frontend/.env.production and set it to the API address, e.g. https://api.YOUR-DOMAIN.com.',
+      message: 'VITE_API_BASE_URL is not set. Copy frontend/.env.production.example to frontend/.env.production (it holds the site origin, e.g. https://dineai.site).',
     });
   } else {
     const problem = urlProblem('VITE_API_BASE_URL', apiBaseUrl, strict);
     if (problem) problems.push(problem);
+    // Every request path in src/lib already starts with /api/... or /sanctum/..., so the base
+    // must be an origin only. "https://dineai.site/api" would call /api/api/... in production.
+    else if (new URL(apiBaseUrl).pathname.replace(/\/+$/, '') !== '') {
+      problems.push({
+        fatal: true,
+        message: `VITE_API_BASE_URL must be the origin only, without a path (got "${apiBaseUrl}"; expected e.g. https://dineai.site). Requests already start with /api or /sanctum.`,
+      });
+    }
   }
 
   const routingUrl = (env.VITE_ROUTING_URL ?? '').trim();

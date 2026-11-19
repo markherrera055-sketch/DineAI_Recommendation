@@ -136,33 +136,34 @@ against a **copy** of the database (see its docstring), never against `dineai`.
 - Performance tip: enable OPcache in Laragon's `php.ini`. Most of each reply's time is
   Laravel booting on `php artisan serve`, not the AI model (about 15 ms per message).
 
-## Production notes (shared hosting, e.g. Hostinger)
+## Production notes (Hostinger shared hosting, one domain)
 
-The complete step-by-step procedure is in [DEPLOYMENT-HOSTINGER.md](DEPLOYMENT-HOSTINGER.md);
-the notes below are a summary.
+The complete step-by-step procedure is in [DEPLOYMENT.md](DEPLOYMENT.md); the notes below
+are a summary.
 
+- **One domain:** `https://dineai.site` serves the React build, and `https://dineai.site/api`,
+  `/sanctum/csrf-cookie` and `/up` are answered by Laravel. `public_html` holds only the
+  React build, its `.htaccess` (from `frontend\public\.htaccess`), a small `index.php`
+  loader (`deploy\hostinger\index.php`) and a `storage` link. The Laravel code, `vendor`,
+  `.env`, `storage` and the model stay in the Git checkout outside `public_html`.
+- **Updates:** merge into `main` on GitHub, then over SSH run
+  `bash ~/dineai-src/deploy/hostinger/deploy-backend.sh` (backups, `git pull --ff-only`,
+  `composer install --no-dev`, `migrate --force`, `optimize`) and publish the React build with
+  `deploy/hostinger/publish-frontend.sh` (built on the server, or on Windows with
+  `deploy\windowsuild-frontend.ps1` + `upload-frontend.ps1`).
 - **No Python on the server.** Keep `DINEAI_AI_DRIVER=local`. Upload only
-  `dineai-ml\exports\<version>\bundle` (outside the web root) and run
+  `dineai-ml\exports\<version>undle` (outside the web root) and run
   `php artisan dineai:model:install <path to bundle>` over SSH. Releases live in
   `storage/app/intent-model`; never upload `dineai-ml\models` (the `.joblib` files).
-- Point the domain's web root at `backend/public`, never at the project folder, so `.env`,
-  `storage` and the model cannot be downloaded.
 - PHP 8.3 with the `intl` and `mbstring` extensions (the model's text normalisation needs
   them) and OPcache. No queue worker or cron job is needed: nothing is queued or scheduled.
-- `.env`: start from `backend\.env.production.example` (`APP_ENV=production`,
-  `APP_DEBUG=false`, daily logs, https `APP_URL` and `FRONTEND_URL`, and
-  `SANCTUM_STATEFUL_DOMAINS` / `CORS_ALLOWED_ORIGINS` / `SESSION_DOMAIN` for the real
-  domain). Then `php artisan migrate --force` (never `migrate:fresh`),
-  `php artisan storage:link`, `php artisan optimize`. Outside `local`/`testing`,
-  `db:seed` creates only the food categories and the administrator, never the
-  `test@example.com` demo customer.
-- Build the frontend with `VITE_API_BASE_URL` set to the API's https origin
-  (`frontend\.env.production`; `npm run build` refuses to build without a valid HTTPS
-  address), and serve `frontend\dist` with a fallback to
-  `index.html` for client-side routes. On Apache that fallback is the `.htaccess` the build
-  copies into `dist` (from `frontend\public`); upload it with the rest of `dist` (it is a
-  hidden file). The site and API must share a domain (for example
-  `example.com` and `api.example.com`) for Sanctum's session cookies.
+- `.env`: start from `backend\.env.production.example` (already set for `https://dineai.site`:
+  `APP_URL`, `FRONTEND_URL`, `SANCTUM_STATEFUL_DOMAINS=dineai.site`, `SESSION_DOMAIN=null`).
+  Never `migrate:fresh`. Outside `local`/`testing`, `db:seed` creates only the food
+  categories and the administrator, never the `test@example.com` demo customer.
+- `frontend\.env.production` sets `VITE_API_BASE_URL=https://dineai.site` (origin only: the
+  request paths already start with `/api`). `npm run build` refuses a missing, local, plain
+  HTTP or path-carrying value.
 - The Explore Map's road routing defaults to the public OSRM demo server, and the map
   tiles to public tile servers. Both are fair-use only; set `VITE_ROUTING_URL` to an OSRM
   server you control before real traffic.

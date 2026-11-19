@@ -1,0 +1,11 @@
+# Installed by deploy/hostinger/deploy-backend.sh as backend/storage/app/public/.htaccess
+# (the folder public_html/storage links to). Uploaded photos are data, never code.
+Options -Indexes -ExecCGI
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule \.(php\d?|phtml|pht|phps|phar|cgi|pl|py|sh|htaccess)$ - [F,L,NC]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ - [R=404,L]
+</IfModule>
