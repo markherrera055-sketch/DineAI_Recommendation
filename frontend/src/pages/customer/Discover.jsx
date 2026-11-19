@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import DishRecommendationCard from '../../components/restaurant/DishRecommendationCard';
 import RecommendationCard from '../../components/restaurant/RecommendationCard';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
@@ -107,6 +108,7 @@ export default function Discover() {
   }
 
   const recommendations = data?.recommendations ?? [];
+  const dishRecommendations = data?.dish_recommendations ?? [];
 
   return (
     <>
@@ -210,16 +212,37 @@ export default function Discover() {
               </div>
             )}
 
-            <details className="mt-6 max-w-3xl rounded-xl bg-white px-4 py-3 text-[13px] text-muted">
-              <summary className="cursor-pointer font-semibold text-forest">How is the match calculated?</summary>
-              <p className="mt-2">
-                The match compares your saved preferences with each restaurant’s categories, dishes and location: food categories (40 points), budget fit
-                (25), distance from your municipality or location (20), dish preferences (10), and similarity to restaurants you saved or rated highly (10).
-                Only the factors you set are counted, then scaled to 100%. Ratings and popularity affect the order, not the match. Restaurants without
-                ratings are never excluded.
-              </p>
-            </details>
           </section>
+
+          {dishRecommendations.length > 0 && (
+            <section className={cn('mt-10 transition-opacity', isLoading && 'opacity-60')}>
+              <h2 className="text-2xl font-bold tracking-tight">Dishes picked for you</h2>
+              <p className="mt-1.5 text-[15px] text-muted">Specific dishes within your budget that match your favorite categories and dish preferences.</p>
+              <div className="mt-[22px] grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-4 xl:max-w-[1260px]">
+                {dishRecommendations.map((recommendation) => (
+                  <DishRecommendationCard key={recommendation.dish.id} recommendation={recommendation} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <details className="mt-8 max-w-3xl rounded-xl bg-white px-4 py-3 text-[13px] text-muted">
+            <summary className="cursor-pointer font-semibold text-forest">How is the match calculated?</summary>
+            <p className="mt-2">
+              <span className="font-semibold text-ink">Restaurants:</span> the match compares your saved preferences with each restaurant’s categories,
+              dishes and location: food categories (40 points), budget fit (25), distance from your municipality or location (20), dish preferences (10),
+              and similarity to restaurants you saved or rated highly (10).
+            </p>
+            <p className="mt-2">
+              <span className="font-semibold text-ink">Dishes:</span> only available dishes within your budget that fit at least one of your food
+              preferences are picked. Each is scored on its food category (45 points), dish preferences such as spicy or vegetarian (20), the
+              restaurant’s distance (20), and similarity to restaurants you saved or rated highly (15). At most two dishes come from one restaurant.
+            </p>
+            <p className="mt-2">
+              Only the factors you set are counted, then scaled to 100%. Ratings and how often dishes are opened affect the order, not the match.
+              Restaurants without ratings are never excluded.
+            </p>
+          </details>
         </>
       )}
 

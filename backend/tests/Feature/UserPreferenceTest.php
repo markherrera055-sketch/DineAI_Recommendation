@@ -160,12 +160,63 @@ test('invalid preferences are rejected and nothing is saved', function (array $o
 })->with([
     'no categories' => [['categories' => []], 'categories'],
     'unknown category' => [['categories' => [999]], 'categories.0'],
-    'no budget' => [['budget_range' => null], 'budget_range'],
-    'unknown budget' => [['budget_range' => 'cheap'], 'budget_range'],
-    'Pola is outside the 2nd District' => [['preferred_location' => 'pola'], 'preferred_location'],
+    'no budget' => [['budget_range' => null], 'budget_ranges'],
+    'unknown budget' => [['budget_range' => 'cheap'], 'budget_ranges.0'],
+    'empty budget list' => [['budget_range' => null, 'budget_ranges' => []], 'budget_ranges'],
+    'repeated budget' => [['budget_ranges' => ['100_200', '100_200']], 'budget_ranges.0'],
+    'Pola is outside the 2nd District' => [['preferred_location' => 'pola'], 'preferred_locations.0'],
+    'Pola among several municipalities' => [['preferred_locations' => ['gloria', 'pola']], 'preferred_locations.1'],
     'unknown dish preference' => [['food_attributes' => ['gluten_free']], 'food_attributes.0'],
-    'unknown location' => [['preferred_location' => 'manila'], 'preferred_location'],
+    'unknown location' => [['preferred_location' => 'manila'], 'preferred_locations.0'],
 ]);
+
+test('a customer can pick several budget ranges and municipalities', function () {
+    $customer = User::factory()->create();
+    $chicken = FoodCategory::whereIn('slug', ['chicken'])->pluck('id')->all();
+
+    $this->actingAs($customer)
+        ->postJson('/api/user/preferences', [
+            'categories' => $chicken,
+            'budget_ranges' => ['201_300', '100_200'],
+            'preferred_locations' => ['roxas', 'gloria'],
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.budget_ranges.0.value', '100_200')
+        ->assertJsonPath('data.budget_ranges.1.value', '201_300')
+        ->assertJsonPath('data.budget_range_label', '₱100–₱200 or ₱201–₱300')
+        ->assertJsonPath('data.preferred_locations.0.value', 'gloria')
+        ->assertJsonPath('data.preferred_locations.1.value', 'roxas')
+        ->assertJsonPath('data.preferred_location_label', 'Gloria or Roxas')
+        // The single fields keep the highest budget and the first municipality for older readers.
+        ->assertJsonPath('data.budget_range', '201_300')
+        ->assertJsonPath('data.preferred_location', 'gloria');
+
+    $preference = $customer->preference->fresh();
+
+    expect($preference->budget_ranges)->toBe(['100_200', '201_300'])
+        ->and($preference->preferred_locations)->toBe(['gloria', 'roxas'])
+        ->and($preference->budget_range)->toBe(BudgetRange::From201To300)
+        ->and($preference->preferred_location)->toBe(Municipality::Gloria);
+
+    // Choosing "anywhere" again clears every municipality.
+    $this->actingAs($customer)
+        ->postJson('/api/user/preferences', ['categories' => $chicken, 'budget_ranges' => ['100_200'], 'preferred_locations' => []])
+        ->assertOk()
+        ->assertJsonPath('data.preferred_locations', [])
+        ->assertJsonPath('data.preferred_location', null)
+        ->assertJsonPath('data.preferred_location_label', null);
+});
+
+test('preferences saved before multiple selection still load as one-item lists', function () {
+    $customer = User::factory()->create();
+    $customer->preference()->create(['budget_range' => '301_500', 'preferred_location' => 'bansud', 'is_completed' => true]);
+
+    $this->actingAs($customer)
+        ->getJson('/api/user/preferences')
+        ->assertOk()
+        ->assertJsonPath('data.budget_ranges', [['value' => '301_500', 'label' => '₱301–₱500']])
+        ->assertJsonPath('data.preferred_locations', [['value' => 'bansud', 'label' => 'Bansud']]);
+});
 
 test('the municipality and dish preferences are optional and dish preferences are saved', function () {
     $customer = User::factory()->create();

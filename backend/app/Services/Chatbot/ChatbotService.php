@@ -747,7 +747,7 @@ class ChatbotService
         return collect([
             $profile->categoryNames === [] ? null : RecommendationExplainer::list(array_values($profile->categoryNames)),
             $profile->budgetLabel,
-            $profile->municipality?->label() ?? 'anywhere in the district',
+            $profile->municipalityLabel() ?? 'anywhere in the district',
         ])->filter()->implode(' · ');
     }
 

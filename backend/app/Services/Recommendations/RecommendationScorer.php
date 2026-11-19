@@ -18,7 +18,8 @@ use Illuminate\Support\Collection;
  *  |------------|--------|--------------------------------------------------------------------|
  *  | Category   | 40     | matched preferred categories ÷ min(preferred, 3), capped at 1      |
  *  | Budget     | 25     | share of available dishes priced ≤ the budget's upper limit        |
- *  | Location   | 20     | 1 in the preferred municipality, else max(0, 1 − km ÷ 40)          |
+ *  | Location   | 20     | 1 in a preferred municipality, else max(0, 1 − km ÷ 40) from the   |
+ *  |            |        | nearest preferred one                                              |
  *  | Attributes | 10     | share of preferred dish attributes found on an affordable dish     |
  *  | History    | 10     | 1 if it shares a category with restaurants the customer saved or   |
  *  |            |        | rated 4★+ (only when such history exists)                          |
@@ -26,8 +27,9 @@ use Illuminate\Support\Collection;
  *  match = round(100 × Σ(weight × score) ÷ Σ(weight of the factors given))
  *
  * A restaurant's categories are its own tags plus the categories of its available dishes.
- * Distance is measured from the device location when shared, otherwise from the preferred
- * municipality's town center, to the restaurant's map pin (or its town center).
+ * Distance is measured from the device location when shared, otherwise from the town
+ * center of the nearest preferred municipality, to the restaurant's map pin (or its town
+ * center). With several budget ranges picked, the highest one sets the price cap.
  *
  * RANK SCORE orders the list. It also rewards quality and popularity, which aren't
  * preferences and so aren't part of the match:
@@ -93,7 +95,7 @@ class RecommendationScorer
         $distance = null;
         if ($profile->hasLocation()) {
             $distance = $this->distanceKm($profile, $restaurant);
-            $sameMunicipality = $profile->origin === null && $profile->municipality === $restaurant->municipality;
+            $sameMunicipality = $profile->origin === null && $profile->prefersMunicipality($restaurant->municipality);
             $factors['location'] = $sameMunicipality ? 1.0 : max(0.0, 1 - $distance / self::DISTANCE_LIMIT_KM);
         }
 
@@ -196,7 +198,7 @@ class RecommendationScorer
 
     private function distanceKm(PreferenceProfile $profile, Restaurant $restaurant): float
     {
-        $from = $profile->origin ?? $profile->municipality->townCenter();
+        $from = $profile->origin ?? $profile->nearestMunicipality($restaurant)->townCenter();
         $to = $restaurant->hasMapPin()
             ? ['latitude' => $restaurant->latitude, 'longitude' => $restaurant->longitude]
             : $restaurant->municipality->townCenter();

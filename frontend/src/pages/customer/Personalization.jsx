@@ -21,22 +21,42 @@ import { homePathFor, ROLES } from '../../lib/roles';
 const REDIRECT_DELAY_MS = 900;
 
 /** Client-side mirror of the Laravel rules, so obvious gaps are flagged before a request is sent. */
-function validate({ categories, budgetRange }) {
+function validate({ categories, budgetRanges }) {
   const errors = {};
   if (categories.length === 0) errors.categories = 'Please select at least one food category.';
-  if (!budgetRange) errors.budget_range = 'Please select your usual food budget.';
+  if (budgetRanges.length === 0) errors.budget_ranges = 'Please select at least one food budget.';
   return errors;
 }
 
 /** Choosing no municipality is allowed: recommendations then cover the whole district. */
 const ANYWHERE = { value: '', label: 'Anywhere in the district' };
 
-/** Laravel reports array items as `categories.0`; show those under the categories section. */
+/** Laravel reports array items as `categories.0`; show those under their section. */
+const LIST_FIELDS = ['categories', 'budget_ranges', 'preferred_locations', 'food_attributes'];
+
 function groupFieldErrors(fieldErrors) {
   return Object.entries(fieldErrors).reduce((grouped, [field, message]) => {
-    const key = field.startsWith('categories') ? 'categories' : field;
+    const key = LIST_FIELDS.find((name) => field === name || field.startsWith(`${name}.`)) ?? field;
     return grouped[key] ? grouped : { ...grouped, [key]: message };
   }, {});
+}
+
+/** Add the value if it's missing, remove it if it's there. */
+const toggled = (list, value) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
+
+/** "Gloria", "Gloria and Roxas", or "3 municipalities". */
+function summarize(values, options, fallback, plural) {
+  if (values.length === 0) return fallback;
+  if (values.length > 2) return `${values.length} ${plural}`;
+  return values.map((value) => options.find((option) => option.value === value)?.label ?? value).join(' and ');
+}
+
+function SelectedCount({ count, emptyLabel }) {
+  return (
+    <span className={cn('rounded-full px-3 py-1 text-[13px] font-semibold', count > 0 ? 'bg-lime text-forest' : 'bg-mint text-muted')} aria-live="polite">
+      {count === 0 && emptyLabel ? emptyLabel : `${count} selected`}
+    </span>
+  );
 }
 
 function Section({ number, title, subtitle, aside, error, children, id }) {
@@ -77,8 +97,8 @@ export default function Personalization() {
   const [isReturning, setIsReturning] = useState(false);
 
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [budgetRange, setBudgetRange] = useState('');
-  const [location, setLocation] = useState('');
+  const [budgetRanges, setBudgetRanges] = useState([]);
+  const [locations, setLocations] = useState([]);
   const [attributes, setAttributes] = useState([]);
 
   const [errors, setErrors] = useState({});
@@ -102,8 +122,8 @@ export default function Personalization() {
 
         if (saved) {
           setSelectedCategories(saved.categories.map((category) => category.id));
-          setBudgetRange(saved.budget_range ?? '');
-          setLocation(saved.preferred_location ?? '');
+          setBudgetRanges((saved.budget_ranges ?? []).map((budget) => budget.value));
+          setLocations((saved.preferred_locations ?? []).map((place) => place.value));
           setAttributes((saved.food_attributes ?? []).map((attribute) => attribute.value));
         }
       })
@@ -120,24 +140,25 @@ export default function Personalization() {
   const clearError = (field) => setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
 
   function toggleCategory(id) {
-    setSelectedCategories((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
+    setSelectedCategories((current) => toggled(current, id));
     clearError('categories');
   }
 
-  function selectBudget(value) {
-    setBudgetRange(value);
-    clearError('budget_range');
+  function toggleBudget(value) {
+    setBudgetRanges((current) => toggled(current, value));
+    clearError('budget_ranges');
   }
 
-  function selectLocation(value) {
-    setLocation(value);
-    clearError('preferred_location');
+  /** "Anywhere" clears the municipalities; any municipality can be added or removed. */
+  function toggleLocation(value) {
+    setLocations((current) => (value === ANYWHERE.value ? [] : toggled(current, value)));
+    clearError('preferred_locations');
   }
 
   async function handleSave() {
     setFormError('');
 
-    const clientErrors = validate({ categories: selectedCategories, budgetRange });
+    const clientErrors = validate({ categories: selectedCategories, budgetRanges });
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
       setFormError('Please complete the highlighted sections before saving.');
@@ -150,8 +171,8 @@ export default function Personalization() {
     try {
       const { data } = await api.post('/api/user/preferences', {
         categories: selectedCategories,
-        budget_range: budgetRange,
-        preferred_location: location || null,
+        budget_ranges: budgetRanges,
+        preferred_locations: locations,
         food_attributes: attributes,
       });
 
@@ -225,17 +246,7 @@ export default function Personalization() {
               title="Select your food categories"
               subtitle="Pick as many as you like. Tap a card again to remove it."
               error={errors.categories}
-              aside={
-                <span
-                  className={cn(
-                    'rounded-full px-3 py-1 text-[13px] font-semibold',
-                    selectedCount > 0 ? 'bg-lime text-forest' : 'bg-mint text-muted',
-                  )}
-                  aria-live="polite"
-                >
-                  {selectedCount} selected
-                </span>
-              }
+              aside={<SelectedCount count={selectedCount} />}
             >
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                 {categories.map((category) => (
@@ -249,10 +260,17 @@ export default function Personalization() {
               </div>
             </Section>
 
-            <Section id="budget-heading" number={2} title="How much do you usually spend on food?" subtitle="Choose one budget range per meal." error={errors.budget_range}>
-              <div role="radiogroup" aria-labelledby="budget-heading" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <Section
+              id="budget-heading"
+              number={2}
+              title="How much do you usually spend on food?"
+              subtitle="Pick every budget range per meal that suits you. Tap again to remove one."
+              error={errors.budget_ranges}
+              aside={<SelectedCount count={budgetRanges.length} />}
+            >
+              <div role="group" aria-labelledby="budget-heading" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {options.budget_ranges.map((option) => (
-                  <BudgetOption key={option.value} option={option} selected={budgetRange === option.value} onSelect={selectBudget} />
+                  <BudgetOption key={option.value} option={option} selected={budgetRanges.includes(option.value)} onToggle={toggleBudget} />
                 ))}
               </div>
             </Section>
@@ -261,12 +279,18 @@ export default function Personalization() {
               id="location-heading"
               number={3}
               title="Where do you usually look for food?"
-              subtitle="Optional. Restaurants in or near this municipality rank higher. Choose “Anywhere” to skip."
-              error={errors.preferred_location}
+              subtitle="Optional. Pick one or more; restaurants in or near them rank higher. Choose “Anywhere” to skip."
+              error={errors.preferred_locations}
+              aside={<SelectedCount count={locations.length} emptyLabel="Anywhere" />}
             >
-              <div role="radiogroup" aria-labelledby="location-heading" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div role="group" aria-labelledby="location-heading" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[...options.locations, ANYWHERE].map((option) => (
-                  <LocationOption key={option.value || 'anywhere'} option={option} selected={location === option.value} onSelect={selectLocation} />
+                  <LocationOption
+                    key={option.value || 'anywhere'}
+                    option={option}
+                    selected={option.value === ANYWHERE.value ? locations.length === 0 : locations.includes(option.value)}
+                    onToggle={toggleLocation}
+                  />
                 ))}
               </div>
             </Section>
@@ -295,8 +319,8 @@ export default function Personalization() {
               ) : (
                 <>
                   <strong className="text-ink">{selectedCount}</strong> {selectedCount === 1 ? 'category' : 'categories'} ·{' '}
-                  {options.budget_ranges.find((option) => option.value === budgetRange)?.label ?? 'No budget'} ·{' '}
-                  {options.locations.find((option) => option.value === location)?.label ?? 'Anywhere'}
+                  {summarize(budgetRanges, options.budget_ranges, 'No budget', 'budget ranges')} ·{' '}
+                  {summarize(locations, options.locations, 'Anywhere', 'municipalities')}
                 </>
               )}
             </p>

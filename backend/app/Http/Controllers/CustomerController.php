@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\BudgetRange;
 use App\Enums\Municipality;
+use App\Http\Resources\DishRecommendationResource;
 use App\Http\Resources\FoodCategoryResource;
 use App\Http\Resources\RecommendationResource;
 use App\Http\Resources\RestaurantDetailsResource;
@@ -25,8 +26,11 @@ class CustomerController extends Controller
 {
     private const FEED_SIZE = 6;
 
+    private const DISH_FEED_SIZE = 8;
+
     /**
-     * Personalized recommendations plus the category and filter choices for the page.
+     * Personalized restaurant and dish recommendations plus the category and filter
+     * choices for the page.
      *
      * Optional `latitude`/`longitude` (the device location) are used for distance only when
      * they fall inside the 2nd District; otherwise the preferred municipality is used.
@@ -46,7 +50,8 @@ class CustomerController extends Controller
         $origin = $this->originInsideDistrict($location);
         $preference = $customer->preference()->with('categories')->first();
         $profile = $preferences->fromPreference($customer, $preference, $origin);
-        $recommendations = $engine->recommend($profile, self::FEED_SIZE);
+        $feed = $engine->feed($profile, self::FEED_SIZE, self::DISH_FEED_SIZE);
+        $recommendations = $feed->restaurants;
 
         $recorder->record($customer, RecommendationLog::CONTEXT_DISCOVER, $profile, $recommendations);
 
@@ -58,6 +63,7 @@ class CustomerController extends Controller
         return response()->json([
             'preferences' => $preference ? new UserPreferenceResource($preference) : null,
             'recommendations' => RecommendationResource::collection($recommendations),
+            'dish_recommendations' => DishRecommendationResource::collection($feed->dishes),
             'categories' => $categories->map(fn (FoodCategory $category) => [
                 ...(new FoodCategoryResource($category))->resolve(),
                 'restaurants_count' => $category->listed_restaurants_count,

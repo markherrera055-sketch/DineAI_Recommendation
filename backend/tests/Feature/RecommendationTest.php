@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\InteractionType;
+use App\Enums\Municipality;
+use App\Models\CustomerInteraction;
 use App\Models\FoodCategory;
 use App\Models\MenuItem;
 use App\Models\RecommendationLog;
@@ -207,4 +210,112 @@ test('the engine applies request filters for the chatbot', function () {
     $results = app(RecommendationEngine::class)->recommend($profile, 5, ['municipality' => 'roxas']);
 
     expect($results->map(fn ($recommendation) => $recommendation->restaurant->name)->all())->toBe(['Roxas seafood']);
+});
+
+function categoryId(string $slug): int
+{
+    return FoodCategory::where('slug', $slug)->value('id');
+}
+
+test('the discover feed also recommends individual dishes that fit the saved preferences', function () {
+    $customer = customerWithPreferences(['seafood'], '100_200', 'bongabong', ['food_attributes' => ['spicy']]);
+    $seafood = ['food_category_id' => categoryId('seafood')];
+    $pork = ['food_category_id' => categoryId('pork')];
+
+    recommendable('Bongabong Seafood', 'bongabong', ['seafood'], [
+        ['Grilled tilapia', 150, true, $seafood],
+        ['Spicy shrimp', 180, true, [...$seafood, 'food_attributes' => ['spicy']]],
+        ['Fish fillet', 120, true, $seafood],
+        ['Lobster platter', 650, true, $seafood],
+        ['Sold out squid', 140, false, $seafood],
+    ]);
+    recommendable('Gloria Grill', 'gloria', ['pork'], [
+        ['Pork sisig', 160, true, $pork],
+        ['Spicy pork adobo', 170, true, [...$pork, 'food_attributes' => ['spicy']]],
+    ]);
+
+    $dishes = collect($this->actingAs($customer)->getJson('/api/customer/discover')->assertOk()->json('dish_recommendations'));
+
+    // Over budget, unavailable and unrelated dishes are left out, and one restaurant gives at most two.
+    expect($dishes->pluck('dish.name')->all())->toBe(['Spicy shrimp', 'Fish fillet', 'Spicy pork adobo']);
+
+    $top = $dishes->first();
+    expect($top['match'])->toBe(100)
+        ->and($top['dish']['price'])->toEqual(180)
+        ->and($top['dish']['category'])->toBe('Seafood')
+        ->and($top['restaurant']['name'])->toBe('Bongabong Seafood')
+        ->and(collect($top['reasons'])->pluck('text')->all())->toBe([
+            'Seafood — your preferred category',
+            'Spicy, as you prefer',
+            'Fits your ₱100–₱200 budget',
+            'In Bongabong, your preferred municipality',
+        ]);
+
+    // A dish outside the preferred categories still fits through a preferred attribute, with a lower match.
+    expect($dishes->last()['match'])->toBeLessThan($dishes->get(1)['match']);
+});
+
+test('dishes customers open often rank higher among equally good matches', function () {
+    $customer = customerWithPreferences(['chicken'], '100_200', null);
+    $chicken = ['food_category_id' => categoryId('chicken')];
+    $restaurant = recommendable('Chicken house', 'roxas', ['chicken'], [['Inasal', 150, true, $chicken], ['Pecho', 150, true, $chicken]]);
+    $pecho = $restaurant->menuItems()->where('name', 'Pecho')->sole();
+
+    CustomerInteraction::factory()->count(3)->create([
+        'restaurant_id' => $restaurant->id,
+        'menu_item_id' => $pecho->id,
+        'type' => InteractionType::MenuItemClick,
+    ]);
+
+    $dishes = $this->actingAs($customer)->getJson('/api/customer/discover')->assertOk()->json('dish_recommendations');
+
+    expect(collect($dishes)->pluck('dish.name')->all())->toBe(['Pecho', 'Inasal'])
+        ->and(collect($dishes[0]['reasons'])->firstWhere('factor', 'popularity')['text'])->toBe('Viewed 3 times in the last 30 days');
+});
+
+test('no dishes are recommended when none fit the food preferences', function () {
+    $customer = customerWithPreferences(['desserts'], '100_200');
+    recommendable('Pork place', 'bongabong', ['pork'], [['Sisig', 150, true, ['food_category_id' => categoryId('pork')]]]);
+
+    $this->actingAs($customer)->getJson('/api/customer/discover')
+        ->assertOk()
+        ->assertJsonCount(0, 'dish_recommendations');
+});
+
+test('the chatbot engine call does not compute dish picks', function () {
+    $customer = customerWithPreferences(['seafood']);
+    recommendable('Roxas seafood', 'roxas', ['seafood'], [['Fish', 150, true, ['food_category_id' => categoryId('seafood')]]]);
+
+    $profile = app(PreferenceRetriever::class)->forCustomer($customer);
+
+    expect(app(RecommendationEngine::class)->feed($profile, 5, 0)->dishes)->toBeEmpty()
+        ->and(app(RecommendationEngine::class)->feed($profile, 5, 4)->dishes)->toHaveCount(1);
+});
+
+test('several budget ranges and municipalities are all used for recommendations', function () {
+    $customer = customerWithPreferences(['seafood'], '100_200', null, [
+        'budget_ranges' => ['100_200', '201_300'],
+        'preferred_locations' => ['bulalacao', 'pinamalayan'],
+    ]);
+
+    recommendable('Pinamalayan seafood', 'pinamalayan', ['seafood'], [['Grilled fish', 280]]);
+    recommendable('Bulalacao seafood', 'bulalacao', ['seafood'], [['Fish fillet', 150]]);
+    recommendable('Roxas seafood', 'roxas', ['seafood'], [['Shrimp', 150]]);
+    recommendable('Too pricey seafood', 'pinamalayan', ['seafood'], [['Lobster', 450]]);
+
+    $recommendations = collect($this->actingAs($customer)->getJson('/api/customer/discover')->assertOk()->json('recommendations'));
+
+    // The highest budget picked (₱201–₱300) sets the price cap.
+    expect($recommendations->pluck('restaurant.name')->all())->not->toContain('Too pricey seafood')
+        ->and($recommendations->pluck('restaurant.name')->take(2)->sort()->values()->all())->toBe(['Bulalacao seafood', 'Pinamalayan seafood'])
+        ->and($recommendations->last()['restaurant']['name'])->toBe('Roxas seafood');
+
+    $pinamalayan = $recommendations->firstWhere('restaurant.name', 'Pinamalayan seafood');
+    expect(collect($pinamalayan['reasons'])->firstWhere('factor', 'location')['text'])->toBe('In Pinamalayan, one of your preferred municipalities')
+        ->and(collect($pinamalayan['reasons'])->firstWhere('factor', 'budget')['text'])->toBe('Every listed dish fits your ₱100–₱200 or ₱201–₱300 budget');
+
+    // Roxas is measured from the nearer preferred town: Bulalacao, not Pinamalayan.
+    $profile = app(PreferenceRetriever::class)->forCustomer($customer);
+    expect($profile->maxPrice)->toBe(300.0)
+        ->and($profile->nearestMunicipality(Restaurant::firstWhere('name', 'Roxas seafood')))->toBe(Municipality::Bulalacao);
 });

@@ -9,14 +9,13 @@ function PinIcon({ className }) {
   );
 }
 
-/** One municipality in the single-select location group. */
-export default function LocationOption({ option, selected, onSelect }) {
+/** One municipality in the multi-select location group; tapping toggles it. */
+export default function LocationOption({ option, selected, onToggle }) {
   return (
     <button
       type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={() => onSelect(option.value)}
+      aria-pressed={selected}
+      onClick={() => onToggle(option.value)}
       className={cn(
         'flex items-center gap-3 rounded-xl border-2 px-4 py-3.5 text-left transition-colors',
         selected ? 'border-forest bg-forest text-white' : 'border-transparent bg-white text-ink hover:border-sage',

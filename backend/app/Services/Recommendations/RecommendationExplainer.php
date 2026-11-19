@@ -3,6 +3,7 @@
 namespace App\Services\Recommendations;
 
 use App\Enums\FoodAttribute;
+use App\Models\MenuItem;
 use App\Models\Restaurant;
 use Illuminate\Support\Arr;
 
@@ -17,6 +18,8 @@ class RecommendationExplainer
     private const GOOD_RATING = 4.0;
 
     private const NOTABLE_FAVORITES = 3;
+
+    private const NOTABLE_DISH_CLICKS = 3;
 
     /**
      * @param  array<string, mixed>  $score  RecommendationScorer::score() output
@@ -37,17 +40,9 @@ class RecommendationExplainer
                 : "{$score['affordable_count']} of {$score['available_count']} dishes fit your {$profile->budgetLabel} budget"];
         }
 
-        if ($score['distance_km'] !== null) {
-            $reason = match (true) {
-                $profile->origin === null && $profile->municipality === $restaurant->municipality => "In {$restaurant->municipality->label()}, your preferred municipality",
-                $score['distance_km'] > self::NEARBY_KM => null,
-                $profile->origin !== null => self::km($score['distance_km']).' from your location',
-                default => self::km($score['distance_km'])." from {$profile->municipality->label()}",
-            };
-
-            if ($reason !== null) {
-                $reasons[] = ['factor' => 'location', 'text' => $reason];
-            }
+        $location = $this->locationReason($profile, $restaurant, $score['distance_km']);
+        if ($location !== null) {
+            $reasons[] = ['factor' => 'location', 'text' => $location];
         }
 
         if ($score['matched_attributes'] !== []) {
@@ -75,17 +70,83 @@ class RecommendationExplainer
     }
 
     /**
-     * "Seafood", "Seafood and Chicken", "Seafood, Chicken and Pork".
+     * Reasons for one recommended dish (see DishRecommender), most personal first.
+     *
+     * @param  array{category_match: bool, matched_attributes: list<string>, shares_history: bool}  $fit
+     * @param  array<string, mixed>  $restaurantScore  RecommendationScorer::score() output for the dish's restaurant
+     * @return list<array{factor: string, text: string}>
+     */
+    public function dishReasons(PreferenceProfile $profile, Restaurant $restaurant, MenuItem $dish, array $fit, array $restaurantScore, int $recentClicks): array
+    {
+        $reasons = [];
+
+        if ($fit['category_match']) {
+            $name = $profile->categoryNames[(int) $dish->food_category_id] ?? $dish->category?->name;
+            $reasons[] = ['factor' => 'category', 'text' => $name ? "{$name} — your preferred category" : 'In your preferred category'];
+        }
+
+        if ($fit['matched_attributes'] !== []) {
+            $labels = array_map(fn (array $attribute) => strtolower($attribute['label']), FoodAttribute::describe($fit['matched_attributes']));
+            $reasons[] = ['factor' => 'attributes', 'text' => ucfirst(self::list($labels)).', as you prefer'];
+        }
+
+        // "Above ₱500" has no price cap, so "fits your budget" would say nothing.
+        if ($profile->hasBudget() && $profile->maxPrice !== null) {
+            $reasons[] = ['factor' => 'budget', 'text' => "Fits your {$profile->budgetLabel} budget"];
+        }
+
+        $location = $this->locationReason($profile, $restaurant, $restaurantScore['distance_km']);
+        if ($location !== null) {
+            $reasons[] = ['factor' => 'location', 'text' => $location];
+        }
+
+        if ($fit['shares_history'] && ! $fit['category_match']) {
+            $reasons[] = ['factor' => 'history', 'text' => 'Like the restaurants you saved or rated highly'];
+        }
+
+        if ($recentClicks >= self::NOTABLE_DISH_CLICKS) {
+            $reasons[] = ['factor' => 'popularity', 'text' => "Viewed {$recentClicks} times in the last 30 days"];
+        }
+
+        $reviews = (int) $restaurant->reviews_count;
+        if ($reviews > 0 && (float) $restaurant->rating_average >= self::GOOD_RATING) {
+            $average = number_format((float) $restaurant->rating_average, 1);
+            $reasons[] = ['factor' => 'rating', 'text' => "From a {$average}★ restaurant"];
+        }
+
+        return $reasons;
+    }
+
+    /**
+     * "In Bongabong, your preferred municipality", "About 8 km from your location", or null
+     * when there is no location or the restaurant is too far for distance to be a selling point.
+     */
+    private function locationReason(PreferenceProfile $profile, Restaurant $restaurant, ?float $distanceKm): ?string
+    {
+        if ($distanceKm === null) {
+            return null;
+        }
+
+        return match (true) {
+            $profile->origin === null && $profile->prefersMunicipality($restaurant->municipality) => "In {$restaurant->municipality->label()}, ".(count($profile->municipalities) === 1 ? 'your preferred municipality' : 'one of your preferred municipalities'),
+            $distanceKm > self::NEARBY_KM => null,
+            $profile->origin !== null => self::km($distanceKm).' from your location',
+            default => self::km($distanceKm)." from {$profile->nearestMunicipality($restaurant)->label()}",
+        };
+    }
+
+    /**
+     * "Seafood", "Seafood and Chicken", "Seafood, Chicken and Pork" (or "… or Pork").
      *
      * @param  list<string>  $items
      */
-    public static function list(array $items): string
+    public static function list(array $items, string $conjunction = 'and'): string
     {
         if (count($items) <= 1) {
             return $items[0] ?? '';
         }
 
-        return implode(', ', array_slice($items, 0, -1)).' and '.end($items);
+        return implode(', ', array_slice($items, 0, -1))." {$conjunction} ".end($items);
     }
 
     private static function km(float $distance): string

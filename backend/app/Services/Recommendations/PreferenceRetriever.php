@@ -2,7 +2,9 @@
 
 namespace App\Services\Recommendations;
 
+use App\Enums\BudgetRange;
 use App\Enums\InteractionType;
+use App\Enums\Municipality;
 use App\Models\User;
 use App\Models\UserPreference;
 use Illuminate\Support\Facades\DB;
@@ -37,18 +39,35 @@ class PreferenceRetriever
      */
     public function fromPreference(User $customer, ?UserPreference $preference, ?array $origin = null): PreferenceProfile
     {
-        $budget = $preference?->budget_range;
+        $budgets = $preference?->budgetRanges() ?? [];
 
         return new PreferenceProfile(
             categoryIds: $preference?->categories->pluck('id')->all() ?? [],
             categoryNames: $preference?->categories->pluck('name', 'id')->all() ?? [],
-            maxPrice: $budget?->maxPrice(),
-            budgetLabel: $budget?->label(),
-            municipality: $preference?->preferred_location?->isInSecondDistrict() ? $preference->preferred_location : null,
+            maxPrice: $this->maxPrice($budgets),
+            budgetLabel: $budgets === [] ? null : RecommendationExplainer::list(array_map(fn (BudgetRange $budget) => $budget->label(), $budgets), 'or'),
+            municipalities: array_values(array_filter($preference?->preferredLocations() ?? [], fn (Municipality $place) => $place->isInSecondDistrict())),
             origin: $origin,
             foodAttributes: $preference?->food_attributes ?? [],
             learnedCategoryIds: $this->learnedCategoryIds($customer),
         );
+    }
+
+    /**
+     * With several budget ranges picked, the price cap is the highest one's (a cheaper dish
+     * still fits a higher budget); null when "Above ₱500" is among them or none was picked.
+     *
+     * @param  list<BudgetRange>  $budgets
+     */
+    private function maxPrice(array $budgets): ?float
+    {
+        if ($budgets === []) {
+            return null;
+        }
+
+        $caps = array_map(fn (BudgetRange $budget) => $budget->maxPrice(), $budgets);
+
+        return in_array(null, $caps, true) ? null : max($caps);
     }
 
     /**

@@ -28,9 +28,15 @@ function groupMenu(menu) {
   return [...groups.entries()];
 }
 
-function Dish({ dish, restaurantId }) {
-  const [open, setOpen] = useState(false);
+function Dish({ dish, restaurantId, highlighted = false }) {
+  const [open, setOpen] = useState(highlighted);
   const hasDetails = Boolean(dish.description || dish.food_attributes.length || dish.image_url);
+  const itemRef = useRef(null);
+
+  // A dish opened from a recommendation is expanded and scrolled into view.
+  useEffect(() => {
+    if (highlighted) itemRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [highlighted]);
 
   function toggle() {
     if (!open) trackInteraction({ restaurantId, type: 'menu_item_click', source: SOURCES.restaurantPage, menuItemId: dish.id });
@@ -38,7 +44,7 @@ function Dish({ dish, restaurantId }) {
   }
 
   return (
-    <li className="border-b border-line">
+    <li ref={itemRef} className={cn('border-b border-line', highlighted && 'bg-mint/40')}>
       <button type="button" onClick={toggle} aria-expanded={open} className="grid min-h-14 w-full grid-cols-[1fr_auto_20px] items-center gap-3 px-2 py-3 text-left hover:bg-canvas/60">
         <span className="text-[15px] font-medium">{dish.name}</span>
         <span className="text-[15px] font-semibold text-forest">{formatPrice(dish.price)}</span>
@@ -120,7 +126,7 @@ export default function RestaurantDetails() {
                 <h3 className="px-2 text-[13px] font-semibold tracking-wide text-tangerine uppercase">{category}</h3>
                 <ul className="mt-1 border-t border-line">
                   {dishes.map((dish) => (
-                    <Dish key={dish.id} dish={dish} restaurantId={restaurant.id} />
+                    <Dish key={dish.id} dish={dish} restaurantId={restaurant.id} highlighted={dish.id === state?.dishId} />
                   ))}
                 </ul>
               </div>

@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
  * Content-based restaurant and dish recommendations for customers.
  *
  *   load preferences → eligible restaurants → score → explain → rank → (caller records)
+ *                                            ↳ DishRecommender: dishes across those restaurants
  *
  * Used by the Discover feed and the chatbot, so both always agree. Each step lives in its
  * own class: PreferenceRetriever, EligibilityFilter, RecommendationScorer,
@@ -22,6 +23,7 @@ class RecommendationEngine
         private EligibilityFilter $eligibility,
         private RecommendationScorer $scorer,
         private RecommendationExplainer $explainer,
+        private DishRecommender $dishes,
     ) {}
 
     /**
@@ -30,17 +32,28 @@ class RecommendationEngine
      */
     public function recommend(PreferenceProfile $profile, int $limit = 6, array $filters = []): Collection
     {
+        return $this->feed($profile, $limit, 0, $filters)->restaurants;
+    }
+
+    /**
+     * Ranked restaurants plus ranked individual dishes (see DishRecommender), both from
+     * the same eligible restaurants, so the Discover page needs one candidate query.
+     *
+     * @param  array{municipality?: string|null, category_ids?: list<int>, search?: string|null, restaurant_ids?: list<int>}  $filters  hard filters for this request
+     */
+    public function feed(PreferenceProfile $profile, int $restaurantLimit, int $dishLimit, array $filters = []): RecommendationFeed
+    {
         $candidates = $this->eligibility->candidates($profile, $filters);
 
         if ($candidates->isEmpty()) {
-            return collect();
+            return new RecommendationFeed(collect(), collect());
         }
 
         $popularity = $this->relativePopularity($candidates);
 
         // Score and rank every candidate; reasons and dishes don't affect the order, so
         // they are only worked out for the restaurants that make the list.
-        $ranked = $candidates
+        $scored = $candidates
             ->map(function (Restaurant $restaurant) use ($profile, $popularity) {
                 $score = $this->scorer->score($profile, $restaurant);
 
@@ -54,11 +67,24 @@ class RecommendationEngine
                 fn (array $a, array $b) => $b['rank'] <=> $a['rank'],
                 fn (array $a, array $b) => $a['restaurant']->name <=> $b['restaurant']->name,
             ])
-            ->take($limit)
             ->values();
+
+        $ranked = $scored->take($restaurantLimit)->values();
 
         $this->eligibility->loadDishDetails($ranked->pluck('restaurant'));
 
+        return new RecommendationFeed(
+            restaurants: $this->present($profile, $ranked),
+            dishes: $this->dishes->recommend($profile, $scored, $dishLimit),
+        );
+    }
+
+    /**
+     * @param  Collection<int, array{restaurant: Restaurant, score: array<string, mixed>, rank: float}>  $ranked
+     * @return Collection<int, Recommendation>
+     */
+    private function present(PreferenceProfile $profile, Collection $ranked): Collection
+    {
         return $ranked->map(fn (array $entry) => new Recommendation(
             restaurant: $entry['restaurant'],
             match: $entry['score']['match'],

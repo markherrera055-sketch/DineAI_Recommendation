@@ -45,12 +45,19 @@ class UserPreferenceController extends Controller
         $user = $request->user();
         $validated = $request->validated();
 
-        $preference = DB::transaction(function () use ($user, $validated): UserPreference {
+        // Stored in display order; the single columns keep the highest budget (the effective
+        // price cap) and the first municipality for analytics and older readers.
+        $budgets = array_values(array_filter(BudgetRange::cases(), fn (BudgetRange $budget) => in_array($budget->value, $validated['budget_ranges'], true)));
+        $places = array_values(array_filter(Municipality::secondDistrict(), fn (Municipality $place) => in_array($place->value, $validated['preferred_locations'] ?? [], true)));
+
+        $preference = DB::transaction(function () use ($user, $validated, $budgets, $places): UserPreference {
             $preference = $user->preference()->updateOrCreate(
                 [],
                 [
-                    'budget_range' => $validated['budget_range'],
-                    'preferred_location' => $validated['preferred_location'] ?? null,
+                    'budget_range' => end($budgets)->value,
+                    'budget_ranges' => array_map(fn (BudgetRange $budget) => $budget->value, $budgets),
+                    'preferred_location' => $places[0]->value ?? null,
+                    'preferred_locations' => array_map(fn (Municipality $place) => $place->value, $places) ?: null,
                     'food_attributes' => array_values($validated['food_attributes'] ?? []) ?: null,
                 ],
             );
