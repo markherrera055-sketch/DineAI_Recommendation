@@ -1,0 +1,571 @@
+name: Authentication
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/register/customer
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Create a customer account. Customers can use DineAI immediately.'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Must not be greater than 255 characters.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      email:
+        custom: []
+        name: email
+        description: 'Must be a valid email address. Must not be greater than 255 characters.'
+        required: true
+        example: zbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: ''
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: b
+      email: zbailey@example.net
+      password: architecto
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/login
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Verify the credentials against the database and start a session.'
+      description: |-
+        LoginThrottle locks an email address for 2 minutes after 3 wrong passwords in a row
+        (HTTP 429 with the time left), without affecting any other email address. A successful
+        sign-in clears that email's counter. Existing passwords are checked as they are: the
+        stronger password policy only applies when a password is created or changed.
+
+        Inactive (suspended) accounts are refused here, so a session is never started for them.
+        Legacy owners whose application is pending or rejected may still sign in, but only to
+        read their application status; the `approved` middleware guards everything else.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: 'Must be a valid email address.'
+        required: true
+        example: gbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: ''
+        required: true
+        example: '|]|{+-'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      remember:
+        custom: []
+        name: remember
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: gbailey@example.net
+      password: '|]|{+-'
+      remember: false
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/login/lockout
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Whether an email address is locked right now, and for how long.'
+      description: |-
+        The login page calls this after a refresh, in another tab or browser, or when the
+        email changes, so the countdown always matches the server. It reveals nothing about
+        whether the account exists (unknown emails are locked the same way) and never shows
+        the failed attempt count.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: 'Must be a valid email address. Must not be greater than 255 characters.'
+        required: true
+        example: gbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: gbailey@example.net
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/tokens
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Check the credentials and issue a new token.'
+      description: |-
+        Wrong passwords count towards the same per-email lockout as the login form, and
+        inactive (suspended) accounts are refused.
+
+        Least privilege: a token can only get abilities of the user's role
+        (App\Enums\TokenAbility::forRole()), the client may ask for fewer (`abilities`), and
+        every token expires (`expires_in_days`, at most dineai.api_tokens.max_lifetime_days).
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: 'The account email address. Must be a valid email address.'
+        required: true
+        example: customer@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: 'The account password.'
+        required: true
+        example: 'Tamaraw#Trail2026'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      device_name:
+        custom: []
+        name: device_name
+        description: 'A name for the token, so it can be recognised in the token list. Must not be greater than 100 characters.'
+        required: true
+        example: 'Reporting script'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      abilities:
+        custom: []
+        name: abilities
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues:
+          - 'catalog:read'
+          - 'account:update'
+          - 'restaurants:read'
+          - 'preferences:read'
+          - 'preferences:write'
+          - 'favorites:read'
+          - 'favorites:write'
+          - 'reviews:write'
+          - 'chatbot:use'
+          - 'interactions:write'
+          - 'restaurant:own:read'
+          - 'restaurant:own:update'
+          - 'menu-items:own:create'
+          - 'menu-items:own:update'
+          - 'menu-items:own:delete'
+          - 'roi-records:own:write'
+          - 'admin:read'
+          - 'admin:account:update'
+          - 'applications:review'
+          - 'restaurants:manage'
+          - 'menu-items:create'
+          - 'menu-items:update'
+          - 'menu-items:delete'
+          - 'users:manage'
+          - 'categories:manage'
+          - 'reviews:moderate'
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      expires_in_days:
+        custom: []
+        name: expires_in_days
+        description: 'Optional. Days until the token expires; at most the configured maximum (30 by default), which is also the default. Must be at least 1. Must not be greater than 30.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: customer@example.com
+      password: 'Tamaraw#Trail2026'
+      device_name: 'Reporting script'
+      abilities:
+        - architecto
+      expires_in_days: 7
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"token": "7|Xb3kq9...", "token_type": "Bearer", "token_details": {"id": 7, "name": "Reporting script", "abilities": ["catalog:read", "restaurants:read"], "is_current": false, "last_used_at": null, "expires_at": "2026-12-19T08:00:00+00:00", "created_at": "2026-11-19T08:00:00+00:00"}, "data": {"id": 12, "name": "Juan Dela Cruz", "email": "customer@example.com", "role": "customer"}, "message": "Your API token has been created. Copy it now: it will not be shown again."}'
+        headers: []
+        description: 'Token issued'
+      -
+        custom: []
+        status: 422
+        content: '{"message": "A Customer token cannot have: users:manage.", "errors": {"abilities": ["A Customer token cannot have: users:manage."]}}'
+        headers: []
+        description: 'Ability outside the role'
+      -
+        custom: []
+        status: 429
+        content: '{"message": "Too many incorrect password attempts. Your account has been temporarily locked for security purposes.", "locked": true, "retry_after": 120, "retry_after_ms": 120000, "locked_until": "2026-11-19T08:02:00+00:00", "lockout_seconds": 120}'
+        headers: []
+        description: 'Too many wrong passwords'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/user
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Return the currently authenticated user.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/logout
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        End the session and rotate the CSRF token. A request made with an API token
+        (Authorization: Bearer) revokes that token instead, since it has no session.
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/tokens
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: "The signed-in user's tokens, newest first."
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: api/v1/tokens/current
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Revoke the token this request was authenticated with.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message": "Your API token has been revoked."}'
+        headers: []
+        description: ''
+      -
+        custom: []
+        status: 400
+        content: '{"message": "This request was not made with an API token. Use POST /api/v1/logout to end a browser session."}'
+        headers: []
+        description: 'Signed in with the session cookie'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: api/v1/tokens
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Revoke every token of the signed-in user, e.g. after a device was lost.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/tokens/{id}'
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Revoke one of the signed-in user's tokens. Another user's token id is reported as not found."
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the token.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

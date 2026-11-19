@@ -1,0 +1,1680 @@
+name: 'Admin: Dashboard and Analytics'
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/dashboard
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Live platform totals, plus what needs attention next.'
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/batch
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: year
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: gloria
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: favorites
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: desc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sections:
+        custom: []
+        name: sections
+        description: ''
+        required: false
+        example:
+          - summary
+        type: 'string[]'
+        enumValues:
+          - summary
+          - registrations
+          - restaurants
+          - food-preferences
+          - recommendations
+          - engagement
+          - budgets
+          - ratings
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: year
+      municipality: gloria
+      category: 16
+      sort: favorites
+      direction: desc
+      page: 22
+      per_page: 7
+      sections:
+        - summary
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/summary
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: month
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: mansalay
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: engagement
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: asc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: month
+      municipality: mansalay
+      category: 16
+      sort: engagement
+      direction: asc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/registrations
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: day
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: bansud
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: reviews
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: desc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: day
+      municipality: bansud
+      category: 16
+      sort: reviews
+      direction: desc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/restaurants
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: year
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: roxas
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: favorites
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: desc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: year
+      municipality: roxas
+      category: 16
+      sort: favorites
+      direction: desc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/food-preferences
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: week
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: pinamalayan
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: rating
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: desc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: week
+      municipality: pinamalayan
+      category: 16
+      sort: rating
+      direction: desc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/recommendations
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: month
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: bulalacao
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: recommendations
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: asc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: month
+      municipality: bulalacao
+      category: 16
+      sort: recommendations
+      direction: asc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/engagement
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: day
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: gloria
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: engagement
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: asc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: day
+      municipality: gloria
+      category: 16
+      sort: engagement
+      direction: asc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/budgets
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: year
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: bulalacao
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: rating
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: asc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: year
+      municipality: bulalacao
+      category: 16
+      sort: rating
+      direction: asc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/ratings
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: month
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: gloria
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: engagement
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: asc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: month
+      municipality: gloria
+      category: 16
+      sort: engagement
+      direction: asc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/analytics/top-restaurants
+    metadata:
+      custom: []
+      groupName: 'Admin: Dashboard and Analytics'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      from:
+        custom: []
+        name: from
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>.'
+        required: false
+        example: '2022-12-13'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      to:
+        custom: []
+        name: to
+        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-19</code>. Must be a date after or equal to <code>from</code>.'
+        required: false
+        example: '2052-12-12'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      interval:
+        custom: []
+        name: interval
+        description: ''
+        required: false
+        example: year
+        type: string
+        enumValues:
+          - day
+          - week
+          - month
+          - year
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: roxas
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: ''
+        required: false
+        example: reviews
+        type: string
+        enumValues:
+          - engagement
+          - rating
+          - reviews
+          - favorites
+          - recommendations
+          - name
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: ''
+        required: false
+        example: asc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Must be at least 1.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Must be at least 5. Must not be greater than 50.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      from: '2022-12-13'
+      to: '2052-12-12'
+      interval: year
+      municipality: roxas
+      category: 16
+      sort: reviews
+      direction: asc
+      page: 22
+      per_page: 7
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

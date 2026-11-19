@@ -36,6 +36,10 @@ class TokenController extends Controller
      * Least privilege: a token can only get abilities of the user's role
      * (App\Enums\TokenAbility::forRole()), the client may ask for fewer (`abilities`), and
      * every token expires (`expires_in_days`, at most dineai.api_tokens.max_lifetime_days).
+     *
+     * @response 201 scenario="Token issued" {"token": "7|Xb3kq9...", "token_type": "Bearer", "token_details": {"id": 7, "name": "Reporting script", "abilities": ["catalog:read", "restaurants:read"], "is_current": false, "last_used_at": null, "expires_at": "2026-12-19T08:00:00+00:00", "created_at": "2026-11-19T08:00:00+00:00"}, "data": {"id": 12, "name": "Juan Dela Cruz", "email": "customer@example.com", "role": "customer"}, "message": "Your API token has been created. Copy it now: it will not be shown again."}
+     * @response 422 scenario="Ability outside the role" {"message": "A Customer token cannot have: users:manage.", "errors": {"abilities": ["A Customer token cannot have: users:manage."]}}
+     * @response 429 scenario="Too many wrong passwords" {"message": "Too many incorrect password attempts. Your account has been temporarily locked for security purposes.", "locked": true, "retry_after": 120, "retry_after_ms": 120000, "locked_until": "2026-11-19T08:02:00+00:00", "lockout_seconds": 120}
      */
     public function store(IssueTokenRequest $request, LoginThrottle $throttle): JsonResponse
     {
@@ -88,6 +92,9 @@ class TokenController extends Controller
 
     /**
      * Revoke the token this request was authenticated with.
+     *
+     * @response 200 {"message": "Your API token has been revoked."}
+     * @response 400 scenario="Signed in with the session cookie" {"message": "This request was not made with an API token. Use POST /api/v1/logout to end a browser session."}
      */
     public function destroyCurrent(Request $request): JsonResponse
     {

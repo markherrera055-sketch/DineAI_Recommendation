@@ -30,7 +30,7 @@ class UpdateAdminAccountRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()?->id)],
             'current_password' => ['required', 'string', 'current_password:web'],
             'password' => ['nullable', 'confirmed', Password::defaults()],
         ];

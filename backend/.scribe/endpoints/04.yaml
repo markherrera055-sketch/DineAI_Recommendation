@@ -1,0 +1,146 @@
+name: 'Customer: Preferences'
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/user/preferences
+    metadata:
+      custom: []
+      groupName: 'Customer: Preferences'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Return the customer's saved preferences (or null) and the selectable options."
+      description: '<aside class="notice">The account must be active (approved). Only for customers. API tokens need the `preferences:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/user/preferences
+    metadata:
+      custom: []
+      groupName: 'Customer: Preferences'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Create or update the customer's preferences and their selected categories."
+      description: '<aside class="notice">The account must be active (approved). Only for customers. API tokens need the `preferences:write` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      categories:
+        custom: []
+        name: categories
+        description: 'Must match an existing stored value.'
+        required: true
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      budget_ranges:
+        custom: []
+        name: budget_ranges
+        description: ''
+        required: true
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues:
+          - below_100
+          - '100_200'
+          - '201_300'
+          - '301_500'
+          - above_500
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      preferred_locations:
+        custom: []
+        name: preferred_locations
+        description: ''
+        required: true
+        example:
+          - roxas
+        type: 'string[]'
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      food_attributes:
+        custom: []
+        name: food_attributes
+        description: ''
+        required: false
+        example:
+          - kid_friendly
+        type: 'string[]'
+        enumValues:
+          - spicy
+          - vegetarian
+          - no_pork
+          - for_sharing
+          - kid_friendly
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      categories:
+        - 16
+      budget_ranges:
+        - architecto
+      preferred_locations:
+        - roxas
+      food_attributes:
+        - kid_friendly
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

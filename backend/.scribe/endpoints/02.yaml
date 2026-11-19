@@ -1,0 +1,121 @@
+name: Catalog
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/food-categories
+    metadata:
+      custom: []
+      groupName: Catalog
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List every food category a customer can choose from.'
+      description: '<aside class="notice">The account must be active (approved). API tokens need the `catalog:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/restaurants/map
+    metadata:
+      custom: []
+      groupName: Catalog
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Restaurants with a map pin inside the 2nd District, optionally filtered.'
+      description: '<aside class="notice">The account must be active (approved). API tokens need the `catalog:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: roxas
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'Must match an existing stored value.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      budget:
+        custom: []
+        name: budget
+        description: ''
+        required: false
+        example: '201_300'
+        type: string
+        enumValues:
+          - below_100
+          - '100_200'
+          - '201_300'
+          - '301_500'
+          - above_500
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      municipality: roxas
+      category: architecto
+      budget: '201_300'
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

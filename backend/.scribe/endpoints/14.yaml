@@ -1,0 +1,1608 @@
+name: 'Admin: Restaurants'
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/restaurants
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Restaurants, newest first. `?include=categories,menu_items` adds each restaurant's
+        food categories and current (non-archived) dishes; without it they are left out.
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      search:
+        custom: []
+        name: search
+        description: 'Must not be greater than 100 characters.'
+        required: false
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      status:
+        custom: []
+        name: status
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      search: b
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/admin/restaurants
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Must not be greater than 150 characters.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      cuisine:
+        custom: []
+        name: cuisine
+        description: 'Must not be greater than 100 characters.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: 'Must not be greater than 2000 characters.'
+        required: false
+        example: 'Animi quos velit et fugiat.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: true
+        example: roxas
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      address:
+        custom: []
+        name: address
+        description: 'Must not be greater than 255 characters.'
+        required: false
+        example: d
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      contact_number:
+        custom: []
+        name: contact_number
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      email:
+        custom: []
+        name: email
+        description: 'Must be a valid email address. Must not be greater than 255 characters.'
+        required: false
+        example: zbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      latitude:
+        custom: []
+        name: latitude
+        description: 'This field is required when <code>longitude</code> is present. Must be between 12.19 and 13.14.'
+        required: false
+        example: 12
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      longitude:
+        custom: []
+        name: longitude
+        description: 'This field is required when <code>latitude</code> is present. Must be between 121.21 and 121.58.'
+        required: false
+        example: 121
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours:
+        custom: []
+        name: opening_hours
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.mon:
+        custom: []
+        name: opening_hours.mon
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.mon.closed:
+        custom: []
+        name: opening_hours.mon.closed
+        description: 'This field is required when <code>opening_hours.mon</code> is present.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.mon.open:
+        custom: []
+        name: opening_hours.mon.open
+        description: 'This field is required when <code>opening_hours.mon.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.mon.close:
+        custom: []
+        name: opening_hours.mon.close
+        description: 'This field is required when <code>opening_hours.mon.closed</code> is <code>false</code>. The value and <code>opening_hours.mon.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.tue:
+        custom: []
+        name: opening_hours.tue
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.tue.closed:
+        custom: []
+        name: opening_hours.tue.closed
+        description: 'This field is required when <code>opening_hours.tue</code> is present.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.tue.open:
+        custom: []
+        name: opening_hours.tue.open
+        description: 'This field is required when <code>opening_hours.tue.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.tue.close:
+        custom: []
+        name: opening_hours.tue.close
+        description: 'This field is required when <code>opening_hours.tue.closed</code> is <code>false</code>. The value and <code>opening_hours.tue.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.wed:
+        custom: []
+        name: opening_hours.wed
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.wed.closed:
+        custom: []
+        name: opening_hours.wed.closed
+        description: 'This field is required when <code>opening_hours.wed</code> is present.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.wed.open:
+        custom: []
+        name: opening_hours.wed.open
+        description: 'This field is required when <code>opening_hours.wed.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.wed.close:
+        custom: []
+        name: opening_hours.wed.close
+        description: 'This field is required when <code>opening_hours.wed.closed</code> is <code>false</code>. The value and <code>opening_hours.wed.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.thu:
+        custom: []
+        name: opening_hours.thu
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.thu.closed:
+        custom: []
+        name: opening_hours.thu.closed
+        description: 'This field is required when <code>opening_hours.thu</code> is present.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.thu.open:
+        custom: []
+        name: opening_hours.thu.open
+        description: 'This field is required when <code>opening_hours.thu.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.thu.close:
+        custom: []
+        name: opening_hours.thu.close
+        description: 'This field is required when <code>opening_hours.thu.closed</code> is <code>false</code>. The value and <code>opening_hours.thu.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.fri:
+        custom: []
+        name: opening_hours.fri
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.fri.closed:
+        custom: []
+        name: opening_hours.fri.closed
+        description: 'This field is required when <code>opening_hours.fri</code> is present.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.fri.open:
+        custom: []
+        name: opening_hours.fri.open
+        description: 'This field is required when <code>opening_hours.fri.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.fri.close:
+        custom: []
+        name: opening_hours.fri.close
+        description: 'This field is required when <code>opening_hours.fri.closed</code> is <code>false</code>. The value and <code>opening_hours.fri.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sat:
+        custom: []
+        name: opening_hours.sat
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.sat.closed:
+        custom: []
+        name: opening_hours.sat.closed
+        description: 'This field is required when <code>opening_hours.sat</code> is present.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sat.open:
+        custom: []
+        name: opening_hours.sat.open
+        description: 'This field is required when <code>opening_hours.sat.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sat.close:
+        custom: []
+        name: opening_hours.sat.close
+        description: 'This field is required when <code>opening_hours.sat.closed</code> is <code>false</code>. The value and <code>opening_hours.sat.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sun:
+        custom: []
+        name: opening_hours.sun
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.sun.closed:
+        custom: []
+        name: opening_hours.sun.closed
+        description: 'This field is required when <code>opening_hours.sun</code> is present.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sun.open:
+        custom: []
+        name: opening_hours.sun.open
+        description: 'This field is required when <code>opening_hours.sun.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sun.close:
+        custom: []
+        name: opening_hours.sun.close
+        description: 'This field is required when <code>opening_hours.sun.closed</code> is <code>false</code>. The value and <code>opening_hours.sun.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      categories:
+        custom: []
+        name: categories
+        description: 'Must match an existing stored value.'
+        required: false
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      owner_id:
+        custom: []
+        name: owner_id
+        description: ''
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      name: b
+      cuisine: 'n'
+      description: 'Animi quos velit et fugiat.'
+      municipality: roxas
+      address: d
+      contact_number: architecto
+      email: zbailey@example.net
+      latitude: 12
+      longitude: 121
+      opening_hours:
+        mon:
+          closed: false
+          open: '14:22'
+          close: '14:22'
+        tue:
+          closed: true
+          open: '14:22'
+          close: '14:22'
+        wed:
+          closed: false
+          open: '14:22'
+          close: '14:22'
+        thu:
+          closed: false
+          open: '14:22'
+          close: '14:22'
+        fri:
+          closed: false
+          open: '14:22'
+          close: '14:22'
+        sat:
+          closed: true
+          open: '14:22'
+          close: '14:22'
+        sun:
+          closed: true
+          open: '14:22'
+          close: '14:22'
+      categories:
+        - 16
+      owner_id: 16
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/restaurants/assignable
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Restaurants without an owner account, for the "Assign Existing Restaurant" picker on
+        the new owner form. Archived restaurants are left out; restore them first.
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/restaurants/assignable-owners
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Restaurant owner accounts that don''t have a restaurant yet, for the "assign owner" picker.'
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/admin/restaurants/{id}'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        One restaurant with its recent history. Categories are always included;
+        `?include=menu_items` adds its current (non-archived) dishes.
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `admin:read` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/admin/restaurants/{id}'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Must not be greater than 150 characters.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      cuisine:
+        custom: []
+        name: cuisine
+        description: 'Must not be greater than 100 characters.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: 'Must not be greater than 2000 characters.'
+        required: false
+        example: 'Animi quos velit et fugiat.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      municipality:
+        custom: []
+        name: municipality
+        description: ''
+        required: true
+        example: roxas
+        type: string
+        enumValues:
+          - bansud
+          - bongabong
+          - bulalacao
+          - gloria
+          - mansalay
+          - pinamalayan
+          - roxas
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      address:
+        custom: []
+        name: address
+        description: 'Must not be greater than 255 characters.'
+        required: false
+        example: d
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      contact_number:
+        custom: []
+        name: contact_number
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      email:
+        custom: []
+        name: email
+        description: 'Must be a valid email address. Must not be greater than 255 characters.'
+        required: false
+        example: zbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      latitude:
+        custom: []
+        name: latitude
+        description: 'This field is required when <code>longitude</code> is present. Must be between 12.19 and 13.14.'
+        required: false
+        example: 12
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      longitude:
+        custom: []
+        name: longitude
+        description: 'This field is required when <code>latitude</code> is present. Must be between 121.21 and 121.58.'
+        required: false
+        example: 121
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours:
+        custom: []
+        name: opening_hours
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.mon:
+        custom: []
+        name: opening_hours.mon
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.mon.closed:
+        custom: []
+        name: opening_hours.mon.closed
+        description: 'This field is required when <code>opening_hours.mon</code> is present.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.mon.open:
+        custom: []
+        name: opening_hours.mon.open
+        description: 'This field is required when <code>opening_hours.mon.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.mon.close:
+        custom: []
+        name: opening_hours.mon.close
+        description: 'This field is required when <code>opening_hours.mon.closed</code> is <code>false</code>. The value and <code>opening_hours.mon.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.tue:
+        custom: []
+        name: opening_hours.tue
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.tue.closed:
+        custom: []
+        name: opening_hours.tue.closed
+        description: 'This field is required when <code>opening_hours.tue</code> is present.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.tue.open:
+        custom: []
+        name: opening_hours.tue.open
+        description: 'This field is required when <code>opening_hours.tue.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.tue.close:
+        custom: []
+        name: opening_hours.tue.close
+        description: 'This field is required when <code>opening_hours.tue.closed</code> is <code>false</code>. The value and <code>opening_hours.tue.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.wed:
+        custom: []
+        name: opening_hours.wed
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.wed.closed:
+        custom: []
+        name: opening_hours.wed.closed
+        description: 'This field is required when <code>opening_hours.wed</code> is present.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.wed.open:
+        custom: []
+        name: opening_hours.wed.open
+        description: 'This field is required when <code>opening_hours.wed.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.wed.close:
+        custom: []
+        name: opening_hours.wed.close
+        description: 'This field is required when <code>opening_hours.wed.closed</code> is <code>false</code>. The value and <code>opening_hours.wed.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.thu:
+        custom: []
+        name: opening_hours.thu
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.thu.closed:
+        custom: []
+        name: opening_hours.thu.closed
+        description: 'This field is required when <code>opening_hours.thu</code> is present.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.thu.open:
+        custom: []
+        name: opening_hours.thu.open
+        description: 'This field is required when <code>opening_hours.thu.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.thu.close:
+        custom: []
+        name: opening_hours.thu.close
+        description: 'This field is required when <code>opening_hours.thu.closed</code> is <code>false</code>. The value and <code>opening_hours.thu.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.fri:
+        custom: []
+        name: opening_hours.fri
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.fri.closed:
+        custom: []
+        name: opening_hours.fri.closed
+        description: 'This field is required when <code>opening_hours.fri</code> is present.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.fri.open:
+        custom: []
+        name: opening_hours.fri.open
+        description: 'This field is required when <code>opening_hours.fri.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.fri.close:
+        custom: []
+        name: opening_hours.fri.close
+        description: 'This field is required when <code>opening_hours.fri.closed</code> is <code>false</code>. The value and <code>opening_hours.fri.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sat:
+        custom: []
+        name: opening_hours.sat
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.sat.closed:
+        custom: []
+        name: opening_hours.sat.closed
+        description: 'This field is required when <code>opening_hours.sat</code> is present.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sat.open:
+        custom: []
+        name: opening_hours.sat.open
+        description: 'This field is required when <code>opening_hours.sat.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sat.close:
+        custom: []
+        name: opening_hours.sat.close
+        description: 'This field is required when <code>opening_hours.sat.closed</code> is <code>false</code>. The value and <code>opening_hours.sat.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sun:
+        custom: []
+        name: opening_hours.sun
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      opening_hours.sun.closed:
+        custom: []
+        name: opening_hours.sun.closed
+        description: 'This field is required when <code>opening_hours.sun</code> is present.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sun.open:
+        custom: []
+        name: opening_hours.sun.open
+        description: 'This field is required when <code>opening_hours.sun.closed</code> is <code>false</code>. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      opening_hours.sun.close:
+        custom: []
+        name: opening_hours.sun.close
+        description: 'This field is required when <code>opening_hours.sun.closed</code> is <code>false</code>. The value and <code>opening_hours.sun.open</code> must be different. Must match the regex /^([01]\d|2[0-3]):[0-5]\d$/.'
+        required: false
+        example: '14:22'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      categories:
+        custom: []
+        name: categories
+        description: 'Must match an existing stored value.'
+        required: false
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      owner_id:
+        custom: []
+        name: owner_id
+        description: ''
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      name: b
+      cuisine: 'n'
+      description: 'Animi quos velit et fugiat.'
+      municipality: roxas
+      address: d
+      contact_number: architecto
+      email: zbailey@example.net
+      latitude: 12
+      longitude: 121
+      opening_hours:
+        mon:
+          closed: false
+          open: '14:22'
+          close: '14:22'
+        tue:
+          closed: false
+          open: '14:22'
+          close: '14:22'
+        wed:
+          closed: true
+          open: '14:22'
+          close: '14:22'
+        thu:
+          closed: true
+          open: '14:22'
+          close: '14:22'
+        fri:
+          closed: true
+          open: '14:22'
+          close: '14:22'
+        sat:
+          closed: true
+          open: '14:22'
+          close: '14:22'
+        sun:
+          closed: true
+          open: '14:22'
+          close: '14:22'
+      categories:
+        - 16
+      owner_id: 16
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/admin/restaurants/{id}'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/admin/restaurants/{id}/restore'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/admin/restaurants/{id}/suspend'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      reason:
+        custom: []
+        name: reason
+        description: 'Must be at least 5 characters. Must not be greater than 500 characters.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      reason: b
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/admin/restaurants/{id}/reactivate'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/admin/restaurants/{id}/owner'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      owner_id:
+        custom: []
+        name: owner_id
+        description: ''
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      owner_id: 16
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/admin/restaurants/{id}/image'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/admin/restaurants/{id}/image'
+    metadata:
+      custom: []
+      groupName: 'Admin: Restaurants'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: '<aside class="notice">The account must be active (approved). Only for administrators. API tokens need the `restaurants:manage` ability.</aside>'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_API_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the restaurant.'
+        required: true
+        example: 564
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 564
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
