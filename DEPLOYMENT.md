@@ -269,30 +269,38 @@ node -v    # optional; only for method A in section 9
 ```bash
 ssh-keygen -t ed25519 -C "hostinger-dineai-deploy" -f ~/.ssh/github_dineai -N ""
 cat ~/.ssh/github_dineai.pub          # copy this line
+touch ~/.ssh/config && chmod 600 ~/.ssh/config
 cat >> ~/.ssh/config <<'EOF'
-Host github.com
+
+Host github-dineai
+    HostName github.com
+    User git
     IdentityFile ~/.ssh/github_dineai
     IdentitiesOnly yes
 EOF
-chmod 600 ~/.ssh/config
+ssh-keyscan -q github.com >> ~/.ssh/known_hosts
+ssh-keygen -lf ~/.ssh/known_hosts | grep ED25519   # must show SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU (GitHub's published key)
 ```
+
+The separate name `github-dineai` matters when the hosting account has other websites: their own
+Git access to `github.com` keeps working unchanged.
 
 On GitHub: repository → Settings → **Deploy keys** → Add deploy key → paste it, and leave
 **"Allow write access" unchecked** (the server only ever reads). Then test it:
-`ssh -T git@github.com` (it says you authenticated successfully).
+`ssh -T github-dineai` (it says you authenticated successfully).
 
 **If the repository is public**, nothing is needed; use its `https://` address below.
 
 ### 7.5 Clone the repository (outside public_html)
 
-💻 Your repository address: `git remote get-url origin`. For a private repository, use the SSH
-form `git@github.com:<GITHUB-OWNER>/<REPOSITORY>.git`.
+💻 Your repository's owner and name: `git remote get-url origin`. For a private repository, the
+address on the server is `git@github-dineai:<GITHUB-OWNER>/<REPOSITORY>.git` (the name from 7.4).
 
 🖥️
 
 ```bash
 cd ~
-git clone <REPOSITORY-ADDRESS> dineai-src
+git clone git@github-dineai:<GITHUB-OWNER>/<REPOSITORY>.git dineai-src     # or the https:// address of a public repository
 cd ~/dineai-src
 git checkout main
 git log -1 --oneline                   # the commit you are about to deploy
@@ -320,7 +328,8 @@ ls -la "$HOME/domains/dineai.site/public_html"   # must exist; note any default 
 
 ```bash
 cd ~/dineai-src/backend
-composer install --no-dev --optimize-autoloader --no-interaction
+composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+php artisan package:discover
 cp .env.production.example .env
 chmod 600 .env
 nano .env
@@ -337,8 +346,16 @@ Save with `Ctrl+O`, `Enter`, exit with `Ctrl+X`. Then generate the application k
 
 ```bash
 php artisan key:generate --force
-php artisan about --only=environment    # Environment: production, Debug Mode: OFF, URL: dineai.site
+php artisan config:show app.env      # production
+php artisan config:show app.debug    # false
+php artisan db:show                  # connects; shows MariaDB/MySQL version and 0 tables
 ```
+
+> **Hostinger disables PHP's `proc_open`, `exec` and `symlink`** (`php -r 'echo ini_get("disable_functions");'`).
+> That is why Composer runs with `--no-scripts` followed by `php artisan package:discover`
+> (Composer starts its scripts through `proc_open`), why `php artisan about` fails there (use
+> `config:show`), and why the storage link is made with `ln -s` instead of `php artisan storage:link`.
+> `deploy-backend.sh` already does all of this.
 
 Keep a private copy of `APP_KEY` (for example in a password manager). Losing it signs everyone out;
 leaking it means generating a new one.
@@ -463,7 +480,8 @@ The script, step by step, stopping at the first error:
    private temporary option file so the password never appears on a command line).
 4. `php artisan down` (the API answers 503 for about a minute; React pages keep loading).
 5. `git pull --ff-only origin main` (never a merge, reset or force; it stops if histories diverged).
-6. `composer install --no-dev --optimize-autoloader --no-interaction`, then clears the cached
+6. `composer install --no-dev --optimize-autoloader --no-interaction --no-scripts` and
+   `php artisan package:discover` (Hostinger disables `proc_open`), then clears the cached
    config/routes/views (the application cache with login lockouts and chatbot conversations is kept).
 7. `php artisan migrate --force` (only adds what is pending).
 8. `php artisan optimize` (config, route, event and view caches).
@@ -538,8 +556,9 @@ or an old `dist` built for another address: the publish script refuses those.
 
 **Cleaning up old assets** (optional, after the new version has worked for a while): files in
 `public_html/assets` that no longer appear in the current build are unused. List them with
-`comm -23 <(ls ~/domains/dineai.site/public_html/assets | sort) <(ls ~/dineai-uploads/<latest>/assets | sort)`
-and delete only those, after taking a fresh frontend backup.
+`for f in ~/domains/dineai.site/public_html/assets/*; do [ -e ~/dineai-uploads/<latest>/assets/"$(basename "$f")" ] || echo "$f"; done`
+and delete only those, after taking a fresh frontend backup. (Hostinger's shell has no `/dev/fd`,
+so `comm <(…) <(…)` does not work there.)
 
 **Explore Map services.** Road routes use the public OSRM demo server unless `VITE_ROUTING_URL` is
 set (fair-use, no uptime guarantee; the build prints a reminder). Map tiles come from OpenStreetMap
@@ -628,7 +647,7 @@ To test the server **before** DNS points at it, add `-ConnectTo <SERVER-IP>:443`
 
 ```bash
 cd ~/dineai-src/backend
-php artisan about --only=environment     # production, debug OFF, URL dineai.site
+php artisan config:show app.env          # production (`about` needs proc_open, disabled on Hostinger)
 php artisan migrate:status               # every migration "Ran"
 php artisan dineai:model:status --verify
 tail -n 50 storage/logs/laravel-$(date +%F).log
@@ -750,6 +769,7 @@ accounts or reassign restaurants in the admin screens instead.
 | `/api/...` returns 503 with Laravel's maintenance message | A deployment stopped in maintenance mode: section 13 |
 | HTTP 500 | `tail storage/logs/laravel-$(date +%F).log`; check PHP 8.3 + extensions; `php artisan optimize` after `.env` edits |
 | Photos don't show | `ls -la ~/domains/dineai.site/public_html/storage` must be a link to `…/backend/storage/app/public` **[verify symlinks]** |
+| `The Process class relies on proc_open, which is not available` | Hostinger disables `proc_open`: run Composer with `--no-scripts`, then `php artisan package:discover`; use `config:show` instead of `about` (section 7.7) |
 | `composer install` fails with "Class Knuckles\Scribe…" | You are on code older than the fix in `config/scribe.php`; update to current `main` |
 | Chatbot answers 503 | `php artisan dineai:model:status --verify` names the problem; section 11 |
 | Verification says HSTS is missing | Laravel didn't see the request as HTTPS: usually a CDN/proxy in front of the site (hPanel → CDN **[verify]**). See `TRUSTED_PROXIES` in section 15 |

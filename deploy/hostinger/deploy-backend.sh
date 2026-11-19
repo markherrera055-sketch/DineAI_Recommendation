@@ -292,7 +292,10 @@ info "Now at $(git log -1 --format='%h %s' HEAD)"
 # ---------------------------------------------------------------------------------------------
 step_name="composer install"
 say "composer install --no-dev"
-(cd "$backend" && "${composer_cmd[@]}" install --no-dev --optimize-autoloader --no-interaction --no-progress)
+# --no-scripts + package:discover run directly: Composer starts its scripts through PHP's
+# proc_open, which Hostinger disables (disable_functions), so they would fail there.
+(cd "$backend" && "${composer_cmd[@]}" install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts)
+artisan package:discover --ansi
 # Drop the previous release's cached config/routes/events/views so migrations read the current
 # .env. The application cache is kept (--except=cache): it holds login lockouts and open
 # chatbot conversations, and on a first deployment its database table does not exist yet.
@@ -383,7 +386,8 @@ printf '%s %s -> %s\n' "$stamp" "$previous_commit" "$new_commit" >> "$DINEAI_BAC
 trap - ERR
 set +e
 say "Checks"
-artisan about --only=environment
+# (`artisan about` needs proc_open, which Hostinger disables.)
+for key in app.env app.debug app.url; do artisan config:show "$key"; done
 if ! artisan dineai:model:status --verify; then
     warn "The chatbot model is missing or invalid, so the chatbot answers 503. See DEPLOYMENT.md (Chatbot model)."
 fi

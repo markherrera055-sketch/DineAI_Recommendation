@@ -131,7 +131,11 @@ find "$DINEAI_PUBLIC_HTML" -maxdepth 1 \( -name index.html -o -name .htaccess \)
 find "$DINEAI_PUBLIC_HTML/assets" -type d -exec chmod 755 {} +
 find "$DINEAI_PUBLIC_HTML/assets" -type f -exec chmod 644 {} +
 
-old_assets="$(comm -23 <(ls "$DINEAI_PUBLIC_HTML/assets" | sort) <(ls "$dist/assets" | sort) | wc -l)"
+# (A plain loop: Hostinger's CageFS has no /dev/fd, so `comm <(...) <(...)` cannot be used.)
+old_assets=0
+for published in "$DINEAI_PUBLIC_HTML"/assets/*; do
+    if [[ ! -e "$dist/assets/$(basename "$published")" ]]; then old_assets=$((old_assets + 1)); fi
+done
 info "Published. $old_assets older asset file(s) from previous builds were kept (harmless; see DEPLOYMENT.md to clean up)."
 
 if command -v curl >/dev/null 2>&1; then
