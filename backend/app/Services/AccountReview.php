@@ -89,6 +89,7 @@ class AccountReview
 
     /**
      * Blocks access but keeps the account, its restaurant and its approval history.
+     * Its API tokens are revoked, so reactivating the account doesn't bring them back.
      */
     public function suspend(User $admin, User $user): User
     {
@@ -97,6 +98,7 @@ class AccountReview
 
         return $this->transition($user, function () use ($admin, $user) {
             $user->forceFill(['status' => AccountStatus::Suspended])->save();
+            $user->tokens()->delete();
 
             ActivityLog::record($admin, 'account.suspended', "Suspended the {$user->role->label()} account of {$user->name}.", $user);
         });

@@ -31,8 +31,11 @@ class TokenController extends Controller
      * Check the credentials and issue a new token.
      *
      * Wrong passwords count towards the same per-email lockout as the login form, and
-     * inactive (suspended) accounts are refused. The token gets the abilities of the
-     * user's role (App\Enums\TokenAbility::forRole()).
+     * inactive (suspended) accounts are refused.
+     *
+     * Least privilege: a token can only get abilities of the user's role
+     * (App\Enums\TokenAbility::forRole()), the client may ask for fewer (`abilities`), and
+     * every token expires (`expires_in_days`, at most dineai.api_tokens.max_lifetime_days).
      */
     public function store(IssueTokenRequest $request, LoginThrottle $throttle): JsonResponse
     {
@@ -51,7 +54,21 @@ class TokenController extends Controller
             ]);
         }
 
-        $token = $user->createToken($request->validated('device_name'), TokenAbility::names(TokenAbility::forRole($user->role)));
+        $allowed = TokenAbility::forRole($user->role);
+        $abilities = $request->requestedAbilities() ?? $allowed;
+        $outsideRole = array_diff(TokenAbility::names($abilities), TokenAbility::names($allowed));
+
+        if ($outsideRole !== []) {
+            throw ValidationException::withMessages([
+                'abilities' => "A {$user->role->label()} token cannot have: ".implode(', ', $outsideRole).'.',
+            ]);
+        }
+
+        $token = $user->createToken(
+            $request->validated('device_name'),
+            TokenAbility::names($abilities),
+            now()->addDays($request->lifetimeDays()),
+        );
 
         return $this->created('Your API token has been created. Copy it now: it will not be shown again.', [
             'token' => $token->plainTextToken,

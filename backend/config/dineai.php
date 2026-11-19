@@ -58,4 +58,19 @@ return [
         'log_channel' => env('DINEAI_MODEL_LOG_CHANNEL'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Personal API Tokens
+    |--------------------------------------------------------------------------
+    |
+    | Tokens issued by POST /api/v1/tokens expire after this many days unless the client
+    | asks for a shorter lifetime (expires_in_days). They never last longer than this.
+    | The React app's session login is not affected.
+    |
+    */
+
+    'api_tokens' => [
+        'max_lifetime_days' => (int) env('API_TOKEN_MAX_LIFETIME_DAYS', 30),
+    ],
+
 ];
