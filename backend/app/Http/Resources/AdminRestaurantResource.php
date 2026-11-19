@@ -53,6 +53,8 @@ class AdminRestaurantResource extends JsonResource
             'is_listed' => $this->isListed(),
             'has_location' => $this->hasMapPin(),
             'categories' => FoodCategoryResource::collection($this->whenLoaded('categories')),
+            // Only with ?include=menu_items.
+            'menu_items' => MenuItemResource::collection($this->whenLoaded('menuItems')),
             'menu_items_count' => $this->whenCounted('menuItems'),
             'reviews_count' => $this->whenCounted('reviews'),
             'favorites_count' => $this->whenCounted('favoritedBy'),

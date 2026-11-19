@@ -14,7 +14,9 @@ use App\Models\Restaurant;
 use App\Models\User;
 use App\Services\ImageStore;
 use App\Services\RestaurantManager;
+use App\Support\IncludeParameter;
 use App\Support\RestaurantRules;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,6 +32,13 @@ class RestaurantController extends Controller
 {
     private const STATUS_FILTERS = ['active', 'suspended', 'archived', 'hidden'];
 
+    /** Optional related data for `?include=` (see self::optionalRelations()). */
+    private const INCLUDES = ['categories', 'menu_items'];
+
+    /**
+     * Restaurants, newest first. `?include=categories,menu_items` adds each restaurant's
+     * food categories and current (non-archived) dishes; without it they are left out.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $filters = $request->validate([
@@ -37,10 +46,11 @@ class RestaurantController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(self::STATUS_FILTERS)],
         ]);
+        $includes = IncludeParameter::parse($request, self::INCLUDES);
 
         $restaurants = Restaurant::query()
             ->withTrashed()
-            ->with('owner')
+            ->with(['owner', ...self::optionalRelations($includes)])
             ->withCount(['menuItems', 'reviews', 'favoritedBy'])
             ->when($filters['municipality'] ?? null, fn (Builder $query, string $municipality) => $query->where('municipality', $municipality))
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(fn (Builder $match) => $match
@@ -68,9 +78,13 @@ class RestaurantController extends Controller
         ]);
     }
 
-    public function show(int $id): JsonResponse
+    /**
+     * One restaurant with its recent history. Categories are always included;
+     * `?include=menu_items` adds its current (non-archived) dishes.
+     */
+    public function show(Request $request, int $id): JsonResponse
     {
-        $restaurant = $this->find($id);
+        $restaurant = $this->find($id)->load(self::optionalRelations(IncludeParameter::parse($request, self::INCLUDES)));
 
         $history = ActivityLog::query()
             ->whereMorphedTo('subject', $restaurant)
@@ -213,6 +227,26 @@ class RestaurantController extends Controller
             ->with(['owner', 'categories' => fn ($query) => $query->orderBy('food_categories.id')])
             ->withCount(['menuItems', 'reviews', 'favoritedBy'])
             ->findOrFail($id);
+    }
+
+    /**
+     * Eager loads for the requested `?include=` names.
+     *
+     * @param  list<string>  $includes
+     * @return array<string, Closure>
+     */
+    private static function optionalRelations(array $includes): array
+    {
+        $relations = [];
+
+        foreach ($includes as $include) {
+            match ($include) {
+                'categories' => $relations['categories'] = fn ($query) => $query->orderBy('food_categories.id'),
+                'menu_items' => $relations['menuItems'] = fn ($query) => $query->with('category')->orderBy('name')->orderBy('id'),
+            };
+        }
+
+        return $relations;
     }
 
     private function respond(Restaurant $restaurant, string $message): AdminRestaurantResource
