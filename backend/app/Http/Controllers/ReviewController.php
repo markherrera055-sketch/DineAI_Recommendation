@@ -26,19 +26,31 @@ class ReviewController extends Controller
 
     /**
      * The restaurant's visible reviews, newest first, with its rating summary and the customer's own review.
+     *
+     * Optional filters narrow the list only: `rating` (exact stars, 1-5), `min_rating`, and
+     * `with_comment` (only reviews that have a written comment). The summary always covers every visible review.
      */
     public function index(Request $request, int $id): AnonymousResourceCollection
     {
         $restaurant = Restaurant::findListedOrFail($id);
+        $filters = $request->validate([
+            'rating' => ['nullable', 'integer', 'between:1,5'],
+            'min_rating' => ['nullable', 'integer', 'between:1,5'],
+            'with_comment' => ['nullable', 'boolean'],
+        ]);
         $customer = $request->user();
         $myReview = $restaurant->reviews()->with('user')->where('user_id', $customer->id)->first();
 
         $reviews = $restaurant->visibleReviews()
+            ->when($filters['rating'] ?? null, fn ($query, int $rating) => $query->where('rating', $rating))
+            ->when($filters['min_rating'] ?? null, fn ($query, int $rating) => $query->where('rating', '>=', $rating))
+            ->when($request->boolean('with_comment'), fn ($query) => $query->whereNotNull('comment')->where('comment', '!=', ''))
             ->with('user')
             ->withExists(['reports as reported_by_me' => fn ($reports) => $reports->where('user_id', $customer->id)])
             ->latest()
             ->latest('id')
-            ->paginate(self::PER_PAGE);
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
 
         return ReviewResource::collection($reviews)->additional([
             'summary' => $restaurant->ratingSummary(),
