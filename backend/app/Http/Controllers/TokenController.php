@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountStatus;
+use App\Enums\TokenAbility;
 use App\Http\Requests\IssueTokenRequest;
 use App\Http\Resources\ApiTokenResource;
 use App\Http\Resources\UserResource;
@@ -30,7 +31,8 @@ class TokenController extends Controller
      * Check the credentials and issue a new token.
      *
      * Wrong passwords count towards the same per-email lockout as the login form, and
-     * inactive (suspended) accounts are refused.
+     * inactive (suspended) accounts are refused. The token gets the abilities of the
+     * user's role (App\Enums\TokenAbility::forRole()).
      */
     public function store(IssueTokenRequest $request, LoginThrottle $throttle): JsonResponse
     {
@@ -49,7 +51,7 @@ class TokenController extends Controller
             ]);
         }
 
-        $token = $user->createToken($request->validated('device_name'));
+        $token = $user->createToken($request->validated('device_name'), TokenAbility::names(TokenAbility::forRole($user->role)));
 
         return $this->created('Your API token has been created. Copy it now: it will not be shown again.', [
             'token' => $token->plainTextToken,
