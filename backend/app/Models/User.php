@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\AccountStatus;
+use App\Enums\TokenAbility;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * `role`, `status` and the review fields (approved_by, approved_at, rejection_reason) are
@@ -60,6 +62,17 @@ class User extends Authenticatable
     public function isApproved(): bool
     {
         return $this->status === AccountStatus::Approved;
+    }
+
+    /**
+     * Whether this request's credentials allow the ability. Only personal API tokens are
+     * limited by abilities; the React app's session requests are not (see EnsureTokenHasAbility).
+     */
+    public function tokenAllows(TokenAbility $ability): bool
+    {
+        $token = $this->currentAccessToken();
+
+        return ! $token instanceof PersonalAccessToken || $token->can($ability->value);
     }
 
     public function statusLabel(): string

@@ -14,9 +14,9 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * The owner's menu. New dishes always go to the owner's own restaurant; changes to an
- * existing dish are checked with MenuItemPolicy, so a dish id from another restaurant
- * is refused (403) even if guessed.
+ * The owner's menu. New dishes always go to the owner's own restaurant; every action is
+ * checked with MenuItemPolicy (create, update, delete), so a dish id from another
+ * restaurant is refused (403) even if guessed.
  */
 class OwnerMenuItemController extends Controller
 {
@@ -26,6 +26,7 @@ class OwnerMenuItemController extends Controller
         $restaurant = $user->restaurant;
 
         abort_if($restaurant === null, Response::HTTP_CONFLICT, OwnerRestaurantController::NO_RESTAURANT);
+        Gate::authorize('create', MenuItem::class);
 
         $item = $restaurant->menuItems()->create(RestaurantRules::menuItemAttributes($request->validated()));
 
@@ -43,7 +44,7 @@ class OwnerMenuItemController extends Controller
      */
     public function update(MenuItemRequest $request, MenuItem $menuItem): MenuItemResource
     {
-        Gate::authorize('manage', $menuItem);
+        Gate::authorize('update', $menuItem);
 
         $menuItem->update(RestaurantRules::menuItemAttributes($request->validated()));
 
@@ -55,7 +56,7 @@ class OwnerMenuItemController extends Controller
      */
     public function destroy(Request $request, MenuItem $menuItem): JsonResponse
     {
-        Gate::authorize('manage', $menuItem);
+        Gate::authorize('delete', $menuItem);
 
         $menuItem->delete();
 
@@ -67,7 +68,7 @@ class OwnerMenuItemController extends Controller
 
     public function uploadImage(Request $request, ImageStore $images, MenuItem $menuItem): MenuItemResource
     {
-        Gate::authorize('manage', $menuItem);
+        Gate::authorize('update', $menuItem);
         $request->validate(RestaurantRules::image());
 
         $menuItem->forceFill(['image_path' => $images->replace($request->file('image'), 'menu-items', $menuItem->image_path)])->save();
@@ -77,7 +78,7 @@ class OwnerMenuItemController extends Controller
 
     public function deleteImage(ImageStore $images, MenuItem $menuItem): MenuItemResource
     {
-        Gate::authorize('manage', $menuItem);
+        Gate::authorize('update', $menuItem);
 
         $images->delete($menuItem->image_path);
         $menuItem->forceFill(['image_path' => null])->save();

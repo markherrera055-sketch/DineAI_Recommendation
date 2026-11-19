@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -62,6 +63,7 @@ class MenuItemController extends Controller
 
     public function store(AdminMenuItemRequest $request): JsonResponse
     {
+        Gate::authorize('create', MenuItem::class);
         $validated = $request->validated();
         $restaurant = Restaurant::query()->findOrFail($validated['restaurant_id']);
 
@@ -78,6 +80,7 @@ class MenuItemController extends Controller
     public function update(AdminMenuItemRequest $request, int $id): MenuItemResource
     {
         $item = MenuItem::query()->findOrFail($id);
+        Gate::authorize('update', $item);
         $validated = $request->validated();
 
         $item->fill(RestaurantRules::menuItemAttributes($validated));
@@ -96,6 +99,7 @@ class MenuItemController extends Controller
     public function destroy(Request $request, int $id): JsonResponse
     {
         $item = MenuItem::query()->with('restaurant')->findOrFail($id);
+        Gate::authorize('delete', $item);
         $item->delete();
 
         ActivityLog::record($request->user(), 'menu_item.archived', "Archived {$item->name} from the menu of {$item->restaurant?->name}.", $item->restaurant);
@@ -106,6 +110,7 @@ class MenuItemController extends Controller
     public function restore(Request $request, int $id): MenuItemResource
     {
         $item = MenuItem::onlyTrashed()->findOrFail($id);
+        Gate::authorize('update', $item);
 
         abort_if($item->restaurant === null, Response::HTTP_CONFLICT, 'Restore the restaurant first; it is archived.');
 
@@ -119,6 +124,7 @@ class MenuItemController extends Controller
     {
         $request->validate(RestaurantRules::image());
         $item = MenuItem::query()->findOrFail($id);
+        Gate::authorize('update', $item);
 
         $item->forceFill(['image_path' => $images->replace($request->file('image'), 'menu-items', $item->image_path)])->save();
 
@@ -128,6 +134,7 @@ class MenuItemController extends Controller
     public function deleteImage(ImageStore $images, int $id): MenuItemResource
     {
         $item = MenuItem::query()->findOrFail($id);
+        Gate::authorize('update', $item);
 
         $images->delete($item->image_path);
         $item->forceFill(['image_path' => null])->save();

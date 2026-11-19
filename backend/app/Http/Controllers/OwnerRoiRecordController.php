@@ -61,7 +61,7 @@ class OwnerRoiRecordController extends Controller
 
     public function update(RoiRecordRequest $request, RoiRecord $roiRecord): RoiRecordResource
     {
-        Gate::authorize('manage', $roiRecord);
+        Gate::authorize('update', $roiRecord);
 
         $roiRecord->update($request->validated());
 
@@ -70,7 +70,7 @@ class OwnerRoiRecordController extends Controller
 
     public function destroy(Request $request, RoiRecord $roiRecord): JsonResponse
     {
-        Gate::authorize('manage', $roiRecord);
+        Gate::authorize('delete', $roiRecord);
 
         $roiRecord->delete();
 
