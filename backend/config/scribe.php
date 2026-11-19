@@ -8,6 +8,15 @@ use Knuckles\Scribe\Extracting\Strategies;
 use function Knuckles\Scribe\Config\configureStrategy;
 use function Knuckles\Scribe\Config\removeStrategies;
 
+/*
+ * Scribe is a development dependency, so production (`composer install --no-dev`) does not have
+ * it. Laravel loads every config file on every request and artisan command, and the settings
+ * below use Scribe's classes, so without this guard the whole application would fail to boot.
+ */
+if (! class_exists(Defaults::class)) {
+    return [];
+}
+
 // Only the most common configs are shown. See the https://scribe.knuckles.wtf/laravel/reference/config for all.
 
 return [
