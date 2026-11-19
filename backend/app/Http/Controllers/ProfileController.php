@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * The signed-in customer's or restaurant owner's own account details.
@@ -53,6 +54,13 @@ class ProfileController extends Controller
 
         $user = $request->user();
         $user->forceFill(['password' => $request->input('password')])->save();
+
+        // A token issued with the old password must not outlive it. The token making this
+        // request (if any) is kept, so the client that changed the password stays signed in.
+        $currentToken = $user->currentAccessToken();
+        $user->tokens()
+            ->when($currentToken instanceof PersonalAccessToken, fn ($tokens) => $tokens->whereKeyNot($currentToken->getKey()))
+            ->delete();
 
         ActivityLog::record($user, 'account.password_changed', "{$user->name} changed their password.", $user);
 

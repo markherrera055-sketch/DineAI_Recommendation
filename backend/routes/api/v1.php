@@ -20,6 +20,7 @@ use App\Http\Controllers\RestaurantController;
 use App\Http\Controllers\RestaurantMapController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewReportController;
+use App\Http\Controllers\TokenController;
 use App\Http\Controllers\UserPreferenceController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,9 +43,21 @@ Route::post('/register/customer', [AuthController::class, 'registerCustomer'])->
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
 Route::post('/login/lockout', [AuthController::class, 'lockoutStatus'])->middleware('throttle:60,1')->name('login.lockout');
 
+/*
+ * Personal API tokens (Authorization: Bearer) for clients that can't use the session cookie.
+ * Issuing one shares the login form's per-email lockout and per-IP limiter.
+ */
+Route::post('/tokens', [TokenController::class, 'store'])->middleware('throttle:login')->name('tokens.store');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'user'])->name('user');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Listing and revoking your own tokens always works, whatever the account's status.
+    Route::get('/tokens', [TokenController::class, 'index'])->name('tokens.index');
+    Route::delete('/tokens/current', [TokenController::class, 'destroyCurrent'])->name('tokens.destroy-current');
+    Route::delete('/tokens', [TokenController::class, 'destroyAll'])->name('tokens.destroy-all');
+    Route::delete('/tokens/{id}', [TokenController::class, 'destroy'])->whereNumber('id')->name('tokens.destroy');
 
     // Owners can always see their own application, whatever its status.
     Route::get('/owner/application-status', [OwnerApplicationController::class, 'show'])

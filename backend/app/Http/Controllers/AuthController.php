@@ -16,9 +16,11 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
- * Session-based (Sanctum SPA) authentication for the React frontend.
+ * Session-based (Sanctum SPA) authentication for the React frontend. Other clients use
+ * personal API tokens instead (see TokenController).
  */
 class AuthController extends Controller
 {
@@ -112,10 +114,19 @@ class AuthController extends Controller
     }
 
     /**
-     * End the session and rotate the CSRF token.
+     * End the session and rotate the CSRF token. A request made with an API token
+     * (Authorization: Bearer) revokes that token instead, since it has no session.
      */
     public function logout(Request $request): JsonResponse
     {
+        $token = $request->user()->currentAccessToken();
+
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+
+            return response()->json(['message' => 'You have been logged out. Your API token has been revoked.']);
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
