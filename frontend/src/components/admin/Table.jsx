@@ -45,7 +45,7 @@ export function Cell({ className, ...props }) {
 export function ActionsCell({ children }) {
   return (
     <td className={cn('px-3 py-3.5 align-middle', STICKY_ACTIONS)}>
-      <div className="flex flex-col items-start gap-2">{children}</div>
+      <div className="row-actions flex flex-col items-start gap-2">{children}</div>
     </td>
   );
 }

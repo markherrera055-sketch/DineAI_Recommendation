@@ -309,7 +309,7 @@ export default function Personalization() {
       </main>
 
       {!isLoading && !loadError && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
           <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
             <p className="text-sm text-muted" aria-live="polite">
               {isSaved ? (

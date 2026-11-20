@@ -61,7 +61,7 @@ export default function RecommendationCard({ recommendation, source = SOURCES.di
           to={`/restaurants/${restaurant.id}`}
           state={{ source }}
           onClick={open}
-          className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline"
+          className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline tap-target"
         >
           View restaurant <ArrowRightIcon size={13} />
         </Link>

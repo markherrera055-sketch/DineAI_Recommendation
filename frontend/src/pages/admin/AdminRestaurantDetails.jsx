@@ -135,7 +135,7 @@ function NewRestaurant() {
 
   return (
     <>
-      <Link to="/admin/restaurants" className="text-[13px] font-semibold text-forest hover:underline">
+      <Link to="/admin/restaurants" className="text-[13px] font-semibold text-forest hover:underline tap-target">
         ← Restaurants
       </Link>
       <PageHeader title="Add a restaurant" subtitle="Restaurants you add are listed right away and managed by DineAI unless you choose an owner." />
@@ -190,7 +190,7 @@ function ManageRestaurant({ id }) {
 
   return (
     <>
-      <Link to="/admin/restaurants" className="text-[13px] font-semibold text-forest hover:underline">
+      <Link to="/admin/restaurants" className="text-[13px] font-semibold text-forest hover:underline tap-target">
         ← Restaurants
       </Link>
       <PageHeader title={restaurant.name} subtitle={`${restaurant.municipality_label} · ${restaurant.is_listed ? 'Visible to customers' : 'Hidden from customers'}`}>

@@ -21,4 +21,14 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  // The service worker runs in its own global scope (self, caches, clients), not in a page.
+  {
+    files: ['pwa/service-worker.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  // Build-time scripts (Vite plugin, icon generator) run in Node.
+  {
+    files: ['pwa/vite-plugin.js', 'pwa/generate-icons.js'],
+    languageOptions: { globals: globals.node },
+  },
 ]);

@@ -401,3 +401,49 @@ export function StopIcon(props) {
     </Svg>
   );
 }
+
+/** Install the app: an arrow down into a phone. */
+export function InstallIcon(props) {
+  return (
+    <Svg {...props}>
+      <rect x="6" y="2" width="12" height="20" rx="2.5" />
+      <path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3" />
+    </Svg>
+  );
+}
+
+/** iOS Safari's Share button: a box with an arrow pointing up. */
+export function ShareIosIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3v12M8 7l4-4 4 4" />
+      <path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" />
+    </Svg>
+  );
+}
+
+/** "Add to Home Screen": a plus in a rounded square. */
+export function PlusSquareIcon(props) {
+  return (
+    <Svg {...props}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+      <path d="M12 8v8M8 12h8" />
+    </Svg>
+  );
+}
+
+export function ChatIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5z" />
+    </Svg>
+  );
+}
+
+export function WifiOffIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.4M19 12.9a10 10 0 0 0-2.3-1.6M2 9.3a15 15 0 0 1 4.3-2.6M22 9.3A15 15 0 0 0 11 5.6M12 20h.01" />
+    </Svg>
+  );
+}

@@ -3,6 +3,7 @@ import Badge, { SampleTag } from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import { ArrowRightIcon, CheckIcon, SparkleIcon } from '../components/ui/Icons';
+import { InstallAppCallout } from '../components/pwa/InstallApp';
 import Logo from '../components/ui/Logo';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/cn';
@@ -185,7 +186,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="flex h-[76px] items-center gap-6 px-4 sm:px-8">
           <Logo to="/" withTagline className="gap-3" />
           <nav aria-label="Landing" className="ml-auto hidden items-center gap-10 text-sm lg:flex">
@@ -241,6 +242,8 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
+            {/* Only where the browser can install DineAI, and never once it is installed. */}
+            <InstallAppCallout className="mt-8" />
           </div>
           <HeroPreview />
         </section>

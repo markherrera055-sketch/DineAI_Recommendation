@@ -142,7 +142,7 @@ export default function RestaurantInfoCard({ restaurant, route, locationStatus, 
         <Link
           to={`/restaurants/${restaurant.id}`}
           state={{ source: 'map' }}
-          className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-forest hover:underline"
+          className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-forest hover:underline tap-target"
         >
           View details <ArrowRightIcon size={13} />
         </Link>

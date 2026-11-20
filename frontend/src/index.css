@@ -35,12 +35,32 @@
 }
 
 @layer base {
+  /*
+   * Mobile app shell (index.html uses viewport-fit=cover, so the page reaches under notches and
+   * the home indicator). --app-bottom-inset is the space fixed bottom elements must leave free:
+   * the home indicator, plus the customer tab bar on phones and tablets (CustomerLayout).
+   */
+  :root {
+    --app-tabbar-height: 0px;
+    --app-bottom-inset: calc(var(--app-tabbar-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (width < 64rem) {
+    :root:has(.app-tabbar) {
+      --app-tabbar-height: 4rem;
+    }
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: rgb(25 95 73 / 0.12);
   }
 
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+    /* Landscape phones: keep content clear of the notch / rounded corners. */
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 
   button:not(:disabled),
@@ -477,5 +497,63 @@
     .auth-overlay-button:hover {
       transform: none;
     }
+  }
+}
+
+/*
+ * Mobile and installed-app helpers.
+ */
+
+/* A larger touch area for small text links, without changing how they look or move anything. */
+@utility tap-target {
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -10px -8px;
+    }
+  }
+}
+
+/* Horizontally scrolling strips (compact navigation): still scrollable, without a scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  /* Table row actions (admin lists): taller tap targets on touch screens. */
+  @media (pointer: coarse) {
+    .row-actions > :is(a, button) {
+      display: inline-flex;
+      min-height: 2.25rem;
+      align-items: center;
+    }
+  }
+
+  /* While typing on a phone, the on-screen keyboard needs the room more than the tab bar does. */
+  @media (pointer: coarse) and (width < 64rem) {
+    :root:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit']), textarea, [contenteditable='true']):focus)
+      .app-tabbar {
+      display: none;
+    }
+  }
+}
+
+/*
+ * iOS Safari zooms the page into any text field smaller than 16px and leaves it zoomed. Touch
+ * screens therefore get 16px text in form fields. (Unlayered on purpose: it must win over the
+ * text-size utilities; mouse-driven desktops keep the designed sizes.)
+ */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

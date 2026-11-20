@@ -61,6 +61,10 @@ dist="$(cd "$dist" && pwd -P)"
 [[ -d "$dist/assets" ]] && [[ -n "$(ls -A "$dist/assets")" ]] || die "assets/ is missing or empty in the build."
 grep -q "DineAI on ONE domain" "$dist/.htaccess" 2>/dev/null \
     || die ".htaccess is missing from the build or is not DineAI's one-domain routing file (frontend/public/.htaccess). When uploading with scp, make sure hidden files were copied."
+for pwa_file in sw.js manifest.webmanifest offline.html apple-touch-icon.png icons/icon-192.png icons/icon-512.png; do
+    [[ -f "$dist/$pwa_file" ]] || die "$pwa_file is missing from the build (installable app). Rebuild with npm run build."
+done
+grep -q "__DINEAI_BUILD__" "$dist/sw.js" || die "sw.js is not DineAI's generated service worker."
 if [[ -n "$(find "$dist" \( -name '*.php' -o -name '.env*' -o -name 'node_modules' \) -print -quit)" ]]; then
     die "The build contains PHP, .env or node_modules files. Only the output of 'npm run build' may be published."
 fi

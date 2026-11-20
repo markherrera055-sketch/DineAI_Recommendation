@@ -41,6 +41,10 @@ export function describeApiError(error) {
   const response = error?.response;
 
   if (!response) {
+    // The request never reached DineAI, so nothing was saved. Never word this as a success.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return { message: 'You’re offline, so this wasn’t sent. Reconnect to the internet and try again.', fieldErrors: {} };
+    }
     return {
       message: `Can't reach the DineAI server${API_BASE_URL ? ` at ${API_BASE_URL}` : ''}. Make sure the Laravel backend is running.`,
       fieldErrors: {},

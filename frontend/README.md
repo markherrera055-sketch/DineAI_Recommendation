@@ -51,9 +51,19 @@ instead of asking for location.
 | `npm run preview` | Serve the production build      |
 | `npm run lint`    | Run ESLint                      |
 
+## Installable app (PWA)
+
+`npm run build` also writes `dist/sw.js` (from `pwa/service-worker.js`, via `pwa/vite-plugin.js`).
+`public/` holds `manifest.webmanifest`, `offline.html` and the icons; regenerate the PNG icons
+from `pwa/icons/*.svg` with `node pwa/generate-icons.js` (uses a local Chrome or Edge). The dev
+server never registers a service worker. To try the installable app locally, run
+`npm run build && npm run preview` (`http://localhost` counts as secure). Caching rules and
+deployment notes: `DEPLOYMENT.md`, section 17.
+
 ## Structure
 
 ```
+pwa/                   service worker source, its Vite plugin, icon sources + generator
 src/
   components/layout/   CustomerLayout, OwnerLayout, AuthLayout, UserMenu
   components/ui/       Button, Card, Badge, FormField, Metric, Icons, Logo, PageStates
