@@ -274,7 +274,7 @@ test('every evaluated report states the preferences-and-catalog limitation befor
         ->and($markdown)->toContain('activation needs the recorded manual review');
 });
 
-test('a real evaluation report of the same dataset is what lets a reviewer approve and activate the model', function () {
+test('a real evaluation report of the same dataset is checked against content-based before a reviewer can approve the model', function () {
     seedEvaluationWorld();
     $out = $this->root.'/report';
     $this->artisan('dineai:recommendations:evaluate', ['dataset' => EVALUATION_FIXTURE.'/dataset', '--knn-model' => EVALUATION_FIXTURE.'/model', '--out' => $out])
@@ -287,11 +287,20 @@ test('a real evaluation report of the same dataset is what lets a reviewer appro
     $release = $store->install(KnnFixtures::bundle())['release'];
     expect(fn () => $store->activate($release))->toThrow(KnnUnavailableException::class, 'no recorded manual quality review');
 
-    $review = $store->approve($release, 'Test Reviewer', $out.'/report.json');
-    expect($review['evaluation_report']['evaluated_groups'])->not->toBe([])
-        ->and($review['evaluation_report']['evaluation_model_sha256'])->toBe(hash_file('sha256', EVALUATION_FIXTURE.'/model/manifest.json'))
-        ->and($store->activate($release)['release'])->toBe($release)
-        ->and($store->active()->release)->toBe($release);
+    // On this synthetic data the hybrid ranks dishes worse than content-based. Every other
+    // check (status, same dataset, evaluation model, an evaluated warm group) passes, so this
+    // is the only reason approval is refused, and nothing is recorded or activated.
+    $report = json_decode(file_get_contents($out.'/report.json'), true);
+    $dishes = $report['results']['warm']['dishes'];
+    expect($dishes['status'])->toBe('evaluated')
+        ->and($dishes['methods']['hybrid']['ndcg@10'])->toBeLessThan($dishes['methods']['content']['ndcg@10'])
+        ->and($report['evaluation_model']['manifest_sha256'])->toBe(hash_file('sha256', EVALUATION_FIXTURE.'/model/manifest.json'));
+
+    expect(fn () => $store->approve($release, 'Test Reviewer', $out.'/report.json'))
+        ->toThrow(KnnUnavailableException::class, 'the hybrid ranked worse than content-based (NDCG@10) in warm/dishes');
+    expect($store->review($release))->toBeNull()
+        ->and(fn () => $store->activate($release))->toThrow(KnnUnavailableException::class, 'no recorded manual quality review')
+        ->and(fn () => $store->active())->toThrow(KnnUnavailableException::class);
 });
 
 // ------------------------------------------------------------------ insufficient data

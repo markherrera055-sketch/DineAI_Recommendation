@@ -134,10 +134,20 @@ test('a review records who approved the release and the evaluation it rests on',
         ->and($review['evaluation_report']['sha256'])->toBe(hash_file('sha256', $report))
         ->and($review['evaluation_report']['dataset_manifest_sha256'])->toBe(KnnFixtures::manifest()['dataset']['manifest_sha256'])
         ->and($review['evaluation_report']['evaluated_groups'])->toBe(['warm/restaurants'])
+        ->and($review['evaluation_report']['hybrid_vs_content'])->toBe(['warm/restaurants' => 0.02])
         ->and($this->store->review($release))->toBe($review)
         ->and($this->store->releases()[0]['reviewed_by'])->toBe('Test Reviewer');
 
     expect($this->store->activate($release)['review']['reviewed_by'])->toBe('Test Reviewer');
+});
+
+test('a hybrid that ties content-based can be approved, and previewing a review records nothing', function () {
+    $release = $this->store->install(KnnFixtures::bundle())['release'];
+    $report = KnnFixtures::evaluationReport(change: fn (array $r) => array_replace_recursive($r, ['results' => ['warm' => ['restaurants' => ['methods' => ['hybrid' => ['ndcg@10' => 0.30]]]]]]));
+
+    expect($this->store->previewReview($release, $report)['hybrid_vs_content'])->toBe(['warm/restaurants' => 0.0])
+        ->and($this->store->review($release))->toBeNull()
+        ->and($this->store->approve($release, 'Reviewer', $report)['evaluation_report']['hybrid_vs_content'])->toBe(['warm/restaurants' => 0.0]);
 });
 
 test('a review is refused without a reviewer or an evaluation that compared content and hybrid on the same dataset', function (callable $attempt) {
@@ -154,6 +164,8 @@ test('a review is refused without a reviewer or an evaluation that compared cont
     'hybrid not evaluated' => [fn ($store, $release) => $store->approve($release, 'Reviewer', KnnFixtures::evaluationReport(change: fn (array $r) => ['evaluation_model' => null] + $r))],
     'another dataset' => [fn ($store, $release) => $store->approve($release, 'Reviewer', KnnFixtures::evaluationReport(change: fn (array $r) => array_replace_recursive($r, ['dataset' => ['manifest_sha256' => str_repeat('d', 64)]])))],
     'no evaluated group with enough history' => [fn ($store, $release) => $store->approve($release, 'Reviewer', KnnFixtures::evaluationReport(change: fn (array $r) => array_replace_recursive($r, ['results' => ['warm' => ['restaurants' => ['status' => 'insufficient_data']]]])))],
+    'hybrid worse than content-based for customers with history' => [fn ($store, $release) => $store->approve($release, 'Reviewer', KnnFixtures::evaluationReport(change: fn (array $r) => array_replace_recursive($r, ['results' => ['warm' => ['restaurants' => ['methods' => ['hybrid' => ['ndcg@10' => 0.299999]]]]]])))],
+    'hybrid worse than content-based for new customers' => [fn ($store, $release) => $store->approve($release, 'Reviewer', KnnFixtures::evaluationReport(change: fn (array $r) => array_replace_recursive($r, ['results' => ['cold_start' => ['dishes' => ['status' => 'evaluated', 'users' => 11, 'methods' => ['content' => ['users' => 11, 'ndcg@10' => 0.4], 'hybrid' => ['users' => 11, 'ndcg@10' => 0.35]]]]]])))],
     'hybrid missing from the evaluated group' => [function ($store, $release) {
         return $store->approve($release, 'Reviewer', KnnFixtures::evaluationReport(change: function (array $r) {
             unset($r['results']['warm']['restaurants']['methods']['hybrid']);
@@ -408,7 +420,11 @@ test('the artisan commands install, review, activate, report, roll back and swit
     $this->artisan('dineai:knn:activate', [...$review, '--no-interaction' => true])->expectsOutputToContain('cannot be recorded with --no-interaction')->assertFailed();
     $this->artisan('dineai:knn:activate', ['release' => $first, '--reviewed-by' => 'Test Reviewer'])->expectsOutputToContain('Both --reviewed-by and --evaluation-report')->assertFailed();
     $badReport = KnnFixtures::evaluationReport(change: fn (array $r) => ['status' => 'insufficient_data'] + $r);
-    $this->artisan('dineai:knn:activate', [...$review, '--evaluation-report' => $badReport])->expectsConfirmation($question, 'yes')->expectsOutputToContain('Refused (review_invalid)')->assertFailed();
+    $this->artisan('dineai:knn:activate', [...$review, '--evaluation-report' => $badReport])->expectsOutputToContain('Refused (review_invalid)')->assertFailed();
+    $worseReport = KnnFixtures::evaluationReport(change: fn (array $r) => array_replace_recursive($r, ['results' => ['warm' => ['restaurants' => ['methods' => ['hybrid' => ['ndcg@10' => 0.29]]]]]]));
+    $this->artisan('dineai:knn:activate', [...$review, '--evaluation-report' => $worseReport])
+        ->expectsOutputToContain('hybrid ranked worse than content-based (NDCG@10) in warm/restaurants (-0.01)')
+        ->assertFailed();
     expect(is_file($this->root.'/current.json'))->toBeFalse()
         ->and(glob($this->root.'/reviews/*') ?: [])->toBe([]);
 

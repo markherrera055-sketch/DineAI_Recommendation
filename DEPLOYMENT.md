@@ -824,16 +824,17 @@ runtime refuses to serve one). Approve only if **all** of these hold:
 - [ ] `report.md` from training says **exported** and is not marked synthetic.
 - [ ] The evaluation report says **evaluated**, with at least one evaluated group for customers with
       enough history.
-- [ ] In every evaluated group, hybrid NDCG@10 is not meaningfully below content-based (a drop of
-      more than about 0.01 means: do not approve).
+- [ ] The hybrid-versus-content-based NDCG@10 differences (shown by `dineai:knn:activate` before
+      it asks you to confirm) are what you expect. A hybrid below content-based is never approvable.
 - [ ] The known limitation above was considered (for example no big catalog or preference change
       since the export), and nothing in either report looks surprising (for example a group much
       smaller than expected).
 
 If any box is unchecked, don't approve. Nothing changes for customers; try again with more data.
 The server also refuses a review whose evaluation report is not **evaluated**, did not evaluate the
-hybrid, has no evaluated group of customers with enough history, or evaluated a different dataset
-than the one the bundle was trained on. Those are minimum checks; the judgement is yours.
+hybrid, has no evaluated group of customers with enough history, shows the hybrid ranking worse
+than content-based (lower NDCG@10) in any evaluated group, or evaluated a different dataset than
+the one the bundle was trained on. Those are minimum checks; the judgement is yours.
 
 **7. 🖥️ Install, record the review and activate:**
 

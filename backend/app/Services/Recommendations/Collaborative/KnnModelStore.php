@@ -261,8 +261,9 @@ final class KnnModelStore
      * activating it. The release is fully re-verified, and the evaluation report must show a
      * completed content-versus-hybrid comparison of the dataset this release was trained on:
      * status "evaluated", an evaluation model, and at least one evaluated group of customers
-     * with enough history. Whether the numbers are good enough is the reviewer's judgement
-     * (DEPLOYMENT.md, "Decide"); this only refuses reviews that have nothing to judge.
+     * with enough history, and no evaluated group in which the hybrid's NDCG@10 is below
+     * content-based. Beyond that, whether the numbers are good enough is the reviewer's
+     * judgement (DEPLOYMENT.md, "Decide").
      *
      * @return array{release: string, manifest_sha256: string, reviewed_by: string, reviewed_at: string, notes: string|null, evaluation_report: array<string, mixed>}
      *
@@ -281,10 +282,7 @@ final class KnnModelStore
         }
 
         return $this->locked(function () use ($release, $reviewedBy, $evaluationReportPath, $notes): array {
-            $this->verifyRelease($release);
-            $manifestSha = (string) hash_file('sha256', $this->releaseDir($release).'/manifest.json');
-            $manifest = $this->readManifest($this->releaseDir($release), $manifestSha);
-            $evidence = $this->checkEvaluationReport($evaluationReportPath, $manifest);
+            [$manifestSha, $evidence] = $this->reviewEvidence($release, $evaluationReportPath);
 
             $review = [
                 'release' => $release,
@@ -299,6 +297,35 @@ final class KnnModelStore
 
             return $review;
         });
+    }
+
+    /**
+     * Run every check approve() runs, without recording anything, so the reviewer can see the
+     * evidence (including hybrid versus content-based NDCG@10 per group) before confirming.
+     *
+     * @return array<string, mixed> the evidence approve() would record
+     *
+     * @throws KnnUnavailableException
+     */
+    public function previewReview(string $release, string $evaluationReportPath): array
+    {
+        $this->assertSafeLocation();
+
+        return $this->reviewEvidence($release, $evaluationReportPath)[1];
+    }
+
+    /**
+     * @return array{0: string, 1: array<string, mixed>} the manifest SHA-256 and the report evidence
+     *
+     * @throws KnnUnavailableException
+     */
+    private function reviewEvidence(string $release, string $evaluationReportPath): array
+    {
+        $this->verifyRelease($release);
+        $manifestSha = (string) hash_file('sha256', $this->releaseDir($release).'/manifest.json');
+        $manifest = $this->readManifest($this->releaseDir($release), $manifestSha);
+
+        return [$manifestSha, $this->checkEvaluationReport($evaluationReportPath, $manifest)];
     }
 
     /**
@@ -622,7 +649,7 @@ final class KnnModelStore
      * The evidence a review rests on, from a dineai:recommendations:evaluate report.json.
      *
      * @param  array<string, mixed>  $manifest  the release's manifest
-     * @return array{path: string, sha256: string, generated_at: string|null, dataset_manifest_sha256: string, evaluation_model_sha256: string, evaluated_groups: list<string>, comparison: array<string, mixed>}
+     * @return array{path: string, sha256: string, generated_at: string|null, dataset_manifest_sha256: string, evaluation_model_sha256: string, evaluated_groups: list<string>, hybrid_vs_content: array<string, float>, comparison: array<string, mixed>}
      *
      * @throws KnnUnavailableException
      */
@@ -662,6 +689,26 @@ final class KnnModelStore
             throw $refuse('no group of customers with enough history was evaluated for both content-based and hybrid rankings.');
         }
 
+        $hybridVsContent = [];
+        $worse = [];
+        foreach ($report['results'] ?? [] as $group => $kinds) {
+            foreach (is_array($kinds) ? $kinds : [] as $kind => $summary) {
+                $hybrid = $summary['methods']['hybrid']['ndcg@10'] ?? null;
+                $content = $summary['methods']['content']['ndcg@10'] ?? null;
+                if (($summary['status'] ?? null) !== 'evaluated' || ! is_numeric($hybrid) || ! is_numeric($content)) {
+                    continue;
+                }
+                $delta = round((float) $hybrid - (float) $content, 6);
+                $hybridVsContent["{$group}/{$kind}"] = $delta;
+                if ($delta < 0) {
+                    $worse[] = "{$group}/{$kind} ({$delta})";
+                }
+            }
+        }
+        if ($worse !== []) {
+            throw $refuse('the hybrid ranked worse than content-based (NDCG@10) in '.implode(', ', $worse).'. A hybrid that does worse than content-based cannot be approved.');
+        }
+
         return [
             'path' => $path,
             'sha256' => hash('sha256', $raw),
@@ -669,6 +716,7 @@ final class KnnModelStore
             'dataset_manifest_sha256' => $datasetSha,
             'evaluation_model_sha256' => $report['evaluation_model']['manifest_sha256'],
             'evaluated_groups' => $evaluated,
+            'hybrid_vs_content' => $hybridVsContent,
             'comparison' => is_array($report['comparison'] ?? null) ? $report['comparison'] : [],
         ];
     }

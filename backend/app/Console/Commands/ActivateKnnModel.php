@@ -26,7 +26,7 @@ class ActivateKnnModel extends Command
     private const CHECKLIST = [
         'The training report.md says "exported" and is not marked synthetic.',
         'The evaluation report.md says "evaluated", with at least one evaluated group of customers with enough history.',
-        'In every evaluated group, hybrid NDCG@10 is not meaningfully below content-based (a drop of more than about 0.01 means: do not activate).',
+        'The hybrid-versus-content-based NDCG@10 differences shown above are what you expect (a hybrid that ranks worse than content-based in any evaluated group is refused automatically).',
         'The evaluation limitation (today\'s saved preferences and catalog) was considered, and nothing in either report looks surprising.',
     ];
 
@@ -80,6 +80,12 @@ class ActivateKnnModel extends Command
             return false;
         }
 
+        $evidence = $store->previewReview($release, $report);
+        $this->line("Evaluation of {$release} (evaluated groups with enough history: ".implode(', ', $evidence['evaluated_groups']).'):');
+        foreach ($evidence['hybrid_vs_content'] as $group => $delta) {
+            $this->line("  {$group}: hybrid vs content-based NDCG@10 ".($delta >= 0 ? '+' : '').$delta);
+        }
+
         $this->line("Manual quality review of {$release}. Confirm that you checked every item:");
         foreach (self::CHECKLIST as $number => $item) {
             $this->line('  '.($number + 1).". {$item}");
@@ -92,13 +98,6 @@ class ActivateKnnModel extends Command
 
         $review = $store->approve($release, $reviewer, $report, $this->option('notes'));
         $this->info("Review recorded: {$review['reviewed_by']}, {$review['reviewed_at']} (evaluated groups: ".implode(', ', $review['evaluation_report']['evaluated_groups']).').');
-        foreach ($review['evaluation_report']['comparison'] as $group => $kinds) {
-            foreach ($kinds as $kind => $deltas) {
-                if (isset($deltas['hybrid_vs_content'])) {
-                    $this->line("  {$group}/{$kind}: hybrid vs content-based NDCG@10 ".($deltas['hybrid_vs_content'] >= 0 ? '+' : '').$deltas['hybrid_vs_content']);
-                }
-            }
-        }
 
         return true;
     }
