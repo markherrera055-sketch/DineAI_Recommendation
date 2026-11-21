@@ -28,7 +28,7 @@ export default function OwnerLayout() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="flex h-[76px] items-center bg-white px-4 sm:px-8">
+      <header className="flex h-[calc(76px_+_env(safe-area-inset-top))] items-center bg-white px-4 pt-[env(safe-area-inset-top)] sm:px-8">
         <Logo to="/owner/dashboard" />
         <span className="ml-3 hidden rounded-full bg-mint px-2.5 py-1 text-[11px] font-semibold tracking-wide text-forest uppercase sm:inline">Restaurant owner</span>
         <UserMenu className="ml-auto xl:mr-[54px]" />
@@ -47,9 +47,9 @@ export default function OwnerLayout() {
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 pt-6 pb-16 sm:px-8 lg:pt-9 lg:pr-16 lg:pl-[34px]">
+        <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(4rem_+_env(safe-area-inset-bottom))] sm:px-8 lg:pt-9 lg:pr-16 lg:pl-[34px]">
           {/* Compact sidebar for tablet and mobile. */}
-          <nav aria-label="Restaurant space (compact)" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8 lg:hidden">
+          <nav aria-label="Restaurant space (compact)" className="-mx-4 mb-6 no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8 lg:hidden">
             {SIDEBAR_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={compactLink}>
                 <item.icon size={14} className="text-forest" />

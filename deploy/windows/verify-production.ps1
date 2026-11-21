@@ -92,6 +92,18 @@ if ($asset) {
 }
 [void](Test-Check 'Missing asset -> 404 (not index.html)' '/assets/does-not-exist-12345678.js' 404)
 
+Write-Host "`nInstallable app (PWA)"
+[void](Test-Check 'GET /manifest.webmanifest' '/manifest.webmanifest' 200 -HeaderMatch '(?im)^content-type:\s*application/(manifest\+)?json' -BodyMatch '"display":\s*"standalone"')
+[void](Test-Check 'GET /sw.js (fresh, generated worker)' '/sw.js' 200 -HeaderMatch '(?im)^cache-control:.*no-cache' -BodyMatch '__DINEAI_BUILD__')
+[void](Test-Check 'GET /offline.html' '/offline.html' 200 -BodyMatch 'offline' -BodyNotMatch $spa)
+foreach ($icon in '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/apple-touch-icon.png') {
+    [void](Test-Check "GET $icon" $icon 200 -HeaderMatch '(?im)^content-type:\s*image/png')
+}
+if ($indexPage.Body -notmatch 'rel="manifest"') {
+    $script:failures++
+    Write-Host '  FAIL  index.html does not link the web app manifest' -ForegroundColor Red
+}
+
 Write-Host "`nLaravel (/api, /sanctum, /up)"
 [void](Test-Check 'GET /up -> Laravel health check' '/up' 200 -BodyNotMatch $spa)
 [void](Test-Check 'GET /api/user -> 401 JSON' '/api/user' 401 -Headers @($json) -HeaderMatch '(?im)^content-type:\s*application/json' -BodyMatch 'Unauthenticated')

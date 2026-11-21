@@ -4,7 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
 import { PERSONALIZATION_PATH, ROLES, shortName } from '../../lib/roles';
 import { cn } from '../../lib/cn';
-import { ChevronDownIcon, GearIcon, LogOutIcon } from '../ui/Icons';
+import { useInstallApp } from '../pwa/InstallApp';
+import { ChevronDownIcon, GearIcon, InstallIcon, LogOutIcon } from '../ui/Icons';
 
 export function Avatar({ name }) {
   return (
@@ -21,6 +22,7 @@ export default function UserMenu({ className }) {
   const [open, setOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const containerRef = useRef(null);
+  const { canInstall, install, installHelp } = useInstallApp();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -108,6 +110,20 @@ export default function UserMenu({ className }) {
               Account settings
             </Link>
           )}
+          {canInstall && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                install();
+              }}
+              className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-canvas"
+            >
+              <InstallIcon size={16} className="text-forest" />
+              Install app
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"
@@ -120,6 +136,8 @@ export default function UserMenu({ className }) {
           </button>
         </div>
       )}
+      {/* Outside the menu, so the iOS instructions stay open after the menu closes. */}
+      {installHelp}
     </div>
   );
 }

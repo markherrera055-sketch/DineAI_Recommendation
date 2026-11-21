@@ -98,7 +98,7 @@ export default function RestaurantDetails() {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_456px] xl:gap-[46px]">
       <section>
-        <Link to="/restaurants" className="text-[13px] font-semibold text-forest hover:underline">
+        <Link to="/restaurants" className="text-[13px] font-semibold text-forest hover:underline tap-target">
           ← All restaurants
         </Link>
         <RestaurantImage imageUrl={restaurant.image_url} className="mt-3 h-[220px] sm:h-[300px]" />

@@ -2,6 +2,7 @@ import process from 'node:process';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import dineaiPwa from './pwa/vite-plugin.js';
 
 // The dev server must run on the origin listed in the backend's FRONTEND_URL
 // and SANCTUM_STATEFUL_DOMAINS (http://localhost:5173) for cookie auth to work.
@@ -129,7 +130,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
 
   return {
     cacheDir: port && port !== '5173' ? `node_modules/.vite-${port}` : 'node_modules/.vite',
-    plugins: [react(), tailwindcss(), revalidateOptimizedDeps()],
+    // dineaiPwa: production builds also write dist/sw.js (the service worker; see pwa/).
+    plugins: [react(), tailwindcss(), revalidateOptimizedDeps(), dineaiPwa()],
     server: {
       host: 'localhost',
       port: 5173,
