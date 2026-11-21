@@ -43,7 +43,7 @@ There is **one domain only**: no `api.` subdomain, no second origin, no CORS set
 8. [Future updates (the normal workflow)](#8-future-updates-the-normal-workflow)
 9. [Publishing the frontend: method A and method B](#9-publishing-the-frontend-method-a-and-method-b)
 10. [Sign-in, cookies and CSRF on one domain](#10-sign-in-cookies-and-csrf-on-one-domain)
-11. [Chatbot model](#11-chatbot-model)
+11. [Chatbot model and adaptive recommendations](#11-chatbot-model-and-adaptive-recommendations)
 12. [Verifying the live site](#12-verifying-the-live-site)
 13. [Backups, rollback and failed deployments](#13-backups-rollback-and-failed-deployments)
 14. [Troubleshooting](#14-troubleshooting)
@@ -89,7 +89,7 @@ API are the **same origin**, the browser sends cookies normally and no CORS rule
 | `deploy/hostinger/index.php` | Template of the `public_html/index.php` loader (installed by the backend script) |
 | `deploy/hostinger/storage.htaccess` | Extra protection for the uploads folder (installed by the backend script) |
 | `deploy/windows/*.ps1` | 💻 Build the frontend, upload it with `scp`, verify the live site |
-| `dineai-ml/` | Python training code for the chatbot model. **Not used on the server**; only its exported bundle is uploaded (section 11) |
+| `dineai-ml/` | Python training code for the chatbot and KNN recommendation models. **Not used on the server**; only exported bundles are uploaded (section 11) |
 
 ## 3. Hostinger requirements to check in hPanel
 
@@ -496,7 +496,7 @@ new Composer packages, run migrations, rebuild Laravel's caches (with a cached c
 ignores `.env` and new config until `php artisan optimize` runs again), back anything up, or
 publish the React build.
 
-Options: `--backup-storage` (also archive uploads and the model), `--yes` (no prompt, e.g. when run
+Options: `--backup-storage` (also archive uploads and the installed models), `--yes` (no prompt, e.g. when run
 without a terminal), `--no-pull` (redeploy the checked-out commit; used for rollbacks),
 `--skip-db-backup` (only if `mysqldump` is unavailable and you just took an hPanel backup).
 
@@ -586,7 +586,7 @@ and `SameSite=Lax`. CORS is not involved for the app's own requests. API tokens
 | HTTP **400** on every API call | `APP_URL` host differs from the domain in the address bar (`TrustHosts`) |
 | API calls go to the wrong address | The build was made with another `VITE_API_BASE_URL` (the publish script refuses those) |
 
-## 11. Chatbot model
+## 11. Chatbot model and adaptive recommendations
 
 The chatbot runs **inside Laravel** (`DINEAI_AI_DRIVER=local`): no Python and no extra process on
 the server. The trained model is not in Git. The release in use:
@@ -622,6 +622,299 @@ answers HTTP 503 and logs the reason; it never guesses. Other commands: `dineai:
 
 Memory: about 35 MB per request with the model loaded; the install self-test needs ~512 MB (hence
 `-d memory_limit=512M`). With OPcache the model loads from a compiled cache.
+
+### Adaptive recommendations: learned interests and the KNN model
+
+Discover's ranking can adapt to each customer in two ways, on top of the content-based ranking
+(saved preferences, budget, location, ratings). The chatbot always uses the content-based ranking
+only.
+
+| Layer | What it uses | Where it runs | Needs |
+| --- | --- | --- | --- |
+| Content-based | Saved preferences, budget, municipality, ratings, popularity | PHP, every request | Nothing (always on) |
+| Learned interests | The customer's own searches, views, favorites, reviews (decayed, half-life 30 days) | PHP, updated live on every interaction | The migrations below; no model |
+| Collaborative (KNN) | Customers with similar learned interests | PHP, from an installed model | A model trained offline in Python on enough real activity |
+
+Rules that never change: eligibility, budget and municipality filters run first; the "% match" shown
+is always the content-based match; learned interests get at most 20% of the rank and both signals
+together at most 50%; a new customer gets exactly the content-based order; a KNN model is used only
+after a person has recorded a **manual quality review** of it (passing the training gate is not
+approval, and the server refuses to activate or serve an unreviewed model). A customer who **pauses
+learning** gets the content-based order too: nothing new is collected for personalisation and what
+was learned before is kept but not used until they resume. **Reset** permanently deletes what was
+learned. Training exports never contain names, emails, user ids or search text, and leave out
+customers who paused learning.
+
+There is no Python, Node.js, queue worker or cron job on the server for any of this: learned
+interests update inside the request that records an interaction, and KNN scores are computed per
+request from the customer's live profile and the installed model.
+
+#### First deployment of this feature
+
+After the change is merged into `main`, deploy as usual (section 8). The script backs up the
+database, then runs three **additive** migrations: new nullable columns on `customer_interactions`
+(with a backfill of each event's municipality), the `user_behavior_scores` table, and
+`user_preferences.behavior_learning_paused`. Nothing is dropped or rewritten.
+
+🖥️ Then, once:
+
+```bash
+cd ~/dineai-src/backend
+php artisan dineai:behavior:rebuild          # builds learned interests from the interactions already stored
+php artisan dineai:knn:status                # expected: "Active release: none. Recommendations are content-based."
+```
+
+`dineai:behavior:rebuild` is safe to repeat (it recomputes every score from the stored events).
+Leave `DINEAI_KNN_PSEUDONYM_KEY` **empty** on this first deployment: learned interests need no key,
+KNN stays off, and nothing can be exported. The rest of this section (the key, the readiness check,
+training, review, activation) starts only once the production KNN setup itself has been approved.
+Publish the frontend (section 9): it adds the customer page **What DineAI learned**
+(`/learned-preferences`, from the account menu) and the note on Discover. Then verify (section 12),
+and sign in as a test customer: Discover loads, the learned-preferences page loads, and pausing then
+resuming learning works.
+
+Optional `.env` settings (each documented in `backend/.env.production.example`; run
+`php artisan optimize` after any `.env` change):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `DINEAI_HYBRID_LEARNED_WEIGHT` | `0.20` | Most that learned interests can move the order. Capped at 0.20; `0` turns them off |
+| `DINEAI_HYBRID_COLLABORATIVE_WEIGHT` | `0.25` | Most that the KNN model can move the order (max 0.50); `0` turns it off |
+| `DINEAI_BEHAVIOR_HALF_LIFE_DAYS` | `30` | An interaction counts half as much after this many days. After changing it, run `dineai:behavior:rebuild` |
+| `DINEAI_KNN_ENABLED` | `true` | `false` ignores any installed KNN model |
+| `DINEAI_KNN_PSEUDONYM_KEY` | empty | Secret for training exports (below). Without it, learned interests still work and KNN stays off |
+| `DINEAI_KNN_MANIFEST_SHA256` | empty | Optionally pin one KNN release |
+
+#### The pseudonymisation secret (`DINEAI_KNN_PSEUDONYM_KEY`)
+
+Each customer in a training export is replaced by an HMAC-SHA256 pseudonym keyed with this secret,
+so only the server can link a pseudonym back to a customer. The server also uses it to recognise a
+customer's own row in the model, and the evaluation uses it to find the customers it judges.
+
+> **Only after the production KNN setup is approved.** Do not generate or configure this secret as
+> part of a normal deployment. Without it, exports, the readiness check (`dineai:recommendations:evaluate`
+> stops with "Refused: DINEAI_KNN_PSEUDONYM_KEY is not set …") and KNN scores are unavailable, while learned interests keep
+> working.
+
+🖥️ When approved, generate it **on the server** (64 hex characters) and add it to `~/dineai-src/backend/.env`:
+
+```bash
+cd ~/dineai-src/backend
+php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+nano .env          # add: DINEAI_KNN_PSEUDONYM_KEY=<the value printed above>
+php artisan optimize
+php artisan dineai:knn:status     # "Pseudonym key: set (key id ...)"
+```
+
+- Use a **different** value for every environment (local, staging, production). Never commit it, put
+  it in `.env.example`, paste it into chat or email, or reuse another secret (such as `APP_KEY`).
+- Keep a copy with your other server secrets (a password manager). If it is lost, nothing breaks:
+  set a new one, then re-export and retrain.
+- **Rotating** it (for example after a leak): set the new value, `php artisan optimize`, re-export,
+  retrain and install. Until then `dineai:knn:status` reports a key mismatch and the active model is
+  not used (recommendations stay content-based plus learned interests).
+- At least 32 characters; shorter values are refused.
+
+#### Is there enough data yet?
+
+🖥️ Once the approved KNN setup has set the pseudonym key, at any time, without exporting anything
+you keep:
+
+```bash
+cd ~/dineai-src/backend
+php artisan dineai:recommendations:evaluate
+```
+
+It exports a temporary pseudonymised dataset under `storage/app/knn-datasets/`, runs the readiness
+check, deletes the temporary export and writes a report to
+`storage/app/recommendation-evaluations/<time>/report.md`. Exit code **3** with
+**INSUFFICIENT_DATA** means: not enough real activity to train or to measure anything, so no numbers
+are reported. Requirements (the same in Python and PHP, not lowerable for real data):
+
+| Check | Required |
+| --- | --- |
+| Customers with 5+ interactions | 20 |
+| Distinct dishes/restaurants with positive interest | 10 |
+| Customers to judge in the validation window | 10 |
+| Customers to judge in the test window | 10 |
+
+Until these pass, skip the rest of this section, and never install or activate a model: Discover
+keeps working with content-based ranking plus learned interests.
+
+#### Training a model (💻 Windows) and evaluating it (🖥️ server)
+
+The split used everywhere is time-based: events are ordered by time; the first 70% train, the next
+15% validate (tuning), the last 15% test. "Relevant" items are dishes and restaurants a customer
+newly showed interest in after the cut.
+
+**1. 🖥️ Export the training data** (read-only on the database):
+
+```bash
+cd ~/dineai-src/backend
+php artisan dineai:knn:export-dataset storage/app/knn-datasets/$(date +%F)
+```
+
+**2. 💻 Copy it to your computer** into the ignored folder `dineai-ml\recommender\datasets\`:
+
+```powershell
+scp -P <SSH-PORT> -r <SSH-USER>@<SSH-HOST>:dineai-src/backend/storage/app/knn-datasets/<date> dineai-ml\recommender\datasets\<date>
+```
+
+**3. 💻 Train:**
+
+```powershell
+cd dineai-ml
+venv\Scripts\python -m recommender.train --dataset recommender\datasets\<date>
+```
+
+Exit code `0` = a bundle was exported; `3` = no bundle (insufficient data, or the model was worse
+than the popularity baseline on held-out data; see `report.md`); `2` = refused (damaged or synthetic
+dataset). The run folder `recommender\exports\<run>\` holds:
+
+| Folder / file | Purpose |
+| --- | --- |
+| `report.md`, `report.json` | Readiness, chosen settings, held-out KNN metrics, the gate |
+| `bundle\` | The installable model (trained on all the data) |
+| `evaluation\bundle\` | Evaluation-only model, trained on history **before the test window**. Never installed (the server refuses it) |
+
+**4. 💻 Upload both bundles:**
+
+```powershell
+scp -P <SSH-PORT> -r dineai-ml\recommender\exports\<run>\bundle <SSH-USER>@<SSH-HOST>:dineai-knn-bundle-<run>
+scp -P <SSH-PORT> -r dineai-ml\recommender\exports\<run>\evaluation\bundle <SSH-USER>@<SSH-HOST>:dineai-knn-eval-<run>
+```
+
+**5. 🖥️ Compare content-based and hybrid Discover rankings** on the same split. This must run on
+the server, because it needs the real customers' saved preferences and the catalog:
+
+```bash
+cd ~/dineai-src/backend
+php -d memory_limit=512M artisan dineai:recommendations:evaluate storage/app/knn-datasets/<date> --knn-model=$HOME/dineai-knn-eval-<run>
+cat storage/app/recommendation-evaluations/<time>/report.md
+```
+
+It replays the real Discover engine **as of the test cut** (popularity, ratings, favorites and clicks
+only count what happened before it) and reports Precision, Recall, NDCG and hit rate at 5 and 10,
+separately for restaurants and dishes and for customers with enough history and cold-start
+customers, for four methods: popularity baseline, content-based, content + learned interests, and
+hybrid (content + learned + KNN, using the evaluation model). Any group with fewer than 10 judged
+customers is reported as insufficient data, without numbers. The report contains counts and
+averages only: no customer, pseudonym or per-customer score. It refuses an evaluation model trained
+on another dataset or split, a production bundle passed as `--knn-model`, a dataset exported with
+another pseudonym key, and synthetic data.
+
+> **Known limitation: today's saved preferences and catalog.** Only the interaction history is
+> replayed as of the test cut (no future events leak in). Customers' saved preferences (favourite
+> categories, budget, municipality) and the catalog (restaurants, dishes, prices, categories,
+> listing status) are read as they are **today**, because their past versions are not stored. So a
+> customer who changed their preferences after the cut is ranked with information from after the
+> cut; dishes and restaurants added since can be recommended, and ones removed, delisted or repriced
+> out of budget since cannot, even if the customer chose them in the test window. The popularity
+> baseline ignores preferences and catalog rules, so the comparison with popularity is the most
+> affected; content-based, learned and hybrid share the same snapshot, so comparing them with each
+> other is fairer but still not exact. Treat the numbers as offline estimates, not predictions of
+> live results: evaluate soon after exporting, and weigh any large recent change to preferences or
+> the catalog in the review below. Every evaluated `report.md` repeats this before its numbers.
+
+**6. Manual quality review (mandatory).** A bundle that passed the training gate is **not**
+approved. A person must review both reports and approve the release before it can be activated;
+the server enforces this (`dineai:knn:activate` refuses a release with no recorded review, and the
+runtime refuses to serve one). Approve only if **all** of these hold:
+
+- [ ] `report.md` from training says **exported** and is not marked synthetic.
+- [ ] The evaluation report says **evaluated**, with at least one evaluated group for customers with
+      enough history.
+- [ ] In every evaluated group, hybrid NDCG@10 is not meaningfully below content-based (a drop of
+      more than about 0.01 means: do not approve).
+- [ ] The known limitation above was considered (for example no big catalog or preference change
+      since the export), and nothing in either report looks surprising (for example a group much
+      smaller than expected).
+
+If any box is unchecked, don't approve. Nothing changes for customers; try again with more data.
+The server also refuses a review whose evaluation report is not **evaluated**, did not evaluate the
+hybrid, has no evaluated group of customers with enough history, or evaluated a different dataset
+than the one the bundle was trained on. Those are minimum checks; the judgement is yours.
+
+**7. 🖥️ Install, record the review and activate:**
+
+```bash
+cd ~/dineai-src/backend
+php artisan dineai:knn:install ~/dineai-knn-bundle-<run>   # SHA-256 + self-test against Python; does NOT activate
+php artisan dineai:knn:activate <release printed above> \
+    --reviewed-by="<your name>" \
+    --evaluation-report=storage/app/recommendation-evaluations/<time>/report.json
+php artisan dineai:knn:status --verify
+```
+
+`dineai:knn:activate` lists the review items and asks you to confirm them. Answer `yes` only if you
+completed the review. It cannot be confirmed with `--no-interaction`, so no script can approve a
+model. It then records the review (who, when, the SHA-256 of the evaluation report, the dataset, and
+the hybrid-versus-content differences) in `storage/app/recommendation-model/reviews/<release>.json`,
+re-verifies the release and activates it. `--notes="…"` adds a comment to the record.
+
+The install refuses tampered files, bundles that failed the training gate, synthetic (test) bundles,
+evaluation-only bundles, and any bundle whose PHP results differ from Python's self-test. Releases
+live in `backend/storage/app/recommendation-model` (outside `public_html`, survives `git pull`),
+separate from the chatbot model. Sign in as a test customer and check that Discover loads.
+
+**8. Clean up.** The dataset is pseudonymised personal data:
+
+```bash
+rm -r ~/dineai-src/backend/storage/app/knn-datasets/<date> ~/dineai-knn-eval-<run>   # 🖥️
+php artisan dineai:knn:prune --keep=3                                                # keeps the 3 newest releases
+```
+
+```powershell
+Remove-Item -Recurse dineai-ml\recommender\datasets\<date>                           # 💻
+```
+
+Keep the two `report.md` files and the evaluation `report.json` (they contain no personal data)
+next to the review record, as the evidence for why the model was approved.
+
+#### Retraining
+
+Retrain (steps 1–8 again) when activity has grown noticeably (for example 50% more active customers
+since the last model), at least every few months while the site is active, after rotating
+`DINEAI_KNN_PSEUDONYM_KEY`, and after changing the behaviour weights or the half-life (run
+`dineai:behavior:rebuild` first). A new install keeps the previous releases, so rollback stays one
+command. Between retrainings nothing needs to run: the installed model scores each customer's live,
+continuously updated profile.
+
+#### Rollback and switching off
+
+| Situation | 🖥️ What to do |
+| --- | --- |
+| The newly installed model looks wrong | `php artisan dineai:knn:rollback` (re-verifies, then activates the previous release) |
+| Go back to no KNN at all | `php artisan dineai:knn:rollback --off` (content-based + learned interests) |
+| Activate a specific installed release | `php artisan dineai:knn:status` lists them with their reviewer; `php artisan dineai:knn:activate <release>` (a release never reviewed needs the review options of step 7) |
+| Switch KNN off without touching releases | `DINEAI_KNN_ENABLED=false` (or `DINEAI_HYBRID_COLLABORATIVE_WEIGHT=0`) in `.env`, then `php artisan optimize` |
+| Switch learned interests off | `DINEAI_HYBRID_LEARNED_WEIGHT=0` in `.env`, then `php artisan optimize` |
+| Roll back the code itself | Section 13. The migrations only add columns and a table; **leave them in place** (do not run `migrate:rollback` on production). Older code ignores them |
+
+None of these deletes customers' learned interests. To restore the model folder from a backup, use
+the `storage-<time>.tgz` made by `deploy-backend.sh --backup-storage` (it now includes
+`storage/app/recommendation-model`).
+
+#### Hostinger Premium notes
+
+- **No Python or Node.js on the server**: training happens only on your computer; the server only
+  exports data, evaluates and serves the model in PHP. No new PHP extensions or Composer packages.
+- **Disabled functions** (`proc_open`, `exec`): none of these commands use them.
+- **No cron job, queue worker or background process** is needed.
+- **Memory**: Discover with a model loaded needs only a few MB more per request; the KNN bundle is
+  small (kilobytes to a few MB). Give `dineai:recommendations:evaluate` and `dineai:knn:install` more
+  room with `php -d memory_limit=512M artisan …` if they stop with "Allowed memory size exhausted".
+  **[verify]** your plan's PHP memory limit in hPanel → Advanced → PHP Configuration.
+- **CPU and process limits**: the evaluation runs the Discover engine three or four times per judged
+  customer. With today's data it takes seconds; with hundreds of customers it can take a few minutes.
+  Run it outside busy hours. **[verify]** the plan's CPU/entry-process limits in hPanel if a command
+  is killed.
+- **Disk and inodes**: datasets live in `backend/storage/app/knn-datasets/` until you delete them;
+  models in `backend/storage/app/recommendation-model/` (one folder per release, pruned with
+  `dineai:knn:prune`); reports in `backend/storage/app/recommendation-evaluations/`. All are outside
+  `public_html` and ignored by Git; the export and evaluate commands refuse public folders.
+- **Backups**: the database dump made by every deployment includes the learned interests
+  (`user_behavior_scores`); `--backup-storage` adds the installed models.
 
 ## 12. Verifying the live site
 
@@ -673,7 +966,7 @@ In a browser (desktop and phone, over HTTPS):
 | --- | --- | --- |
 | Production `.env` | Every backend deployment | `env-<time>` (contains secrets: the folder is `chmod 700`) |
 | Database | Every backend deployment | `db-<time>.sql.gz` |
-| Uploaded photos + chatbot model | `deploy-backend.sh --backup-storage` | `storage-<time>.tgz` |
+| Uploaded photos + chatbot and KNN models | `deploy-backend.sh --backup-storage` | `storage-<time>.tgz` |
 | Published frontend | Every frontend publish | `frontend-<time>.tgz` |
 | Deployed commits | Every backend deployment | `deploy-history.log` (`<time> <previous> -> <new>`) |
 
