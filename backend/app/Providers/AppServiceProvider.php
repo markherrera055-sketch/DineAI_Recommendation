@@ -7,6 +7,9 @@ use App\Services\Chatbot\AiClient;
 use App\Services\Chatbot\IntentAnalyzer;
 use App\Services\Chatbot\LocalModelAnalyzer;
 use App\Services\IntentModel\ModelStore;
+use App\Services\Recommendations\Collaborative\KnnModelStore;
+use App\Services\Recommendations\Collaborative\Pseudonymizer;
+use App\Services\Recommendations\RecommendationClock;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -41,6 +44,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(IntentAnalyzer::class, fn ($app) => config('services.dineai_ai.driver') === 'service'
             ? $app->make(AiClient::class)
             : $app->make(LocalModelAnalyzer::class));
+
+        // Collaborative (KNN) recommendations: their own model store, separate from the chatbot's.
+        $this->app->bind(KnnModelStore::class, fn () => KnnModelStore::fromConfig());
+        $this->app->bind(Pseudonymizer::class, fn () => Pseudonymizer::fromConfig());
+
+        // The time recommendations are computed as of: now, except inside an offline evaluation.
+        $this->app->scoped(RecommendationClock::class);
     }
 
     /**

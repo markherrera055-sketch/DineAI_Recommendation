@@ -34,5 +34,8 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="PASSWORD_CHECK_COMPROMISED" value="false"/>
         <env name="DINEAI_AI_ENABLED" value="false"/>
+        <!-- Test-only value, not a secret: matches dineai-ml/recommender/synthetic.py TEST_PSEUDONYM_KEY. -->
+        <env name="DINEAI_KNN_PSEUDONYM_KEY" value="dineai-test-only-knn-pseudonym-key-not-a-secret-0000"/>
+        <env name="DINEAI_KNN_MODEL_PATH" value="storage/framework/testing/knn-model-unused"/>
     </php>
 </phpunit>

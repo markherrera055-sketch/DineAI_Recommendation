@@ -12,3 +12,7 @@ models/**/*.joblib
 
 # PHP inference bundles from export_model.py (rebuild: python export_model.py)
 exports/
+
+# KNN recommender: training datasets are pseudonymised personal data and never belong in Git
+# (bundles and reports go to recommender/exports/, already ignored above)
+recommender/datasets/
