@@ -1,0 +1,85 @@
+{
+  "format": "dineai-knn-model",
+  "format_version": 1,
+  "version": "knn-97760f6c64bd",
+  "created_at": "2026-06-01T00:00:00+00:00",
+  "purpose": "evaluation",
+  "note": "Evaluation only: trained on history before the test window. Never install this bundle.",
+  "synthetic": true,
+  "dataset": {
+    "manifest_sha256": "c6286b5dbf737775dadc74b1e2b82a7a022e99d9f31696a2771bc018678634c1",
+    "exported_at": "2026-06-01T00:00:00+00:00",
+    "pseudonym_key_id": "7e16abf2da5b",
+    "synthetic": true,
+    "customers": 36,
+    "events": 452,
+    "contributions": 1521
+  },
+  "training": {
+    "reference_time": "2026-05-14T17:00:00+00:00",
+    "split": {
+      "t1": "2026-04-23T20:00:00+00:00",
+      "t2": "2026-05-14T17:00:00+00:00"
+    },
+    "half_life_days": 30.0,
+    "min_score": 0.05,
+    "params": {
+      "k": 5,
+      "item_k": 20,
+      "alpha": 1.0,
+      "min_similarity": 0.0,
+      "feature_weights": {
+        "menu_item": 1.0,
+        "restaurant": 1.0,
+        "category": 0.0
+      }
+    },
+    "thresholds": {
+      "min_user_events": 5,
+      "min_active_users": 20,
+      "min_items": 10,
+      "min_test_users": 10
+    }
+  },
+  "model": {
+    "rows": 36,
+    "features": 48,
+    "targets": 48,
+    "municipalities": 5,
+    "user_knn": {
+      "k": 5,
+      "min_similarity": 0.0
+    },
+    "item_knn_k": 20,
+    "blend": {
+      "user": 1.0,
+      "item": 0.0
+    },
+    "feature_weights": {
+      "menu_item": 1.0,
+      "restaurant": 1.0
+    }
+  },
+  "reference_check": {
+    "sklearn_max_abs_diff": 3.3306690738754696e-16,
+    "tolerance": 1e-12
+  },
+  "environment": {
+    "python": "3.13.17",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1"
+  },
+  "files": {
+    "model.json": {
+      "sha256": "97760f6c64bdf84d04a4bfbfce935c1e02267b86ad779891903a08cb1db0c51c",
+      "bytes": 25751
+    },
+    "selftest.json": {
+      "sha256": "c6f50a58b68fde0608d56169a1d39cf39f1dee35ace71349a443f4fb22ffc4fa",
+      "bytes": 376839
+    }
+  },
+  "selftest_cases": 136
+}

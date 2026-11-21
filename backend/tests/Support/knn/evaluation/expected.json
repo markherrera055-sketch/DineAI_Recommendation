@@ -1,0 +1,87 @@
+{
+  "readiness": {
+    "ready": true,
+    "checks": {
+      "active_users": {
+        "value": 36,
+        "required": 20,
+        "ok": true
+      },
+      "items": {
+        "value": 48,
+        "required": 10,
+        "ok": true
+      },
+      "validation_users": {
+        "value": 20,
+        "required": 10,
+        "ok": true
+      },
+      "test_users": {
+        "value": 16,
+        "required": 10,
+        "ok": true
+      }
+    },
+    "customers": 36,
+    "events": 452,
+    "cuts": [
+      1776974400,
+      1778778000
+    ]
+  },
+  "split": {
+    "t1": 1776974400,
+    "t2": 1778778000,
+    "end": 1780264801
+  },
+  "windows": {
+    "validation": {
+      "warm_users": 20,
+      "cold_users": 0,
+      "relevant_restaurants": 10,
+      "relevant_dishes": 19
+    },
+    "test": {
+      "warm_users": 16,
+      "cold_users": 0,
+      "relevant_restaurants": 9,
+      "relevant_dishes": 14
+    }
+  },
+  "params": {
+    "k": 5,
+    "item_k": 20,
+    "alpha": 1.0,
+    "min_similarity": 0.0,
+    "feature_weights": {
+      "menu_item": 1.0,
+      "restaurant": 1.0,
+      "category": 0.0
+    }
+  },
+  "popularity_by_list": {
+    "restaurants": {
+      "users": 8,
+      "precision@5": 0.125,
+      "recall@5": 0.5,
+      "ndcg@5": 0.329024,
+      "hit_rate@5": 0.5,
+      "precision@10": 0.1125,
+      "recall@10": 1.0,
+      "ndcg@10": 0.491224,
+      "hit_rate@10": 1.0
+    },
+    "dishes": {
+      "users": 12,
+      "precision@5": 0.0,
+      "recall@5": 0.0,
+      "ndcg@5": 0.0,
+      "hit_rate@5": 0.0,
+      "precision@10": 0.0,
+      "recall@10": 0.0,
+      "ndcg@10": 0.0,
+      "hit_rate@10": 0.0
+    }
+  }
+}
