@@ -24,6 +24,8 @@ export const customerApi = {
   sendChatMessage: (message, conversationId) =>
     unwrap(api.post('/api/customer/chatbot/messages', { message, conversation_id: conversationId }, { timeout: 20000 })),
   forgetChatConversation: (conversationId) => unwrap(api.delete(`/api/customer/chatbot/conversations/${conversationId}`)),
+  setLearningPaused: (paused) => unwrap(api.put('/api/customer/learned-preferences/settings', { paused })),
+  resetLearnedPreferences: () => unwrap(api.delete('/api/customer/learned-preferences')),
 };
 
 export const accountApi = {
@@ -72,17 +74,33 @@ export const adminApi = {
   removeReview: (id) => unwrap(api.delete(`/api/admin/reviews/${id}`)),
 };
 
+/** A random UUID per event, so a retried or double-sent event is stored once. */
+function newEventId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+  else bytes.forEach((_, index) => (bytes[index] = Math.floor(Math.random() * 256)));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 /**
- * Record a customer engagement event (restaurant view, dish click, recommendation click).
- * Fire-and-forget: analytics must never break the page, so failures are ignored.
+ * Record a customer engagement event: restaurant view, dish click, recommendation click,
+ * contact or map link, menu viewed, map pin selected, or municipality explored. It feeds
+ * the owner's analytics and the customer's learned preferences. Fire-and-forget: tracking
+ * must never break the page, so failures are ignored.
  */
-export function trackInteraction({ restaurantId, type, source, menuItemId }) {
+export function trackInteraction({ restaurantId, type, source, menuItemId, municipality }) {
   api
     .post('/api/customer/interactions', {
-      restaurant_id: restaurantId,
+      ...(restaurantId ? { restaurant_id: restaurantId } : {}),
       type,
       source: source ?? null,
       ...(menuItemId ? { menu_item_id: menuItemId } : {}),
+      ...(municipality ? { municipality } : {}),
+      client_event_id: newEventId(),
     })
     .catch(() => {});
 }

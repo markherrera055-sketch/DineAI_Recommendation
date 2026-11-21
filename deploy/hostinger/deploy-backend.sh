@@ -30,7 +30,7 @@
 # Options:
 #   --yes             don't ask for confirmation (required when there is no terminal)
 #   --no-pull         deploy the commit that is already checked out (used for a rollback)
-#   --backup-storage  also archive uploaded photos and the installed chatbot model
+#   --backup-storage  also archive uploaded photos and the installed chatbot and KNN models
 #   --skip-db-backup  skip the database dump (NOT recommended; only if mysqldump is unavailable
 #                     and you have just taken a backup in hPanel)
 #   -h, --help
@@ -261,9 +261,10 @@ fi
 if [[ $backup_storage -eq 1 ]]; then
     storage_parts=(storage/app/public)
     if [[ -d "$backend/storage/app/intent-model" ]]; then storage_parts+=(storage/app/intent-model); fi
+    if [[ -d "$backend/storage/app/recommendation-model" ]]; then storage_parts+=(storage/app/recommendation-model); fi
     tar czf "$DINEAI_BACKUP_DIR/storage-$stamp.tgz" -C "$backend" "${storage_parts[@]}"
     chmod 600 "$DINEAI_BACKUP_DIR/storage-$stamp.tgz"
-    info "Saved uploads/model -> storage-$stamp.tgz"
+    info "Saved uploads/models -> storage-$stamp.tgz"
 fi
 
 # ---------------------------------------------------------------------------------------------

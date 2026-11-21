@@ -23,6 +23,8 @@ class PreferenceRetriever
 
     private const VIEW_HISTORY_DAYS = 60;
 
+    public function __construct(private RecommendationClock $clock) {}
+
     /**
      * @param  array{latitude: float, longitude: float}|null  $origin  the device location, if the customer shared it
      */
@@ -75,17 +77,17 @@ class PreferenceRetriever
      */
     private function learnedCategoryIds(User $customer): array
     {
-        $favorites = DB::table('favorites')->where('user_id', $customer->id)->select('restaurant_id');
+        $favorites = $this->clock->before(DB::table('favorites'))->where('user_id', $customer->id)->select('restaurant_id');
 
-        $likedReviews = DB::table('reviews')
+        $likedReviews = $this->clock->before(DB::table('reviews'))
             ->where('user_id', $customer->id)
             ->where('rating', '>=', 4)
             ->select('restaurant_id');
 
-        $repeatViews = DB::table('customer_interactions')
+        $repeatViews = $this->clock->before(DB::table('customer_interactions'))
             ->where('user_id', $customer->id)
             ->where('type', InteractionType::RestaurantView->value)
-            ->where('created_at', '>=', now()->subDays(self::VIEW_HISTORY_DAYS))
+            ->where('created_at', '>=', $this->clock->now()->subDays(self::VIEW_HISTORY_DAYS))
             ->whereNotNull('restaurant_id')
             ->groupBy('restaurant_id')
             ->havingRaw('count(*) >= ?', [self::REPEAT_VIEW_THRESHOLD])

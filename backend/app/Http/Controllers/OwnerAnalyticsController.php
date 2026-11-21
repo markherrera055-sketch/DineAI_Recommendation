@@ -36,7 +36,7 @@ class OwnerAnalyticsController extends Controller
 
         $days = (int) ($filters['days'] ?? 30);
         $from = now()->subDays($days - 1)->startOfDay();
-        $inPeriod = fn () => $restaurant->interactions()->where('created_at', '>=', $from)->toBase();
+        $inPeriod = fn () => $restaurant->interactions()->whereIn('type', InteractionType::dashboard())->where('created_at', '>=', $from)->toBase();
 
         $totals = $inPeriod()->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
 

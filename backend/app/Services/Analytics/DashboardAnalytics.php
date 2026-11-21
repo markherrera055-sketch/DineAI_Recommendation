@@ -224,7 +224,7 @@ class DashboardAnalytics
             ->groupBy('type')
             ->pluck('total', 'type');
 
-        $byType = collect(InteractionType::cases())->mapWithKeys(fn (InteractionType $type) => [
+        $byType = collect(InteractionType::dashboard())->mapWithKeys(fn (InteractionType $type) => [
             $type->value => $rows->where('type', $type->value)->pluck('total', 'day')->map(fn ($total) => (int) $total),
         ])->all();
 
@@ -234,7 +234,7 @@ class DashboardAnalytics
                 'label' => $type->label(),
                 'total' => (int) $byType[$type->value]->sum(),
                 'previous_total' => (int) ($previous[$type->value] ?? 0),
-            ], InteractionType::cases()),
+            ], InteractionType::dashboard()),
             'series' => $this->series($byType),
             'total' => (int) $rows->sum('total'),
             // Searches aren't tied to a restaurant, so a municipality or category filter leaves them out.
@@ -304,7 +304,7 @@ class DashboardAnalytics
         $rows = $this->restaurants()
             ->with('owner:id,status')
             ->withCount([
-                'interactions as engagement' => fn (Builder $query) => $query->whereBetween('created_at', $range),
+                'interactions as engagement' => fn (Builder $query) => $query->whereIn('type', InteractionType::dashboard())->whereBetween('created_at', $range),
                 'visibleReviews as reviews_count' => fn (Builder $query) => $query->whereBetween('reviews.created_at', $range),
                 'favoritedBy as favorites_count' => fn (Builder $query) => $query->whereBetween('favorites.created_at', $range),
             ])
@@ -404,7 +404,7 @@ class DashboardAnalytics
      */
     private function interactions(): Builder
     {
-        return CustomerInteraction::query()->when(
+        return CustomerInteraction::query()->whereIn('type', InteractionType::dashboard())->when(
             $this->filters->hasRestaurantFilter(),
             fn (Builder $query) => $query->whereIn('restaurant_id', $this->filteredRestaurantIds()),
         );

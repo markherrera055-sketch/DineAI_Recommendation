@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
-import { PERSONALIZATION_PATH, ROLES, shortName } from '../../lib/roles';
+import { LEARNED_PREFERENCES_PATH, PERSONALIZATION_PATH, ROLES, shortName } from '../../lib/roles';
 import { cn } from '../../lib/cn';
 import { useInstallApp } from '../pwa/InstallApp';
-import { ChevronDownIcon, GearIcon, InstallIcon, LogOutIcon } from '../ui/Icons';
+import { ChevronDownIcon, GearIcon, InstallIcon, LogOutIcon, SparkleIcon } from '../ui/Icons';
 
 export function Avatar({ name }) {
   return (
@@ -86,6 +86,17 @@ export default function UserMenu({ className }) {
             >
               <GearIcon size={16} className="text-forest" />
               Food preferences
+            </Link>
+          )}
+          {user.role === ROLES.customer && (
+            <Link
+              to={LEARNED_PREFERENCES_PATH}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-canvas"
+            >
+              <SparkleIcon size={16} className="text-forest" />
+              What DineAI learned
             </Link>
           )}
           {(user.role === ROLES.customer || user.role === ROLES.restaurantOwner) && user.status === 'approved' && (

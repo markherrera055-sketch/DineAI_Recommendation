@@ -9,6 +9,7 @@ import Card from '../../components/ui/Card';
 import { ChevronDownIcon, LocateIcon, MapPinIcon, ResetIcon, SlidersIcon } from '../../components/ui/Icons';
 import { ErrorPanel, LoadingPanel, PageHeader, Spinner } from '../../components/ui/PageStates';
 import { describeApiError } from '../../lib/api';
+import { SOURCES, trackInteraction } from '../../lib/endpoints';
 import { cachedGet } from '../../lib/requestCache';
 import useGeolocation from '../../hooks/useGeolocation';
 import { useRoadDistances, useRoadRoute } from '../../hooks/useRoadRouting';
@@ -132,9 +133,25 @@ export default function ExploreMap() {
     setFilters(update);
     setSelection(null);
   }, []);
-  const selectRestaurant = useCallback((id, source) => setSelection({ id, source }), []);
+  // A pin or list card the customer picked (not one opened from a restaurant page link).
+  const selectRestaurant = useCallback((id, source) => {
+    setSelection({ id, source });
+    trackInteraction({ restaurantId: id, type: 'map_interaction', source: SOURCES.map });
+  }, []);
   const clearSelection = useCallback(() => setSelection(null), []);
   const selectMunicipality = useCallback((municipality) => updateFilters((current) => ({ ...current, municipality })), [updateFilters]);
+
+  // A municipality the customer chose (not the starting one) counts as exploring that area.
+  // It is an interest, never treated as where the customer is.
+  const shownMunicipality = useRef(undefined);
+  const municipalityFilter = filters?.municipality;
+  useEffect(() => {
+    if (municipalityFilter === undefined) return;
+    const previous = shownMunicipality.current;
+    shownMunicipality.current = municipalityFilter;
+    if (previous === undefined || !municipalityFilter || municipalityFilter === previous) return;
+    trackInteraction({ type: 'location_browse', municipality: municipalityFilter, source: SOURCES.map });
+  }, [municipalityFilter]);
 
   // A pin clicked on desktop scrolls its card into view beside the map. On smaller screens the
   // list sits below the map, so choosing from the list brings the map back into view instead.

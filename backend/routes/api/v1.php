@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerInteractionController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\FoodCategoryController;
+use App\Http\Controllers\LearnedPreferenceController;
 use App\Http\Controllers\OwnerAnalyticsController;
 use App\Http\Controllers\OwnerApplicationController;
 use App\Http\Controllers\OwnerMenuItemController;
@@ -103,6 +104,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/reviews/{id}/report', [ReviewReportController::class, 'store'])->whereNumber('id')->middleware('throttle:10,1')->middleware(TokenAbility::ReviewsWrite->middleware())->name('reviews.report');
 
             Route::post('/interactions', [CustomerInteractionController::class, 'store'])->middleware('throttle:120,1')->middleware(TokenAbility::InteractionsWrite->middleware())->name('interactions.store');
+
+            Route::get('/learned-preferences', [LearnedPreferenceController::class, 'show'])->middleware(TokenAbility::PreferencesRead->middleware())->name('learned-preferences.show');
+            Route::put('/learned-preferences/settings', [LearnedPreferenceController::class, 'update'])->middleware('throttle:20,1')->middleware(TokenAbility::PreferencesWrite->middleware())->name('learned-preferences.update');
+            Route::delete('/learned-preferences', [LearnedPreferenceController::class, 'destroy'])->middleware('throttle:10,1')->middleware(TokenAbility::PreferencesWrite->middleware())->name('learned-preferences.destroy');
         });
 
         Route::middleware('role:restaurant_owner')->prefix('owner')->name('owner.')->group(function () {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\BudgetRange;
 use App\Enums\InteractionSource;
+use App\Enums\Municipality;
 use App\Http\Requests\BrowseRestaurantsRequest;
 use App\Http\Resources\RestaurantSummaryResource;
 use App\Models\Restaurant;
@@ -67,8 +68,13 @@ class RestaurantBrowseController extends Controller
             $paginator = $query->paginate(self::PER_PAGE)->withQueryString();
         }
 
-        if ($search !== '' && $paginator->currentPage() === 1) {
-            $recorder->search($customer, $search, InteractionSource::Browse);
+        if ($paginator->currentPage() === 1) {
+            if ($search !== '') {
+                $recorder->search($customer, $search, InteractionSource::Browse);
+            }
+            if (isset($filters['municipality'])) {
+                $recorder->locationSearch($customer, Municipality::from($filters['municipality']), InteractionSource::Browse);
+            }
         }
 
         return RestaurantSummaryResource::collection($paginator);

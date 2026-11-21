@@ -1,0 +1,142 @@
+{
+  "format": "dineai-knn-model",
+  "format_version": 1,
+  "version": "knn-1580ae52cac0",
+  "created_at": "2026-06-01T00:00:00+00:00",
+  "synthetic": true,
+  "dataset": {
+    "manifest_sha256": "c6286b5dbf737775dadc74b1e2b82a7a022e99d9f31696a2771bc018678634c1",
+    "exported_at": "2026-06-01T00:00:00+00:00",
+    "pseudonym_key_id": "7e16abf2da5b",
+    "synthetic": true,
+    "customers": 36,
+    "events": 452,
+    "contributions": 1521
+  },
+  "training": {
+    "reference_time": "2026-06-01T00:00:00+00:00",
+    "half_life_days": 30.0,
+    "min_score": 0.05,
+    "params": {
+      "k": 5,
+      "item_k": 20,
+      "alpha": 1.0,
+      "min_similarity": 0.0,
+      "feature_weights": {
+        "menu_item": 1.0,
+        "restaurant": 1.0,
+        "category": 0.0
+      }
+    },
+    "thresholds": {
+      "min_user_events": 5,
+      "min_active_users": 20,
+      "min_items": 10,
+      "min_test_users": 10
+    }
+  },
+  "evaluation": {
+    "test": {
+      "methods": {
+        "popularity": {
+          "users": 16,
+          "precision@5": 0.0625,
+          "recall@5": 0.21875,
+          "ndcg@5": 0.15313,
+          "hit_rate@5": 0.25,
+          "precision@10": 0.05625,
+          "recall@10": 0.375,
+          "ndcg@10": 0.210483,
+          "hit_rate@10": 0.5
+        },
+        "user_knn": {
+          "users": 16,
+          "precision@5": 0.0875,
+          "recall@5": 0.328125,
+          "ndcg@5": 0.211413,
+          "hit_rate@5": 0.4375,
+          "precision@10": 0.075,
+          "recall@10": 0.59375,
+          "ndcg@10": 0.304309,
+          "hit_rate@10": 0.6875
+        },
+        "item_knn": {
+          "users": 16,
+          "precision@5": 0.0625,
+          "recall@5": 0.234375,
+          "ndcg@5": 0.174688,
+          "hit_rate@5": 0.3125,
+          "precision@10": 0.0875,
+          "recall@10": 0.65625,
+          "ndcg@10": 0.324441,
+          "hit_rate@10": 0.6875
+        },
+        "hybrid": {
+          "users": 16,
+          "precision@5": 0.0875,
+          "recall@5": 0.328125,
+          "ndcg@5": 0.211413,
+          "hit_rate@5": 0.4375,
+          "precision@10": 0.075,
+          "recall@10": 0.59375,
+          "ndcg@10": 0.304309,
+          "hit_rate@10": 0.6875
+        }
+      },
+      "cold_start": {
+        "popularity": {
+          "users": 0
+        }
+      }
+    },
+    "gate": {
+      "metric": "ndcg@10",
+      "hybrid": 0.304309,
+      "popularity": 0.210483,
+      "passed": true,
+      "rule": "the hybrid must be no worse than the popularity baseline on the held-out test window"
+    },
+    "validation_best_ndcg@10": 0.708349
+  },
+  "model": {
+    "rows": 36,
+    "features": 48,
+    "targets": 48,
+    "municipalities": 5,
+    "user_knn": {
+      "k": 5,
+      "min_similarity": 0.0
+    },
+    "item_knn_k": 20,
+    "blend": {
+      "user": 1.0,
+      "item": 0.0
+    },
+    "feature_weights": {
+      "menu_item": 1.0,
+      "restaurant": 1.0
+    }
+  },
+  "reference_check": {
+    "sklearn_max_abs_diff": 4.440892098500626e-16,
+    "tolerance": 1e-12
+  },
+  "environment": {
+    "python": "3.13.17",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1"
+  },
+  "files": {
+    "model.json": {
+      "sha256": "1580ae52cac077b3cc8a514479ddbde2966b705b46f332b2e90fc1a54d3700e9",
+      "bytes": 28925
+    },
+    "selftest.json": {
+      "sha256": "ec9e43e64ee945f737e1c627a4e6bba5bc074f82fa46724432c03f4fde3e8d48",
+      "bytes": 395780
+    }
+  },
+  "selftest_cases": 136
+}
