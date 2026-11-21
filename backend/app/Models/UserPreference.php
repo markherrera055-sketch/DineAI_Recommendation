@@ -64,6 +64,7 @@ class UserPreference extends Model
             'preferred_locations' => 'array',
             'food_attributes' => 'array',
             'is_completed' => 'boolean',
+            'behavior_learning_paused' => 'boolean',
         ];
     }
 

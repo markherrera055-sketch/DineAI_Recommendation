@@ -11,10 +11,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One engagement event: a customer viewed a restaurant, clicked a dish, or opened
- * a recommendation. Events are append-only, so there is no `updated_at`.
+ * One engagement event: a customer viewed a restaurant, clicked a dish, opened a
+ * recommendation, searched, or explored a municipality. Events are append-only, so there
+ * is no `updated_at`. Store them through App\Services\InteractionRecorder.
+ *
+ * `municipality` is a Municipality value (kept as a plain string, a snapshot taken when
+ * the event happened); `food_category_id` is the dish's or the resolved search's category.
  */
-#[Fillable(['type', 'source', 'menu_item_id', 'search_query'])]
+#[Fillable(['type', 'source', 'menu_item_id', 'food_category_id', 'municipality', 'search_query', 'client_event_id'])]
 class CustomerInteraction extends Model
 {
     /** @use HasFactory<CustomerInteractionFactory> */
@@ -49,6 +53,14 @@ class CustomerInteraction extends Model
     public function restaurant(): BelongsTo
     {
         return $this->belongsTo(Restaurant::class)->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<FoodCategory, $this>
+     */
+    public function foodCategory(): BelongsTo
+    {
+        return $this->belongsTo(FoodCategory::class);
     }
 
     /**

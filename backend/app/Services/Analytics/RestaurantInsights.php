@@ -169,7 +169,7 @@ class RestaurantInsights
      */
     private function audienceCategories(Restaurant $restaurant): array
     {
-        $customerIds = DB::table('customer_interactions')->where('restaurant_id', $restaurant->id)->whereNotNull('user_id')->select('user_id')
+        $customerIds = DB::table('customer_interactions')->where('restaurant_id', $restaurant->id)->whereIn('type', InteractionType::dashboard())->whereNotNull('user_id')->select('user_id')
             ->union(DB::table('favorites')->where('restaurant_id', $restaurant->id)->select('user_id'))
             ->union(DB::table('reviews')->where('restaurant_id', $restaurant->id)->select('user_id'));
 

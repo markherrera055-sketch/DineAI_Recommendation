@@ -59,11 +59,14 @@ class FavoriteController extends Controller
         ], $added ? Response::HTTP_CREATED : Response::HTTP_OK);
     }
 
-    public function destroy(Request $request, int $id): JsonResponse
+    public function destroy(Request $request, InteractionRecorder $recorder, int $id): JsonResponse
     {
         $restaurant = Restaurant::findListedOrFail($id);
+        $customer = $request->user();
 
-        $request->user()->favoriteRestaurants()->detach($restaurant->id);
+        if ($customer->favoriteRestaurants()->detach($restaurant->id) > 0) {
+            $recorder->record($customer, InteractionType::FavoriteRemoved, $restaurant);
+        }
 
         return response()->json([
             'data' => ['restaurant_id' => $restaurant->id, 'is_favorite' => false],

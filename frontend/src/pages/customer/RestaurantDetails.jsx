@@ -79,6 +79,9 @@ export default function RestaurantDetails() {
   const hasPin = restaurant?.latitude != null && restaurant?.longitude != null;
   const tracked = useRef(null);
 
+  const menuRef = useRef(null);
+  const menuTracked = useRef(null);
+
   // One view per visit, attributed to the screen the customer came from.
   useEffect(() => {
     if (!restaurant || tracked.current === restaurant.id) return;
@@ -87,6 +90,24 @@ export default function RestaurantDetails() {
     trackInteraction({ restaurantId: restaurant.id, type: 'restaurant_view', source });
   }, [restaurant, state]);
 
+  // "Menu viewed" once per visit, when part of the menu has actually been on screen.
+  const restaurantId = restaurant?.id;
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!restaurantId || !menu || menuTracked.current === restaurantId || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting) || menuTracked.current === restaurantId) return;
+        menuTracked.current = restaurantId;
+        trackInteraction({ restaurantId, type: 'restaurant_menu_view', source: SOURCES.restaurantPage });
+        observer.disconnect();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(menu);
+    return () => observer.disconnect();
+  }, [restaurantId]);
+
   if (isLoading && !data) return <LoadingPanel />;
   if (error && !data) {
     return <ErrorPanel error={error} notFoundTitle="Restaurant not found" notFoundMessage="This restaurant isn’t listed on DineAI, or it is no longer available." backTo="/restaurants" backLabel="Browse restaurants" />;
@@ -94,6 +115,7 @@ export default function RestaurantDetails() {
   if (!restaurant) return null;
 
   const priceRange = formatPriceRange(restaurant.price_range);
+  const trackLink = () => trackInteraction({ restaurantId: restaurant.id, type: 'restaurant_link_click', source: SOURCES.restaurantPage });
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_456px] xl:gap-[46px]">
@@ -117,24 +139,26 @@ export default function RestaurantDetails() {
         </div>
         {restaurant.description && <p className="mt-5 max-w-2xl text-[15px] leading-relaxed whitespace-pre-line">{restaurant.description}</p>}
 
-        <h2 className="mt-[34px] text-[22px] font-bold tracking-tight">Menu</h2>
-        {restaurant.menu.length > 0 ? (
-          <>
-            <p className="mt-1 text-[13px] text-muted">Showing dishes the restaurant marked as available. Tap a dish for details.</p>
-            {groupMenu(restaurant.menu).map(([category, dishes]) => (
-              <div key={category} className="mt-5 max-w-[560px]">
-                <h3 className="px-2 text-[13px] font-semibold tracking-wide text-tangerine uppercase">{category}</h3>
-                <ul className="mt-1 border-t border-line">
-                  {dishes.map((dish) => (
-                    <Dish key={dish.id} dish={dish} restaurantId={restaurant.id} highlighted={dish.id === state?.dishId} />
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </>
-        ) : (
-          <p className="mt-3 text-[15px] text-muted">This restaurant hasn’t listed any available dishes yet.</p>
-        )}
+        <div ref={menuRef}>
+          <h2 className="mt-[34px] text-[22px] font-bold tracking-tight">Menu</h2>
+          {restaurant.menu.length > 0 ? (
+            <>
+              <p className="mt-1 text-[13px] text-muted">Showing dishes the restaurant marked as available. Tap a dish for details.</p>
+              {groupMenu(restaurant.menu).map(([category, dishes]) => (
+                <div key={category} className="mt-5 max-w-[560px]">
+                  <h3 className="px-2 text-[13px] font-semibold tracking-wide text-tangerine uppercase">{category}</h3>
+                  <ul className="mt-1 border-t border-line">
+                    {dishes.map((dish) => (
+                      <Dish key={dish.id} dish={dish} restaurantId={restaurant.id} highlighted={dish.id === state?.dishId} />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p className="mt-3 text-[15px] text-muted">This restaurant hasn’t listed any available dishes yet.</p>
+          )}
+        </div>
 
         <ReviewsSection restaurantId={restaurant.id} onSummaryChange={reload} />
       </section>
@@ -157,13 +181,13 @@ export default function RestaurantDetails() {
             </p>
           )}
           {restaurant.contact_number && (
-            <a href={`tel:${restaurant.contact_number.replace(/[^\d+]/g, '')}`} className="mt-2 flex gap-2 text-[15px] text-forest hover:underline">
+            <a href={`tel:${restaurant.contact_number.replace(/[^\d+]/g, '')}`} onClick={trackLink} className="mt-2 flex gap-2 text-[15px] text-forest hover:underline">
               <PhoneIcon size={16} className="mt-0.5 shrink-0" />
               {restaurant.contact_number}
             </a>
           )}
           {restaurant.email && (
-            <a href={`mailto:${restaurant.email}`} className="mt-2 flex gap-2 text-[15px] break-all text-forest hover:underline">
+            <a href={`mailto:${restaurant.email}`} onClick={trackLink} className="mt-2 flex gap-2 text-[15px] break-all text-forest hover:underline">
               <MailIcon size={16} className="mt-0.5 shrink-0" />
               {restaurant.email}
             </a>
@@ -173,6 +197,7 @@ export default function RestaurantDetails() {
             <Button
               as={Link}
               to={`/explore?${new URLSearchParams({ restaurant: restaurant.id, municipality: restaurant.municipality ?? '' })}`}
+              onClick={trackLink}
               block
               className="mt-6"
             >

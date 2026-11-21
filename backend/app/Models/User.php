@@ -145,6 +145,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Learned behavioural interests (see App\Services\Recommendations\Behavior).
+     *
+     * @return HasMany<UserBehaviorScore, $this>
+     */
+    public function behaviorScores(): HasMany
+    {
+        return $this->hasMany(UserBehaviorScore::class);
+    }
+
+    /**
      * Whether the customer has finished the food preference onboarding.
      */
     public function hasCompletedPreferences(): bool
