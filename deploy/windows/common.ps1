@@ -30,6 +30,14 @@ function Test-DineAIBuild([string]$Dist, [string]$SiteUrl) {
         throw "$htaccess is missing or is not DineAI's one-domain routing file (frontend\public\.htaccess)."
     }
 
+    # Installable app (PWA): the build writes sw.js; the rest comes from frontend\public.
+    foreach ($pwaFile in 'sw.js', 'manifest.webmanifest', 'offline.html', 'apple-touch-icon.png', 'icons\icon-192.png', 'icons\icon-512.png', 'icons\maskable-512.png') {
+        if (-not (Test-Path (Join-Path $Dist $pwaFile))) { throw "$Dist\$pwaFile is missing (installable-app file). Rebuild with npm run build." }
+    }
+    if (-not (Select-String -Path (Join-Path $Dist 'sw.js') -SimpleMatch '__DINEAI_BUILD__' -Quiet)) {
+        throw "$Dist\sw.js is not DineAI's generated service worker (pwa/vite-plugin.js)."
+    }
+
     $forbidden = Get-ChildItem $Dist -Recurse -Force | Where-Object { $_.Name -like '*.php' -or $_.Name -like '.env*' -or $_.Name -eq 'node_modules' }
     if ($forbidden) { throw "The build contains files that must never be published: $($forbidden.FullName -join ', ')" }
 

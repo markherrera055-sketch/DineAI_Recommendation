@@ -109,7 +109,7 @@ export default function Dashboard() {
         <Card as="section" className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <CardTitle>Recent reviews</CardTitle>
-            <Link to="/owner/reviews" className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline">
+            <Link to="/owner/reviews" className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline tap-target">
               All reviews <ArrowRightIcon size={12} />
             </Link>
           </div>
@@ -141,7 +141,7 @@ export default function Dashboard() {
               Food categories chosen by the {demand.customers} {demand.customers === 1 ? 'customer' : 'customers'} whose preferred municipality is {demand.municipality_label}.
             </p>
           </div>
-          <Link to="/owner/insights" className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline">
+          <Link to="/owner/insights" className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline tap-target">
             More insights <ArrowRightIcon size={12} />
           </Link>
         </div>

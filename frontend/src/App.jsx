@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import AdminLayout from './components/layout/AdminLayout';
 import CustomerLayout from './components/layout/CustomerLayout';
 import OwnerLayout from './components/layout/OwnerLayout';
+import AppStatus from './components/pwa/AppStatus';
 import { FullPageLoader } from './components/ui/PageStates';
 import { ROLES } from './lib/roles';
 import AuthPage from './pages/auth/AuthPage';
@@ -67,6 +68,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <AppStatus />
       <Suspense fallback={<FullPageLoader />}>
         <Routes>
           <Route index element={<Landing />} />

@@ -58,7 +58,7 @@ export default function RestaurantCard({ restaurant, source, onFavoriteChange })
           <Link
             to={`/restaurants/${restaurant.id}`}
             state={{ source }}
-            className="inline-flex items-center gap-1 text-[13px] font-semibold whitespace-nowrap text-forest hover:underline"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold whitespace-nowrap text-forest hover:underline tap-target"
           >
             View details <ArrowRightIcon size={13} />
           </Link>

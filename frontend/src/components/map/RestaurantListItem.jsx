@@ -42,7 +42,7 @@ export default function RestaurantListItem({ restaurant, selected, road, onSelec
         </button>
         <div className="flex items-center justify-between px-4 pb-3.5">
           <span className="text-[12px] font-medium text-tangerine">{selected ? 'Shown on map' : 'Tap to show on map'}</span>
-          <Link to={`/restaurants/${restaurant.id}`} state={{ source: 'map' }} className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline">
+          <Link to={`/restaurants/${restaurant.id}`} state={{ source: 'map' }} className="inline-flex items-center gap-1 text-[13px] font-semibold text-forest hover:underline tap-target">
             View details <ArrowRightIcon size={13} />
           </Link>
         </div>

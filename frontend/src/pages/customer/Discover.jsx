@@ -64,7 +64,7 @@ function PreferenceSummary({ preferences }) {
   return (
     <p className="mt-1.5 text-[15px] text-muted">
       Based on your preferences: <span className="text-ink">{parts.join(' · ')}</span>.{' '}
-      <Link to={PERSONALIZATION_PATH} className="font-semibold text-forest hover:underline">
+      <Link to={PERSONALIZATION_PATH} className="tap-target font-semibold text-forest hover:underline">
         Edit preferences
       </Link>
     </p>
@@ -184,7 +184,7 @@ export default function Discover() {
           <section className="mt-10">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <h2 className="text-2xl font-bold tracking-tight">Browse by category</h2>
-              <Link to="/restaurants" className="inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline">
+              <Link to="/restaurants" className="inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline tap-target">
                 All restaurants <ArrowRightIcon size={13} />
               </Link>
             </div>
@@ -294,7 +294,7 @@ export default function Discover() {
 
       <Link
         to="/chatbot"
-        className="fixed right-4 bottom-5 z-30 inline-flex h-[52px] items-center gap-3 rounded-full bg-forest px-7 text-base font-semibold text-white shadow-lg shadow-forest/25 transition-colors hover:bg-forest-deep sm:right-8 lg:right-16 lg:bottom-[42px] lg:h-[58px] lg:px-9 lg:text-[17px]"
+        className="fixed right-4 bottom-[calc(var(--app-bottom-inset)_+_1.25rem)] z-30 inline-flex h-[52px] items-center gap-3 rounded-full bg-forest px-7 text-base font-semibold text-white shadow-lg shadow-forest/25 transition-colors hover:bg-forest-deep sm:right-8 lg:right-16 lg:bottom-[42px] lg:h-[58px] lg:px-9 lg:text-[17px]"
       >
         <SparkleIcon size={18} />
         Ask DineAI
