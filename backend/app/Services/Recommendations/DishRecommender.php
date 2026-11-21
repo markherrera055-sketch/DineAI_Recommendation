@@ -5,6 +5,7 @@ namespace App\Services\Recommendations;
 use App\Enums\InteractionType;
 use App\Models\MenuItem;
 use App\Models\Restaurant;
+use App\Services\Recommendations\Hybrid\HybridRanker;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,14 @@ use Illuminate\Support\Facades\DB;
  *    among the candidate dishes (0 when nobody has opened one yet).
  *
  * Without any preferences the match is null and rank = 0.5 × rating quality + 0.5 × popularity.
- * At most PER_RESTAURANT dishes come from one restaurant, so one menu can't fill the list.
+ * On Discover, a HybridRanker then adjusts that rank with the customer's learned interests and
+ * collaborative scores (see HybridRanker); the match stays as above.
+ *
+ * DIVERSITY: at most PER_RESTAURANT dishes come from one restaurant, so one menu can't fill
+ * the list, and at most `dineai.hybrid.dish_category_cap` from one food category while dishes
+ * from other categories still fit. If the capped list is short, the best remaining dishes
+ * fill it (still at most PER_RESTAURANT per restaurant), so a customer who only likes one
+ * category still gets a full list.
  */
 class DishRecommender
 {
@@ -54,13 +62,16 @@ class DishRecommender
 
     private const ENGAGEMENT_DAYS = 30;
 
-    public function __construct(private RecommendationExplainer $explainer) {}
+    public function __construct(
+        private RecommendationExplainer $explainer,
+        private RecommendationClock $clock,
+    ) {}
 
     /**
      * @param  Collection<int, array{restaurant: Restaurant, score: array<string, mixed>}>  $scoredRestaurants  every eligible restaurant with its RecommendationScorer::score()
      * @return Collection<int, DishRecommendation>
      */
-    public function recommend(PreferenceProfile $profile, Collection $scoredRestaurants, int $limit): Collection
+    public function recommend(PreferenceProfile $profile, Collection $scoredRestaurants, int $limit, ?HybridRanker $hybrid = null): Collection
     {
         if ($limit < 1 || $scoredRestaurants->isEmpty()) {
             return collect();
@@ -86,6 +97,8 @@ class DishRecommender
 
                 $dishClicks = $clicks[$dish->id] ?? 0;
                 $popularity = $highestPopularity > 0 ? log(1 + $dishClicks) / $highestPopularity : 0.0;
+                $contentRank = $this->rank($fit['match'], (float) $scored['score']['rating_quality'], $popularity);
+                $personal = $hybrid?->dish($dish, $restaurant, $contentRank);
 
                 $entries[] = [
                     'dish' => $dish,
@@ -93,7 +106,8 @@ class DishRecommender
                     'score' => $scored['score'],
                     'fit' => $fit,
                     'clicks' => $dishClicks,
-                    'rank' => $this->rank($fit['match'], (float) $scored['score']['rating_quality'], $popularity),
+                    'rank' => $personal->rank ?? $contentRank,
+                    'personal' => $personal,
                 ];
             }
         }
@@ -115,8 +129,12 @@ class DishRecommender
             restaurant: $entry['restaurant'],
             match: $entry['fit']['match'],
             rankScore: $entry['rank'],
-            reasons: $this->explainer->dishReasons($profile, $entry['restaurant'], $entry['dish'], $entry['fit'], $entry['score'], $entry['clicks']),
+            reasons: $this->explainer->withPersonalReasons(
+                $this->explainer->dishReasons($profile, $entry['restaurant'], $entry['dish'], $entry['fit'], $entry['score'], $entry['clicks']),
+                $entry['personal'],
+            ),
             distanceKm: $entry['score']['distance_km'],
+            personalization: $entry['personal'],
         ))->values();
     }
 
@@ -186,17 +204,44 @@ class DishRecommender
     }
 
     /**
-     * The best entries in order, with at most PER_RESTAURANT from any one restaurant.
+     * The best entries in order, with at most PER_RESTAURANT from any one restaurant and at
+     * most the category cap from any one food category; then, if the list is still short,
+     * the best skipped entries in order (the restaurant limit still applies).
      *
      * @param  Collection<int, array<string, mixed>>  $sorted
      * @return Collection<int, array<string, mixed>>
      */
     private function diversify(Collection $sorted, int $limit): Collection
     {
+        $categoryCap = max(1, (int) config('dineai.hybrid.dish_category_cap', 3));
         $perRestaurant = [];
+        $perCategory = [];
         $picked = [];
+        $skipped = [];
 
         foreach ($sorted as $entry) {
+            $restaurantId = $entry['restaurant']->id;
+            if (($perRestaurant[$restaurantId] ?? 0) >= self::PER_RESTAURANT) {
+                continue;
+            }
+
+            $categoryId = (int) $entry['dish']->food_category_id;
+            if (($perCategory[$categoryId] ?? 0) >= $categoryCap) {
+                $skipped[] = $entry;
+
+                continue;
+            }
+
+            $perRestaurant[$restaurantId] = ($perRestaurant[$restaurantId] ?? 0) + 1;
+            $perCategory[$categoryId] = ($perCategory[$categoryId] ?? 0) + 1;
+            $picked[] = $entry;
+
+            if (count($picked) === $limit) {
+                return collect($picked);
+            }
+        }
+
+        foreach ($skipped as $entry) {
             $restaurantId = $entry['restaurant']->id;
             if (($perRestaurant[$restaurantId] ?? 0) >= self::PER_RESTAURANT) {
                 continue;
@@ -221,9 +266,9 @@ class DishRecommender
      */
     private function recentClicks(array $restaurantIds): array
     {
-        return DB::table('customer_interactions')
+        return $this->clock->before(DB::table('customer_interactions'))
             ->where('type', InteractionType::MenuItemClick)
-            ->where('created_at', '>=', now()->subDays(self::ENGAGEMENT_DAYS))
+            ->where('created_at', '>=', $this->clock->now()->subDays(self::ENGAGEMENT_DAYS))
             ->whereIn('restaurant_id', $restaurantIds)
             ->whereNotNull('menu_item_id')
             ->groupBy('menu_item_id')

@@ -51,6 +51,12 @@ class DishRecommendationResource extends JsonResource
             'match' => $recommendation->match,
             'reasons' => $recommendation->reasons,
             'distance_km' => $recommendation->distanceKm,
+            // Whether learned interests or similar customers' tastes were given as a reason.
+            // Never scores, counts or anything identifying another customer.
+            'personalization' => $this->when($recommendation->personalization !== null, fn () => [
+                'learned_interest' => $recommendation->personalization->learnedReason !== null,
+                'similar_customers' => $recommendation->personalization->collaborativeReason !== null,
+            ]),
         ];
     }
 }

@@ -43,6 +43,13 @@ class RecommendationResource extends JsonResource
                 'category' => $dish->category?->name,
                 'image_url' => $dish->imageUrl(),
             ])->values(),
+            // Discover only (the chatbot's replies are unchanged): whether the customer's
+            // learned interests or similar customers' tastes were given as a reason. Never
+            // scores, counts or anything identifying another customer.
+            'personalization' => $this->when($recommendation->personalization !== null, fn () => [
+                'learned_interest' => $recommendation->personalization->learnedReason !== null,
+                'similar_customers' => $recommendation->personalization->collaborativeReason !== null,
+            ]),
         ];
     }
 }

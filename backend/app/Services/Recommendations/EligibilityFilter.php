@@ -29,26 +29,28 @@ class EligibilityFilter
 
     private const ENGAGEMENT_DAYS = 30;
 
+    public function __construct(private RecommendationClock $clock) {}
+
     /**
      * @param  array{municipality?: string|null, category_ids?: list<int>, search?: string|null, restaurant_ids?: list<int>}  $filters
      * @return Collection<int, Restaurant>
      */
     public function candidates(PreferenceProfile $profile, array $filters = []): Collection
     {
-        $since = now()->subDays(self::ENGAGEMENT_DAYS);
+        $since = $this->clock->now()->subDays(self::ENGAGEMENT_DAYS);
         $maxPrice = $profile->maxPrice;
 
         // Ratings, favorites and recent engagement are aggregated once per table and joined,
         // rather than counted with a subquery per restaurant. The 30-day engagement window
         // then uses the (type, created_at) index instead of reading every past interaction.
-        $reviews = DB::table('reviews')
+        $reviews = $this->clock->before(DB::table('reviews'))
             ->whereNull('hidden_at')
             ->groupBy('restaurant_id')
             ->selectRaw('restaurant_id, count(*) as reviews_count, avg(rating) as rating_average');
-        $favorites = DB::table('favorites')
+        $favorites = $this->clock->before(DB::table('favorites'))
             ->groupBy('restaurant_id')
             ->selectRaw('restaurant_id, count(*) as favorites_count');
-        $engagement = DB::table('customer_interactions')
+        $engagement = $this->clock->before(DB::table('customer_interactions'))
             ->whereIn('type', InteractionType::engagement())
             ->where('created_at', '>=', $since)
             ->whereNotNull('restaurant_id')
@@ -100,10 +102,10 @@ class EligibilityFilter
             return;
         }
 
-        $since = now()->subDays(self::ENGAGEMENT_DAYS);
+        $since = $this->clock->now()->subDays(self::ENGAGEMENT_DAYS);
 
-        $dishes->load('category')->loadCount(['interactions as recent_clicks' => fn (Builder $clicks) => $clicks
+        $dishes->load('category')->loadCount(['interactions as recent_clicks' => fn (Builder $clicks) => $this->clock->before($clicks
             ->where('type', InteractionType::MenuItemClick)
-            ->where('created_at', '>=', $since)]);
+            ->where('created_at', '>=', $since), 'customer_interactions.created_at')]);
     }
 }

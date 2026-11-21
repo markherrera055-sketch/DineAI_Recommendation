@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotice } from '../../context/NoticeContext';
 import { useApiData } from '../../hooks/useApiData';
 import { cn } from '../../lib/cn';
-import { PERSONALIZATION_PATH, firstName } from '../../lib/roles';
+import { LEARNED_PREFERENCES_PATH, PERSONALIZATION_PATH, firstName } from '../../lib/roles';
 
 /** Decorative emoji for the seeded categories; categories added later get a plate. */
 const CATEGORY_EMOJI = {
@@ -66,6 +66,40 @@ function PreferenceSummary({ preferences }) {
       Based on your preferences: <span className="text-ink">{parts.join(' · ')}</span>.{' '}
       <Link to={PERSONALIZATION_PATH} className="font-semibold text-forest hover:underline">
         Edit preferences
+      </Link>
+    </p>
+  );
+}
+
+/**
+ * Says when learned interests or similar customers' tastes adjusted the order (additive
+ * `meta.personalization` from the API), or that learning is paused and the picks use only
+ * the saved preferences, with a link to review, resume or reset.
+ */
+function PersonalizationNote({ personalization }) {
+  if (!personalization) return null;
+  const { learned_interests_used: learned, collaborative_used: collaborative, learning_paused: paused } = personalization;
+
+  if (paused) {
+    return (
+      <p className="mt-1 text-[13px] text-muted">
+        Learning is paused, so these picks use only your saved food preferences.{' '}
+        <Link to={LEARNED_PREFERENCES_PATH} className="font-semibold text-forest hover:underline">
+          Manage learning
+        </Link>
+      </p>
+    );
+  }
+
+  if (!learned && !collaborative) return null;
+
+  const sources = [learned && 'what you’ve been exploring lately', collaborative && 'customers with similar tastes'].filter(Boolean).join(' and ');
+
+  return (
+    <p className="mt-1 text-[13px] text-muted">
+      The order is also fine-tuned by {sources}.{' '}
+      <Link to={LEARNED_PREFERENCES_PATH} className="font-semibold text-forest hover:underline">
+        See what DineAI learned
       </Link>
     </p>
   );
@@ -184,6 +218,7 @@ export default function Discover() {
               </Button>
             </div>
             <PreferenceSummary preferences={data.preferences} />
+            <PersonalizationNote personalization={data.meta.personalization} />
             {data.meta.device_location_ignored && (
               <p className="mt-2 text-[13px] text-tangerine">Your location is outside the 2nd District, so distances use your preferred municipality.</p>
             )}
@@ -236,11 +271,22 @@ export default function Discover() {
             <p className="mt-2">
               <span className="font-semibold text-ink">Dishes:</span> only available dishes within your budget that fit at least one of your food
               preferences are picked. Each is scored on its food category (45 points), dish preferences such as spicy or vegetarian (20), the
-              restaurant’s distance (20), and similarity to restaurants you saved or rated highly (15). At most two dishes come from one restaurant.
+              restaurant’s distance (20), and similarity to restaurants you saved or rated highly (15). At most two dishes come from one restaurant,
+              and at most three from one food category while dishes from your other categories also fit.
             </p>
             <p className="mt-2">
               Only the factors you set are counted, then scaled to 100%. Ratings and how often dishes are opened affect the order, not the match.
               Restaurants without ratings are never excluded.
+            </p>
+            <p className="mt-2">
+              <span className="font-semibold text-ink">Order:</span> as you use DineAI, the interests it learns from your activity can move a
+              pick up, and once there is enough activity across DineAI, so can what customers with similar tastes liked. These only change the
+              order, never the match, your budget or which restaurants qualify, and they never reveal who those customers are. You can review,
+              pause or reset them on{' '}
+              <Link to={LEARNED_PREFERENCES_PATH} className="font-semibold text-forest hover:underline">
+                What DineAI learned
+              </Link>
+              .
             </p>
           </details>
         </>

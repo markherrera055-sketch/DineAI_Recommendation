@@ -25,10 +25,11 @@ const HOME_PATHS = {
 };
 
 export const PERSONALIZATION_PATH = '/personalization';
+export const LEARNED_PREFERENCES_PATH = '/learned-preferences';
 export const ACCOUNT_STATUS_PATH = '/account-status';
 
 const AREA_PREFIXES = {
-  [ROLES.customer]: ['/discover', '/explore', '/chatbot', '/restaurants', '/favorites', '/account', PERSONALIZATION_PATH],
+  [ROLES.customer]: ['/discover', '/explore', '/chatbot', '/restaurants', '/favorites', '/account', PERSONALIZATION_PATH, LEARNED_PREFERENCES_PATH],
   [ROLES.restaurantOwner]: ['/owner'],
   [ROLES.admin]: ['/admin'],
 };

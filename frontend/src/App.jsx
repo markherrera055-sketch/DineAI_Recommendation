@@ -24,6 +24,7 @@ const Chatbot = lazy(() => import('./pages/customer/Chatbot'));
 const Discover = lazy(() => import('./pages/customer/Discover'));
 const ExploreMap = lazy(() => import('./pages/customer/ExploreMap'));
 const Favorites = lazy(() => import('./pages/customer/Favorites'));
+const LearnedPreferences = lazy(() => import('./pages/customer/LearnedPreferences'));
 const Personalization = lazy(() => import('./pages/customer/Personalization'));
 const RestaurantDetails = lazy(() => import('./pages/customer/RestaurantDetails'));
 const Restaurants = lazy(() => import('./pages/customer/Restaurants'));
@@ -99,6 +100,7 @@ export default function App() {
                   <Route path="restaurants" element={<Restaurants />} />
                   <Route path="restaurants/:id" element={<RestaurantDetails />} />
                   <Route path="favorites" element={<Favorites />} />
+                  <Route path="learned-preferences" element={<LearnedPreferences />} />
                   <Route path="account" element={<AccountSettings />} />
                 </Route>
               </Route>

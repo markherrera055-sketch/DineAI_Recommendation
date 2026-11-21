@@ -5,6 +5,7 @@ namespace App\Services\Recommendations;
 use App\Enums\FoodAttribute;
 use App\Models\MenuItem;
 use App\Models\Restaurant;
+use App\Services\Recommendations\Hybrid\HybridScore;
 use Illuminate\Support\Arr;
 
 /**
@@ -113,6 +114,27 @@ class RecommendationExplainer
             $average = number_format((float) $restaurant->rating_average, 1);
             $reasons[] = ['factor' => 'rating', 'text' => "From a {$average}★ restaurant"];
         }
+
+        return $reasons;
+    }
+
+    /**
+     * Adds the learned-interest and similar-customer reasons (when they helped, see
+     * HybridRanker) right after the preferred-category reason, or first without one, so
+     * cards that show only the top reasons still show what personalised the pick.
+     *
+     * @param  list<array{factor: string, text: string}>  $reasons
+     * @return list<array{factor: string, text: string}>
+     */
+    public function withPersonalReasons(array $reasons, ?HybridScore $score): array
+    {
+        $personal = $score?->reasons() ?? [];
+        if ($personal === []) {
+            return $reasons;
+        }
+
+        $at = ($reasons[0]['factor'] ?? null) === 'category' ? 1 : 0;
+        array_splice($reasons, $at, 0, $personal);
 
         return $reasons;
     }
