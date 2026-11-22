@@ -50,6 +50,17 @@ return [
         'retry_after' => (int) env('DINEAI_AI_RETRY_AFTER', 30),
     ],
 
+    /*
+     * "Continue with Google" (Laravel Socialite, App\Http\Controllers\GoogleAuthController).
+     * Off until both the client id and secret are set. Create an OAuth 2.0 Client ID (type
+     * "Web application") in Google Cloud Console and add the redirect URI below.
+     */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/api/auth/google/callback'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

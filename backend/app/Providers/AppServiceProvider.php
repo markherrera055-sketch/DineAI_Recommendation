@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\AccountStatus;
+use App\Listeners\RecordAuthenticationEvent;
+use App\Models\User;
 use App\Rules\NotCommonPassword;
 use App\Services\Chatbot\AiClient;
 use App\Services\Chatbot\IntentAnalyzer;
@@ -14,6 +17,8 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\NotPwnedVerifier;
@@ -59,8 +64,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurePasswordPolicy();
+        $this->configureGates();
 
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(self::LOGIN_REQUESTS_PER_IP)->by('login-ip:'.$request->ip()));
+
+        // Sign-ins, failed attempts, lockouts and sign-outs go to the authentication log.
+        Event::subscribe(RecordAuthenticationEvent::class);
+    }
+
+    /**
+     * Named abilities checked with the `can:` route middleware or Gate::allows(). They sit
+     * on top of the role middleware and the per-model policies (MenuItemPolicy,
+     * RoiRecordPolicy): only administrators may read the audit trails or export reports.
+     */
+    private function configureGates(): void
+    {
+        Gate::define('view-audit-logs', fn (User $user): bool => $user->isAdmin() && $user->status === AccountStatus::Approved);
+        Gate::define('export-reports', fn (User $user): bool => $user->isAdmin() && $user->status === AccountStatus::Approved);
     }
 
     /**

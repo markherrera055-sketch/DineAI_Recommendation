@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerInteractionController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\FoodCategoryController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LearnedPreferenceController;
 use App\Http\Controllers\OwnerAnalyticsController;
 use App\Http\Controllers\OwnerApplicationController;
@@ -44,6 +45,9 @@ Route::post('/register/customer', [AuthController::class, 'registerCustomer'])->
  */
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
 Route::post('/login/lockout', [AuthController::class, 'lockoutStatus'])->middleware('throttle:60,1')->name('login.lockout');
+
+// Which sign-in providers are switched on (the login page shows "Continue with Google" if so).
+Route::get('/auth/providers', [GoogleAuthController::class, 'providers'])->middleware('throttle:60,1')->name('auth.providers');
 
 /*
  * Personal API tokens (Authorization: Bearer) for clients that can't use the session cookie.
@@ -197,7 +201,12 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/food-categories/{id}', [Admin\FoodCategoryController::class, 'update'])->whereNumber('id')->middleware(TokenAbility::CategoriesManage->middleware())->name('food-categories.update');
             Route::delete('/food-categories/{id}', [Admin\FoodCategoryController::class, 'destroy'])->whereNumber('id')->middleware(TokenAbility::CategoriesManage->middleware())->name('food-categories.destroy');
 
-            Route::get('/activity-logs', [Admin\ActivityLogController::class, 'index'])->middleware(TokenAbility::AdminRead->middleware())->name('activity-logs.index');
+            // Audit trails (Gate `view-audit-logs`) and report exports (Gate `export-reports`).
+            Route::get('/activity-logs', [Admin\ActivityLogController::class, 'index'])->middleware(['can:view-audit-logs', TokenAbility::AdminRead->middleware()])->name('activity-logs.index');
+            Route::get('/activity-logs/export', [Admin\ActivityLogController::class, 'export'])->middleware(['can:export-reports', 'throttle:10,1', TokenAbility::AdminRead->middleware()])->name('activity-logs.export');
+            Route::get('/authentication-logs', [Admin\AuthenticationLogController::class, 'index'])->middleware(['can:view-audit-logs', TokenAbility::AdminRead->middleware()])->name('authentication-logs.index');
+            Route::get('/authentication-logs/export', [Admin\AuthenticationLogController::class, 'export'])->middleware(['can:export-reports', 'throttle:10,1', TokenAbility::AdminRead->middleware()])->name('authentication-logs.export');
+            Route::get('/reports/analytics', [Admin\AnalyticsController::class, 'export'])->middleware(['can:export-reports', 'throttle:10,1', TokenAbility::AdminRead->middleware()])->name('reports.analytics');
 
             Route::get('/reviews', [Admin\ReviewController::class, 'index'])->middleware(TokenAbility::AdminRead->middleware())->name('reviews.index');
             Route::patch('/reviews/{id}/hide', [Admin\ReviewController::class, 'hide'])->whereNumber('id')->middleware(TokenAbility::ReviewsModerate->middleware())->name('reviews.hide');

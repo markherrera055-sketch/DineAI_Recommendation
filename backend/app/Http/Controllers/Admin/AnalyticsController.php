@@ -7,7 +7,9 @@ use App\Http\Requests\AnalyticsBatchRequest;
 use App\Http\Requests\AnalyticsRequest;
 use App\Services\Analytics\DashboardAnalytics;
 use App\Services\Analytics\PlatformAnalytics;
+use App\Support\CsvExport;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
@@ -98,6 +100,52 @@ class AnalyticsController extends Controller
         );
 
         return response()->json([...$ranking, 'filters' => $filters->toArray()]);
+    }
+
+    /**
+     * The dashboard as a CSV report for the same filters: the headline totals, then every
+     * restaurant's ranking (engagement, rating, reviews, favorites, recommendations).
+     */
+    public function export(AnalyticsRequest $request): StreamedResponse
+    {
+        $filters = $request->filters();
+        $analytics = new DashboardAnalytics($filters);
+        $summary = $analytics->summary();
+        $ranking = $analytics->topRestaurants(
+            sort: $request->input('sort', 'engagement'),
+            direction: $request->input('direction', $request->input('sort') === 'name' ? 'asc' : 'desc'),
+            page: 1,
+            perPage: PHP_INT_MAX,
+        );
+        $period = $filters->from->toDateString().' to '.$filters->to->toDateString();
+        $labels = [
+            'customers' => 'Customers',
+            'restaurants' => 'Restaurants',
+            'menu_items' => 'Menu items',
+            'recommendations' => 'Recommendations',
+            'reviews' => 'Reviews',
+            'interactions' => 'Customer interactions',
+        ];
+
+        return CsvExport::download(CsvExport::filename('analytics-report'), ['DineAI analytics report', $period], function (callable $write) use ($filters, $summary, $ranking, $labels): void {
+            $write(['Municipality', $filters->municipality?->label() ?? 'All']);
+            $write(['Food category', $filters->category?->name ?? 'All']);
+            $write([]);
+            $write(['Metric', 'Total', 'Added in period', 'Previous period', 'Change (%)']);
+
+            foreach ($labels as $key => $label) {
+                $row = $summary[$key];
+                $write([$label, $row['total'], $row['current'], $row['previous'], $row['change']]);
+            }
+
+            $write(['Average rating', $summary['reviews']['average_rating'] ?? null]);
+            $write([]);
+            $write(['Rank', 'Restaurant', 'Municipality', 'Listed', 'Engagement', 'Rating', 'Reviews', 'Favorites', 'Recommendations']);
+
+            foreach ($ranking['data'] as $row) {
+                $write([$row['rank'], $row['name'], $row['municipality_label'], $row['is_listed'], $row['engagement'], $row['rating'], $row['reviews'], $row['favorites'], $row['recommendations']]);
+            }
+        });
     }
 
     private function respond(AnalyticsRequest $request, string $section): JsonResponse
