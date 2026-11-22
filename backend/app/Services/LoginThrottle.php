@@ -6,6 +6,8 @@ use App\Exceptions\InvalidLoginException;
 use App\Exceptions\LoginLockedException;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Log;
@@ -104,6 +106,9 @@ class LoginThrottle
                         return $result;
                     }
 
+                    // Guard::validate() fires no Failed event, so the authentication log hears it here.
+                    event(new Failed('web', null, ['email' => $email]));
+
                     $this->recordFailure($email);
                 });
         } catch (LockTimeoutException) {
@@ -155,6 +160,9 @@ class LoginThrottle
             'ip' => request()->ip(),
             'locked_seconds' => self::LOCKOUT_SECONDS,
         ]);
+
+        // Recorded in the authentication log (App\Listeners\RecordAuthenticationEvent).
+        event(new Lockout(request()));
 
         throw new LoginLockedException(CarbonImmutable::createFromTimestamp($until));
     }

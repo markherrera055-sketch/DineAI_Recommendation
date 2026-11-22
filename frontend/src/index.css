@@ -557,3 +557,25 @@
     font-size: 16px;
   }
 }
+
+/* Printed reports (admin dashboard "Print report"): no app chrome, white paper, and cards
+   and table rows are not split across pages. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .rounded-2xl,
+  tr {
+    break-inside: avoid;
+  }
+}

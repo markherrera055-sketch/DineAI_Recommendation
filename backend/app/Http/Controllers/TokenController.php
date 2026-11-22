@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountStatus;
+use App\Enums\AuthEvent;
 use App\Enums\TokenAbility;
 use App\Http\Requests\IssueTokenRequest;
 use App\Http\Resources\ApiTokenResource;
 use App\Http\Resources\UserResource;
+use App\Models\AuthenticationLog;
 use App\Models\User;
 use App\Services\LoginThrottle;
 use Illuminate\Http\JsonResponse;
@@ -53,6 +55,8 @@ class TokenController extends Controller
         );
 
         if ($user->status === AccountStatus::Suspended) {
+            AuthenticationLog::record(AuthEvent::LoginRefused, $user, channel: AuthenticationLog::CHANNEL_TOKEN);
+
             throw ValidationException::withMessages([
                 'email' => 'This account is inactive. Please contact a DineAI administrator.',
             ]);
@@ -73,6 +77,8 @@ class TokenController extends Controller
             TokenAbility::names($abilities),
             now()->addDays($request->lifetimeDays()),
         );
+
+        AuthenticationLog::record(AuthEvent::TokenIssued, $user, channel: AuthenticationLog::CHANNEL_TOKEN);
 
         return $this->created('Your API token has been created. Copy it now: it will not be shown again.', [
             'token' => $token->plainTextToken,
@@ -105,6 +111,7 @@ class TokenController extends Controller
         }
 
         $token->delete();
+        AuthenticationLog::record(AuthEvent::TokenRevoked, $request->user(), channel: AuthenticationLog::CHANNEL_TOKEN);
 
         return $this->ok('Your API token has been revoked.');
     }
@@ -116,6 +123,7 @@ class TokenController extends Controller
     {
         $token = $request->user()->tokens()->findOrFail($id);
         $token->delete();
+        AuthenticationLog::record(AuthEvent::TokenRevoked, $request->user(), channel: AuthenticationLog::CHANNEL_TOKEN);
 
         return $this->ok("The API token \"{$token->name}\" has been revoked.");
     }
@@ -126,6 +134,10 @@ class TokenController extends Controller
     public function destroyAll(Request $request): JsonResponse
     {
         $revoked = $request->user()->tokens()->delete();
+
+        if ($revoked > 0) {
+            AuthenticationLog::record(AuthEvent::TokenRevoked, $request->user(), channel: AuthenticationLog::CHANNEL_TOKEN);
+        }
 
         return $this->ok($revoked === 1 ? '1 API token has been revoked.' : "{$revoked} API tokens have been revoked.", ['revoked' => $revoked]);
     }

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountStatus;
+use App\Enums\AuthEvent;
 use App\Enums\UserRole;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\ActivityLog;
+use App\Models\AuthenticationLog;
 use App\Models\User;
 use App\Services\LoginThrottle;
 use Illuminate\Http\JsonResponse;
@@ -69,6 +71,8 @@ class AuthController extends Controller
         );
 
         if ($user->status === AccountStatus::Suspended) {
+            AuthenticationLog::record(AuthEvent::LoginRefused, $user);
+
             throw ValidationException::withMessages([
                 'email' => 'This account is inactive. Please contact a DineAI administrator.',
             ]);
@@ -123,6 +127,7 @@ class AuthController extends Controller
 
         if ($token instanceof PersonalAccessToken) {
             $token->delete();
+            AuthenticationLog::record(AuthEvent::TokenRevoked, $request->user(), channel: AuthenticationLog::CHANNEL_TOKEN);
 
             return response()->json(['message' => 'You have been logged out. Your API token has been revoked.']);
         }

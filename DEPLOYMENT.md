@@ -587,6 +587,25 @@ and `SameSite=Lax`. CORS is not involved for the app's own requests. API tokens
 | HTTP **400** on every API call | `APP_URL` host differs from the domain in the address bar (`TrustHosts`) |
 | API calls go to the wrong address | The build was made with another `VITE_API_BASE_URL` (the publish script refuses those) |
 
+### Optional: "Continue with Google"
+
+The login and register card show a Google button only when the server has Google OAuth
+credentials. Without them nothing changes: email and password sign-in keep working.
+
+1. Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID**, type
+   **Web application**. Authorised JavaScript origin: `https://dineai.site`. Authorised redirect
+   URI: `https://dineai.site/api/auth/google/callback` (exactly; for local development also
+   `http://localhost:5173/api/auth/google/callback`).
+2. On the server, add to `~/dineai-src/backend/.env` (never commit these):
+   `GOOGLE_CLIENT_ID=…`, `GOOGLE_CLIENT_SECRET=…`,
+   `GOOGLE_REDIRECT_URI=https://dineai.site/api/auth/google/callback`.
+3. Run `php artisan optimize` (the deploy script does this) and reload the login page.
+
+Rules (`App\Http\Controllers\GoogleAuthController`): only verified Google emails are accepted; an
+existing account with the same email is linked; otherwise a new **customer** account is created.
+Administrators must use their password, and inactive accounts are refused. Every attempt appears
+in **Admin → Authentication Logs** with the channel "Google".
+
 ## 11. Chatbot model and adaptive recommendations
 
 The chatbot runs **inside Laravel** (`DINEAI_AI_DRIVER=local`): no Python and no extra process on

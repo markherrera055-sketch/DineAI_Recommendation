@@ -8,7 +8,9 @@ import { firstName, homePathForUser } from '../../lib/roles';
 import Button from '../ui/Button';
 import { Alert, TextField } from '../ui/FormField';
 import PasswordStrength from '../ui/PasswordStrength';
+import { email, maxLength, required, validate } from '../../lib/validation';
 import { AuthFormHeader, AuthSwitchPrompt } from './AuthFormParts';
+import GoogleSignIn from './GoogleSignIn';
 
 /**
  * Customer registration, the right-hand side of the sliding auth card (AuthPage).
@@ -34,10 +36,12 @@ export default function RegisterForm({ onSwitch }) {
 
     // Quick feedback before the round trip. Laravel validates the same policy regardless.
     const { meetsPolicy } = evaluatePassword(form.password, form.email);
-    if (!meetsPolicy || form.password !== form.password_confirmation) {
+    const fieldProblems = validate(form, { name: [required('name'), maxLength(255, 'name')], email: [required('email address'), email()] });
+    if (!meetsPolicy || form.password !== form.password_confirmation || Object.keys(fieldProblems).length > 0) {
       setErrors({
+        ...fieldProblems,
         ...(!meetsPolicy && { password: 'Please choose a password that meets every requirement below.' }),
-        ...(meetsPolicy && { password_confirmation: 'The passwords do not match.' }),
+        ...(meetsPolicy && form.password !== form.password_confirmation && { password_confirmation: 'The passwords do not match.' }),
       });
       setFormError('');
       return;
@@ -110,6 +114,8 @@ export default function RegisterForm({ onSwitch }) {
           {isSubmitting ? 'Creating account…' : 'Create customer account'}
         </Button>
       </form>
+
+      <GoogleSignIn label="Sign up with Google" />
 
       <AuthSwitchPrompt prompt="Already have an account?" action="Log in" onSwitch={onSwitch}>
         Restaurant owner? Your account is set up by the DineAI administrator. Log in with the details you were given.

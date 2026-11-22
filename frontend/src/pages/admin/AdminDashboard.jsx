@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import DashboardActivity from '../../components/admin/DashboardActivity';
 import BudgetDistributionChart from '../../components/analytics/BudgetDistributionChart';
@@ -12,8 +12,12 @@ import PopularRecommendationsChart from '../../components/analytics/PopularRecom
 import RatingsAnalyticsChart from '../../components/analytics/RatingsAnalyticsChart';
 import RestaurantAnalyticsChart from '../../components/analytics/RestaurantAnalyticsChart';
 import TopRestaurantsTable from '../../components/analytics/TopRestaurantsTable';
+import Button from '../../components/ui/Button';
 import { PageHeader } from '../../components/ui/PageStates';
+import { useNotice } from '../../context/NoticeContext';
 import { daysBetween, readFilters, toApiParams } from '../../lib/analyticsFilters';
+import { describeApiError } from '../../lib/api';
+import { downloadReport, readBlobError } from '../../lib/download';
 
 /**
  * The System Admin Dashboard: system-wide analytics plus what needs attention.
@@ -46,13 +50,38 @@ export default function AdminDashboard() {
     [setSearchParams],
   );
   const resetFilters = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);
+  const { notify } = useNotice();
+  const [exporting, setExporting] = useState(false);
+
+  /** The dashboard's totals and restaurant ranking for the current filters, as a CSV file. */
+  async function exportReport() {
+    setExporting(true);
+    try {
+      await downloadReport('/api/admin/reports/analytics', params, 'dineai-analytics-report.csv');
+      notify('The analytics report has been downloaded.', 'success');
+    } catch (error) {
+      notify(describeApiError(await readBlobError(error)).message);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <>
-      <PageHeader title="System Admin Dashboard" subtitle="Customer preferences, restaurant performance and recommendation activity from the DineAI database." />
+      <PageHeader title="System Admin Dashboard" subtitle="Customer preferences, restaurant performance and recommendation activity from the DineAI database.">
+        <div className="flex gap-2 print:hidden">
+          <Button variant="outline" size="sm" onClick={() => window.print()}>
+            Print report
+          </Button>
+          <Button size="sm" onClick={exportReport} disabled={exporting}>
+            {exporting ? 'Preparing CSV…' : 'Export CSV'}
+          </Button>
+        </div>
+      </PageHeader>
+      <p className="mt-2 hidden text-sm text-muted print:block">Report period: {scope}</p>
 
       {/* Sticks just below the fixed header on large screens; on phones the wrapped filter row would cover too much. */}
-      <div className="z-20 -mx-1 mt-6 bg-canvas/90 px-1 py-2 backdrop-blur supports-backdrop-filter:bg-canvas/75 lg:sticky lg:top-[76px]">
+      <div className="z-20 -mx-1 mt-6 bg-canvas/90 px-1 py-2 backdrop-blur supports-backdrop-filter:bg-canvas/75 lg:sticky lg:top-[76px] print:hidden">
         <DashboardFilters filters={filters} onChange={updateFilters} onReset={resetFilters} isFiltered={queryString !== ''} />
       </div>
 
