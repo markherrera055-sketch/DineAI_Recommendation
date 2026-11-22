@@ -8,7 +8,9 @@ import { latestLockedEmail, normalizeEmail } from '../../lib/loginLockout';
 import { canAccessPath, homePathForUser, isApproved, needsPersonalization } from '../../lib/roles';
 import Button from '../ui/Button';
 import { Alert, TextField } from '../ui/FormField';
+import { email, required, validate } from '../../lib/validation';
 import { AuthFormHeader, AuthSwitchPrompt } from './AuthFormParts';
+import GoogleSignIn from './GoogleSignIn';
 import LockoutCard from './LockoutCard';
 
 /**
@@ -58,6 +60,14 @@ export default function LoginForm({ onSwitch }) {
   async function handleSubmit(event) {
     event.preventDefault();
     if (lockout || submitting.current) return;
+
+    // Blank or malformed fields are caught here, so they never use up one of the email's attempts.
+    const problems = validate(form, { email: [required('email address'), email()], password: [required('password')] });
+    if (Object.keys(problems).length > 0) {
+      setErrors(problems);
+      setFormError('');
+      return;
+    }
 
     submitting.current = true;
     setIsSubmitting(true);
@@ -147,6 +157,8 @@ export default function LoginForm({ onSwitch }) {
           </>
         )}
       </form>
+
+      <GoogleSignIn showError />
 
       <AuthSwitchPrompt prompt="New to DineAI?" action="Create an account" onSwitch={onSwitch} />
     </>
