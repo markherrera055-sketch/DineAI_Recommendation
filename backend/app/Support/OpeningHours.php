@@ -10,7 +10,9 @@ use Illuminate\Support\Carbon;
  * `{"mon": {"closed": false, "open": "08:00", "close": "20:00"}, …}`.
  *
  * A closing time earlier than the opening time means the restaurant closes after
- * midnight (e.g. 18:00–02:00). Times are local Philippine time.
+ * midnight (e.g. 18:00–02:00). A day open around the clock is stored as
+ * `{"closed": false, "all_day": true, "open": null, "close": null}`. Times are
+ * local Philippine time.
  */
 class OpeningHours
 {
@@ -35,7 +37,7 @@ class OpeningHours
 
     /**
      * Validation rules for an `opening_hours` request field. Every day is optional;
-     * a day that is not closed needs both times.
+     * a day that is neither closed nor open 24 hours needs both times.
      *
      * @return array<string, array<int, mixed>>
      */
@@ -45,20 +47,28 @@ class OpeningHours
 
         foreach (array_keys(self::DAYS) as $day) {
             $prefix = "{$field}.{$day}";
-            $rules[$prefix] = ['nullable', 'array:closed,open,close'];
+            $timeRules = [
+                "exclude_if:{$prefix}.closed,true",
+                "exclude_if:{$prefix}.all_day,true",
+                "required_if:{$prefix}.closed,false",
+                'regex:'.self::TIME_PATTERN,
+            ];
+            $rules[$prefix] = ['nullable', 'array:closed,all_day,open,close'];
             $rules["{$prefix}.closed"] = ['required_with:'.$prefix, 'boolean'];
-            $rules["{$prefix}.open"] = ["exclude_if:{$prefix}.closed,true", "required_if:{$prefix}.closed,false", 'regex:'.self::TIME_PATTERN];
-            $rules["{$prefix}.close"] = ["exclude_if:{$prefix}.closed,true", "required_if:{$prefix}.closed,false", 'regex:'.self::TIME_PATTERN, "different:{$prefix}.open"];
+            $rules["{$prefix}.all_day"] = ['sometimes', 'boolean'];
+            $rules["{$prefix}.open"] = $timeRules;
+            $rules["{$prefix}.close"] = [...$timeRules, "different:{$prefix}.open"];
         }
 
         return $rules;
     }
 
     /**
-     * Keep only known days, in order. Closed days drop their times.
+     * Keep only known days, in order. Closed and 24-hour days drop their times; the
+     * `all_day` key is only stored when it is true.
      *
      * @param  array<string, mixed>|null  $hours
-     * @return array<string, array{closed: bool, open: string|null, close: string|null}>|null
+     * @return array<string, array{closed: bool, all_day?: true, open: string|null, close: string|null}>|null
      */
     public static function normalize(?array $hours): ?array
     {
@@ -74,10 +84,14 @@ class OpeningHours
             }
 
             $closed = filter_var($hours[$day]['closed'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $allDay = ! $closed && filter_var($hours[$day]['all_day'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $withoutTimes = $closed || $allDay;
+
             $normalized[$day] = [
                 'closed' => $closed,
-                'open' => $closed ? null : ($hours[$day]['open'] ?? null),
-                'close' => $closed ? null : ($hours[$day]['close'] ?? null),
+                ...($allDay ? ['all_day' => true] : []),
+                'open' => $withoutTimes ? null : ($hours[$day]['open'] ?? null),
+                'close' => $withoutTimes ? null : ($hours[$day]['close'] ?? null),
             ];
         }
 
@@ -88,7 +102,7 @@ class OpeningHours
      * Every day in order for display, with "Not provided" when a day wasn't set.
      *
      * @param  array<string, mixed>|null  $hours
-     * @return list<array{day: string, label: string, closed: bool, open: string|null, close: string|null, text: string}>
+     * @return list<array{day: string, label: string, closed: bool, all_day: bool, open: string|null, close: string|null, text: string}>
      */
     public static function schedule(?array $hours): array
     {
@@ -99,11 +113,13 @@ class OpeningHours
                 'day' => $day,
                 'label' => $label,
                 'closed' => (bool) ($entry['closed'] ?? false),
+                'all_day' => self::isAllDay($entry),
                 'open' => $entry['open'] ?? null,
                 'close' => $entry['close'] ?? null,
                 'text' => match (true) {
                     $entry === null => 'Not provided',
                     (bool) ($entry['closed'] ?? false) => 'Closed',
+                    self::isAllDay($entry) => 'Open 24 hours',
                     default => self::formatTime($entry['open']).' – '.self::formatTime($entry['close']),
                 },
             ];
@@ -129,7 +145,7 @@ class OpeningHours
 
         // Still open from a shift that started yesterday and runs past midnight?
         $previous = $hours[$yesterday] ?? null;
-        if ($previous && ! ($previous['closed'] ?? false) && $previous['close'] < $previous['open'] && $time < $previous['close']) {
+        if ($previous && ! ($previous['closed'] ?? false) && ! self::isAllDay($previous) && $previous['close'] < $previous['open'] && $time < $previous['close']) {
             return true;
         }
 
@@ -142,11 +158,25 @@ class OpeningHours
             return false;
         }
 
+        if (self::isAllDay($current)) {
+            return true;
+        }
+
         if ($current['close'] < $current['open']) {
             return $time >= $current['open'];
         }
 
         return $time >= $current['open'] && $time < $current['close'];
+    }
+
+    /**
+     * Whether a stored day is open around the clock.
+     *
+     * @param  array<string, mixed>|null  $entry
+     */
+    public static function isAllDay(?array $entry): bool
+    {
+        return $entry !== null && ! ($entry['closed'] ?? false) && (bool) ($entry['all_day'] ?? false);
     }
 
     /**

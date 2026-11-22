@@ -11,6 +11,7 @@ use App\Models\User;
 use Database\Seeders\FoodCategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -56,6 +57,34 @@ test('administrators can add a restaurant without an owner and customers see it'
     expect(ActivityLog::where('action', 'restaurant.created')->count())->toBe(1);
 
     $this->actingAs(User::factory()->create())->getJson("/api/customer/restaurants/{$id}")->assertOk()->assertJsonPath('restaurant.name', 'Admin Added Kitchen');
+});
+
+test('a restaurant can be open 24 hours and customers see it as open', function () {
+    Carbon::setTestNow(Carbon::parse('2026-11-09 03:15', 'Asia/Manila')); // a Monday, small hours
+
+    $hours = collect(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+        // Times sent alongside all_day are ignored, just like for a closed day.
+        ->mapWithKeys(fn (string $day) => [$day => ['closed' => false, 'all_day' => true, 'open' => '08:00', 'close' => '08:00']])
+        ->all();
+
+    $response = $this->actingAs($this->admin)->postJson('/api/admin/restaurants', restaurantPayload(['opening_hours' => $hours]))
+        ->assertCreated()
+        ->assertJsonPath('data.opening_hours.mon', fn (array $monday) => collect($monday)->sortKeys()->all() === ['all_day' => true, 'close' => null, 'closed' => false, 'open' => null])
+        ->assertJsonPath('data.opening_hours_schedule.0.text', 'Open 24 hours')
+        ->assertJsonPath('data.opening_hours_schedule.6.all_day', true);
+
+    $this->actingAs(User::factory()->create())->getJson('/api/customer/restaurants/'.$response->json('data.id'))
+        ->assertOk()
+        ->assertJsonPath('restaurant.is_open_now', true)
+        ->assertJsonPath('restaurant.opening_hours.0.text', 'Open 24 hours');
+
+    Carbon::setTestNow();
+});
+
+test('a day that is neither closed nor open 24 hours still needs its times', function () {
+    $this->actingAs($this->admin)->postJson('/api/admin/restaurants', restaurantPayload([
+        'opening_hours' => ['mon' => ['closed' => false, 'all_day' => false]],
+    ]))->assertUnprocessable()->assertJsonValidationErrors(['opening_hours.mon.open', 'opening_hours.mon.close']);
 });
 
 test('restaurant input is validated, including the district and opening hours', function (array $overrides, string $field) {
