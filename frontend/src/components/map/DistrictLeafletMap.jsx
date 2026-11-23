@@ -28,16 +28,18 @@ const STALE_ROUTE_OPACITY = 0.45;
 const ACCURACY_STYLE = { color: '#2563eb', weight: 1, opacity: 0.35, fillColor: '#2563eb', fillOpacity: 0.08 };
 
 /**
- * Padding that keeps framed points clear of what floats over the map: the controls at the top
- * and whatever is docked at the bottom (`insets` from the parent, in pixels).
+ * Padding that keeps framed points clear of what floats over the map: the search bar and chips
+ * at the top, the side panel on the left, and whatever is docked at the bottom (`insets` from
+ * the parent, in pixels).
  */
 function framePadding(map, insets) {
-  const { y: height } = map.getSize();
+  const { x: width, y: height } = map.getSize();
   const wide = window.matchMedia('(min-width: 640px)').matches;
   const side = wide ? 64 : 36;
+  const left = side + Math.min(insets.left ?? 0, Math.max(width - 2 * side - 160, 0));
   const top = insets.top ?? (wide ? 56 : 48);
   const bottom = Math.min(insets.bottom ?? 48, height - top - 80);
-  return { paddingTopLeft: [side, top], paddingBottomRight: [side, bottom] };
+  return { paddingTopLeft: [left, top], paddingBottomRight: [side, bottom] };
 }
 
 /** Clicking empty map closes the selected restaurant's card. */
@@ -55,7 +57,7 @@ function MapClicks({ onClick }) {
  * view fits both markers above the docked info card, otherwise it centres on the restaurant.
  * When the road route arrives (and again after a manual location refresh), the view fits the
  * whole route. `route` is the result of `useRoadRoute()`; `refreshCount` comes from
- * `useGeolocation()`. `getInsets()` reports how much of the map's top and bottom is covered.
+ * `useGeolocation()`. `getInsets()` reports how much of the map's top, left and bottom is covered.
  */
 export default function DistrictLeafletMap({
   ref,
@@ -132,7 +134,9 @@ export default function DistrictLeafletMap({
   });
 
   useImperativeHandle(ref, () => ({
-    showDistrict: () => map?.flyToBounds(DISTRICT_BOUNDS, FIT_OPTIONS),
+    showDistrict: () => map?.flyToBounds(DISTRICT_BOUNDS, { ...framePadding(map, getInsets()), duration: FLY_DURATION }),
+    zoomIn: () => map?.zoomIn(),
+    zoomOut: () => map?.zoomOut(),
     showUser: () => userPoint && map?.flyTo(userPoint, Math.max(map.getZoom(), USER_ZOOM), { duration: FLY_DURATION }),
   }));
 
@@ -140,8 +144,8 @@ export default function DistrictLeafletMap({
   useEffect(() => {
     if (!map || fittedRef.current === municipality) return;
     fittedRef.current = municipality;
-    map.flyToBounds(MUNICIPALITY_BOUNDS[municipality] ?? DISTRICT_BOUNDS, FIT_OPTIONS);
-  }, [map, municipality]);
+    map.flyToBounds(MUNICIPALITY_BOUNDS[municipality] ?? DISTRICT_BOUNDS, { ...framePadding(map, getInsets()), duration: FLY_DURATION });
+  }, [map, municipality, getInsets]);
 
   // Focus a newly selected restaurant, and re-frame when the customer's location first arrives.
   useEffect(() => {
@@ -182,6 +186,8 @@ export default function DistrictLeafletMap({
       maxBounds={MAX_BOUNDS}
       minZoom={7}
       maxZoom={19}
+      // Zoom buttons are drawn with the other map controls (DistrictMap).
+      zoomControl={false}
       className="h-full w-full bg-mint"
     >
       {/* Keyed by map type so the attribution follows the tiles. */}

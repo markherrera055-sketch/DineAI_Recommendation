@@ -30,9 +30,10 @@ function Group({ label, id, children }) {
 
 /**
  * Municipality, food category and budget filters for the Explore Map.
- * An empty string means "no filter" for every field.
+ * An empty string means "no filter" for every field. `showCategory={false}` leaves the food
+ * category out, for pages that offer it elsewhere (the Explore Map's chip row).
  */
-export default function MapFilters({ filters, onChange, categories, budgets, preferredMunicipality }) {
+export default function MapFilters({ filters, onChange, categories, budgets, preferredMunicipality, showCategory = true }) {
   const set = (field) => (value) => onChange({ ...filters, [field]: value });
 
   return (
@@ -55,24 +56,26 @@ export default function MapFilters({ filters, onChange, categories, budgets, pre
         ))}
       </Group>
 
-      <div>
-        <label htmlFor="filter-category" className="text-xs font-semibold tracking-wide text-muted uppercase">
-          Food category
-        </label>
-        <select
-          id="filter-category"
-          value={filters.category}
-          onChange={(event) => set('category')(event.target.value)}
-          className="mt-2.5 h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
-        >
-          <option value="">All food categories</option>
-          {categories.map((category) => (
-            <option key={category.slug} value={category.slug}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {showCategory && (
+        <div>
+          <label htmlFor="filter-category" className="text-xs font-semibold tracking-wide text-muted uppercase">
+            Food category
+          </label>
+          <select
+            id="filter-category"
+            value={filters.category}
+            onChange={(event) => set('category')(event.target.value)}
+            className="mt-2.5 h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+          >
+            <option value="">All food categories</option>
+            {categories.map((category) => (
+              <option key={category.slug} value={category.slug}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <Group label="Budget per dish" id="filter-budget">
         <Chip selected={filters.budget === ''} onClick={() => set('budget')('')}>

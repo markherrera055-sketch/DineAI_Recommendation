@@ -15,7 +15,7 @@ export function Avatar({ name }) {
   );
 }
 
-export default function UserMenu({ className }) {
+export default function UserMenu({ className, compact = false }) {
   const { user, logout } = useAuth();
   const { notify } = useNotice();
   const navigate = useNavigate();
@@ -63,11 +63,20 @@ export default function UserMenu({ className }) {
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-canvas"
+        aria-label={compact ? `Account menu for ${user.name}` : undefined}
+        className={cn(
+          'flex items-center rounded-full',
+          // Compact: just the avatar, floating over a full-screen map.
+          compact ? 'bg-white p-1 shadow-md shadow-ink/15 ring-1 ring-line hover:bg-mint' : 'gap-2.5 py-1 pr-2 pl-1 hover:bg-canvas',
+        )}
       >
         <Avatar name={user.name} />
-        <span className="hidden max-w-[140px] truncate text-sm font-semibold sm:inline">{shortName(user.name)}</span>
-        <ChevronDownIcon size={14} className="text-muted" />
+        {!compact && (
+          <>
+            <span className="hidden max-w-[140px] truncate text-sm font-semibold sm:inline">{shortName(user.name)}</span>
+            <ChevronDownIcon size={14} className="text-muted" />
+          </>
+        )}
       </button>
 
       {open && (

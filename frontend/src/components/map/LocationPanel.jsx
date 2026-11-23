@@ -72,7 +72,7 @@ function RouteRows({ selectedRestaurant, route }) {
  * shows the road route summary (distance and travel time from the routing service) to the
  * selected restaurant.
  */
-export default function LocationPanel({ location, selectedRestaurant, route, className }) {
+export default function LocationPanel({ location, selectedRestaurant, route, bordered = true, className }) {
   const { status, position, message, permission, locate, refresh, refreshing, refreshMessage, stop } = location;
   const destination = restaurantCoordinate(selectedRestaurant);
   const blockedUpFront = status === 'idle' && permission === 'denied';
@@ -80,7 +80,7 @@ export default function LocationPanel({ location, selectedRestaurant, route, cla
   const outsideDistrict = position && !DISTRICT.contains([position.latitude, position.longitude]);
 
   return (
-    <Card as="section" aria-labelledby="your-location-heading" className={className}>
+    <Card as="section" aria-labelledby="your-location-heading" bordered={bordered} className={className}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <LocateIcon size={18} className="text-gps" />

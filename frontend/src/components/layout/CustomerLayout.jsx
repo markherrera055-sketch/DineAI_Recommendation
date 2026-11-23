@@ -27,6 +27,33 @@ function NavItems({ className }) {
   );
 }
 
+/** Explore map on large screens: a narrow rail of icon + label links, like a maps app. */
+function NavRail() {
+  return (
+    <nav aria-label="Customer" className="hidden w-[84px] shrink-0 flex-col items-center gap-1 border-r border-line bg-white pt-[calc(env(safe-area-inset-top)_+_1rem)] lg:flex">
+      <Logo to="/discover" className="mb-4 [&_a]:text-[17px]" />
+      {NAV_ITEMS.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          className={({ isActive }) =>
+            cn('flex w-full flex-col items-center gap-1 px-1 py-2.5 text-center text-[12px] leading-tight text-ink transition-colors hover:text-forest', isActive && 'font-semibold text-forest')
+          }
+        >
+          {({ isActive }) => (
+            <>
+              <span className={cn('flex size-12 items-center justify-center rounded-2xl transition-colors', isActive ? 'bg-mint text-forest ring-2 ring-forest/70' : 'hover:bg-canvas')}>
+                <item.icon size={22} />
+              </span>
+              {item.short ?? item.label}
+            </>
+          )}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
 /** Phones and tablets: app-style tab bar at the bottom of the screen, clear of the home indicator. */
 function TabBar() {
   const tab = ({ isActive }) =>
@@ -63,6 +90,24 @@ function TabBar() {
 export default function CustomerLayout() {
   // The assistant is an app-style screen: it fills the viewport and only its panels scroll.
   const fitScreen = useMatch('/chatbot') != null;
+  // The explore map fills the whole screen, with the navigation as a side rail (or the tab bar).
+  const mapScreen = useMatch('/explore') != null;
+
+  if (mapScreen) {
+    return (
+      <div className="flex h-dvh bg-canvas pb-[var(--app-bottom-inset)]">
+        <NavRail />
+        {/* `isolate` keeps the Leaflet panes beneath the account menu and the fixed tab bar. */}
+        <main className="relative isolate min-w-0 flex-1">
+          <PageOutlet />
+        </main>
+        <div className="fixed top-[calc(env(safe-area-inset-top)_+_0.75rem)] right-3 z-40">
+          <UserMenu compact />
+        </div>
+        <TabBar />
+      </div>
+    );
+  }
 
   return (
     <div

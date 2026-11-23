@@ -1,7 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { loadSavedMapType, MAP_TYPES, saveMapType } from '../../lib/mapLayers';
-import { ExpandIcon, LocateIcon, ResetIcon } from '../ui/Icons';
+import { ExpandIcon, LocateIcon, MinusIcon, PlusIcon, ResetIcon } from '../ui/Icons';
 import DistrictLeafletMap from './DistrictLeafletMap';
 import { MapControlButton } from './MapControls';
 import MapLegend from './MapLegend';
@@ -30,41 +30,64 @@ function BaseMapSwitch({ value, onChange }) {
   );
 }
 
+/** Zoom in / out, stacked like the other map controls. */
+function ZoomButtons({ onZoomIn, onZoomOut }) {
+  const button = 'flex size-9 items-center justify-center text-forest transition-colors hover:bg-mint';
+  return (
+    <div className="flex flex-col overflow-hidden rounded-lg bg-white shadow-md shadow-ink/10 ring-1 ring-line">
+      <button type="button" title="Zoom in" aria-label="Zoom in" onClick={onZoomIn} className={button}>
+        <PlusIcon size={16} />
+      </button>
+      <span className="mx-1.5 h-px bg-line" aria-hidden="true" />
+      <button type="button" title="Zoom out" aria-label="Zoom out" onClick={onZoomOut} className={button}>
+        <MinusIcon size={16} />
+      </button>
+    </div>
+  );
+}
+
 /**
- * The Explore Map: a clean Leaflet map of the 2nd District with restaurant pins, the customer's
- * GPS position (once shared), the road route to the selected restaurant, a legend, and the
- * selected restaurant's details (with road distance and travel time) docked at the bottom.
+ * The Explore Map: a full-screen Leaflet map of the 2nd District with restaurant pins, the
+ * customer's GPS position (once shared), the road route to the selected restaurant, a legend, and
+ * the selected restaurant's details (with road distance and travel time) docked at the bottom.
  *
  * `selection` is `{ id, source }`. `location` is the result of `useGeolocation()`, and
- * `route` the result of `useRoadRoute()` for the selected restaurant.
+ * `route` the result of `useRoadRoute()` for the selected restaurant. `insets` (pixels) is how
+ * much of the map the page's own overlays cover: `top` (search bar, chips) and `left` (side panel).
  */
-export default function DistrictMap({ restaurants, municipality, selection, location, route, onSelectRestaurant, onClearSelection, onSelectMunicipality, children }) {
+export default function DistrictMap({ restaurants, municipality, selection, location, route, insets, onSelectRestaurant, onClearSelection, onSelectMunicipality, children }) {
   const [mapType, setMapType] = useState(loadSavedMapType);
   const mapRef = useRef(null);
-  const controlsRef = useRef(null);
   const legendRef = useRef(null);
   const cardRef = useRef(null);
+  const insetsRef = useRef(insets);
+  useEffect(() => {
+    insetsRef.current = insets;
+  });
   const { status, position, locate, refresh, refreshing, refreshCount } = location;
   const canLocate = status !== 'unsupported' && status !== 'insecure';
   const selectedRestaurant = restaurants.find((restaurant) => restaurant.id === selection?.id) ?? null;
+  // The legend and the restaurant card sit at the bottom-left, beside the page's side panel.
+  const bottomLeft = { left: (insets?.left ?? 0) + 12 };
 
   const changeMapType = (id) => {
     setMapType(id);
     saveMapType(id);
   };
 
-  // How far the controls reach down from the top, and the card/legend up from the bottom.
+  // How far the page's overlays reach in from the top and left, and the card/legend up from the bottom.
   const getInsets = useCallback(() => {
     const bottomOverlays = [cardRef.current, legendRef.current].filter((node) => node && node.offsetParent);
-    const controls = controlsRef.current;
+    const { top, left } = insetsRef.current ?? {};
     return {
-      top: controls ? controls.offsetTop + controls.offsetHeight + OVERLAY_GAP : undefined,
+      top: top != null ? top + OVERLAY_GAP : undefined,
+      left,
       bottom: bottomOverlays.length ? Math.max(...bottomOverlays.map((node) => node.offsetParent.clientHeight - node.offsetTop)) + OVERLAY_GAP : undefined,
     };
   }, []);
 
   return (
-    <div className="relative isolate h-full w-full overflow-hidden rounded-2xl" role="region" aria-label="Map of restaurants in Oriental Mindoro’s 2nd District">
+    <div className="relative isolate h-full w-full overflow-hidden" role="region" aria-label="Map of restaurants in Oriental Mindoro’s 2nd District">
       <DistrictLeafletMap
         ref={mapRef}
         restaurants={restaurants}
@@ -80,26 +103,28 @@ export default function DistrictMap({ restaurants, municipality, selection, loca
         onSelectMunicipality={onSelectMunicipality}
       />
 
-      {/* A single row on phones, a column from `sm` up. */}
-      <div ref={controlsRef} className="absolute top-3 right-3 z-[1000] flex items-start gap-2 sm:flex-col sm:items-end">
+      {/* Bottom-right column, as in a maps app. On phones it makes way for the restaurant card. */}
+      <div className={cn('absolute right-3 bottom-7 z-[1000] flex flex-col items-end gap-2', selectedRestaurant && 'max-sm:hidden')}>
         <BaseMapSwitch value={mapType} onChange={changeMapType} />
+        <MapControlButton icon={ExpandIcon} label="Full district" iconOnly onClick={() => mapRef.current?.showDistrict()} />
+        {canLocate && position && <MapControlButton icon={ResetIcon} label={refreshing ? 'Refreshing…' : 'Refresh location'} iconOnly onClick={refresh} disabled={refreshing} />}
         {canLocate && (
           <MapControlButton
             icon={LocateIcon}
             label={position ? 'Show my location' : status === 'locating' ? 'Locating…' : 'My location'}
+            iconOnly
             onClick={() => (position ? mapRef.current?.showUser() : locate())}
             disabled={status === 'locating'}
           />
         )}
-        {canLocate && position && (
-          <MapControlButton icon={ResetIcon} label={refreshing ? 'Refreshing…' : 'Refresh location'} onClick={refresh} disabled={refreshing} />
-        )}
-        <MapControlButton icon={ExpandIcon} label="Full district" onClick={() => mapRef.current?.showDistrict()} />
+        <ZoomButtons onZoomIn={() => mapRef.current?.zoomIn()} onZoomOut={() => mapRef.current?.zoomOut()} />
       </div>
 
-      <div ref={legendRef} className={cn('absolute bottom-3 left-3 z-[1000] w-[190px] max-sm:w-auto', selectedRestaurant && 'max-sm:hidden')}>
-        <MapLegend />
-      </div>
+      {!selectedRestaurant && (
+        <div ref={legendRef} style={bottomLeft} className="absolute bottom-3 z-[1000] w-[190px] max-sm:w-auto">
+          <MapLegend />
+        </div>
+      )}
 
       {selectedRestaurant && (
         <RestaurantInfoCard
@@ -110,7 +135,8 @@ export default function DistrictMap({ restaurants, municipality, selection, loca
           locationStatus={status}
           onLocate={canLocate ? locate : undefined}
           onClose={onClearSelection}
-          className="absolute inset-x-3 bottom-3 z-[1001] sm:left-auto sm:w-[360px]"
+          style={bottomLeft}
+          className="absolute right-3 bottom-3 z-[1001] sm:right-auto sm:w-[360px]"
         />
       )}
 

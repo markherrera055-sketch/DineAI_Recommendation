@@ -181,6 +181,14 @@ export function PlusIcon(props) {
   );
 }
 
+export function MinusIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M5 12h14" />
+    </Svg>
+  );
+}
+
 export function UsersIcon(props) {
   return (
     <Svg {...props}>

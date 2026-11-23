@@ -86,7 +86,7 @@ function RouteNote({ route, locationStatus, onLocate, className }) {
  * road distance and travel time from the customer. The map frames both markers in the space above it,
  * so the card never hides the customer or the restaurant.
  */
-export default function RestaurantInfoCard({ restaurant, route, locationStatus, onLocate, onClose, ref, className }) {
+export default function RestaurantInfoCard({ restaurant, route, locationStatus, onLocate, onClose, ref, className, style }) {
   const tags = restaurantTags(restaurant);
   const priceRange = formatPriceRange(restaurant.price_range);
   const headingId = `map-restaurant-${restaurant.id}`;
@@ -101,6 +101,7 @@ export default function RestaurantInfoCard({ restaurant, route, locationStatus, 
     <section
       ref={ref}
       aria-labelledby={headingId}
+      style={style}
       className={cn('pointer-events-auto rounded-2xl bg-white p-4 text-ink shadow-xl shadow-ink/20 ring-1 ring-line', className)}
     >
       <div className="flex items-start gap-3">
