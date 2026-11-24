@@ -12,6 +12,7 @@ use App\Http\Resources\UserPreferenceResource;
 use App\Models\FoodCategory;
 use App\Models\RecommendationLog;
 use App\Models\Restaurant;
+use App\Services\Recommendations\Behavior\ImplicitPreferences;
 use App\Services\Recommendations\Hybrid\HybridRanker;
 use App\Services\Recommendations\Hybrid\PersonalSignalsResolver;
 use App\Services\Recommendations\PreferenceRetriever;
@@ -47,6 +48,7 @@ class CustomerController extends Controller
         RecommendationEngine $engine,
         RecommendationRecorder $recorder,
         PersonalSignalsResolver $signals,
+        ImplicitPreferences $implicit,
     ): JsonResponse {
         $location = $request->validate([
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
@@ -56,8 +58,8 @@ class CustomerController extends Controller
         $customer = $request->user();
         $origin = $this->originInsideDistrict($location);
         $preference = $customer->preference()->with('categories')->first();
-        $profile = $preferences->fromPreference($customer, $preference, $origin);
         $hybrid = HybridRanker::for($signals->forCustomer($customer, $preference));
+        $profile = $implicit->apply($preferences->fromPreference($customer, $preference, $origin), $hybrid);
         $feed = $engine->feed($profile, self::FEED_SIZE, self::DISH_FEED_SIZE, hybrid: $hybrid);
         $recommendations = $feed->restaurants;
 
@@ -85,6 +87,11 @@ class CustomerController extends Controller
                 'device_location_ignored' => $location !== [] && isset($location['latitude']) && $origin === null,
                 'listed_restaurants' => Restaurant::query()->listed()->inSecondDistrict()->count(),
                 'personalization' => $hybrid->summary(),
+                'interest_categories' => array_map(fn (int $id) => [
+                    'id' => $id,
+                    'name' => $profile->categoryNames[$id] ?? null,
+                    'price_cap' => $profile->interestPriceCaps[$id] ?? null,
+                ], $profile->interestCategoryIds),
             ],
         ]);
     }

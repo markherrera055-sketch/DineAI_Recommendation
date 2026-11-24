@@ -16,7 +16,11 @@ use Illuminate\Support\Str;
  *  - food category: a category whose name appears in the text ("grilled chicken" → Chicken),
  *    or a significant word of the text inside a category name ("noodles" → Noodles and
  *    Pasta); otherwise the most common category of available dishes whose name contains
- *    the text ("sinigang" → that dish's category).
+ *    the text ("sinigang" → that dish's category); otherwise, for a misspelling, the
+ *    category with a name word within a small edit distance of a word of the text
+ *    ("seafod", "seafoood" → Seafood; "chiken" → Chicken). Only words of at least
+ *    FUZZY_MIN_WORD letters are compared, allowing 1 edit for words up to 6 letters and
+ *    2 for longer ones, so short words never guess.
  *
  * No match leaves the field null; an unresolved search adds nothing to the profile.
  */
@@ -25,6 +29,8 @@ class SearchResolver
     private const MIN_WORD = 4;
 
     private const MIN_DISH_TEXT = 3;
+
+    private const FUZZY_MIN_WORD = 5;
 
     /** @var Collection<int, FoodCategory>|null */
     private ?Collection $categories = null;
@@ -80,7 +86,7 @@ class SearchResolver
         }
 
         if (mb_strlen($text) < self::MIN_DISH_TEXT) {
-            return null;
+            return $this->closestCategory($words, $categories);
         }
 
         $like = '%'.addcslashes($text, '%_\\').'%';
@@ -96,6 +102,42 @@ class SearchResolver
             ->orderBy('food_category_id')
             ->value('food_category_id');
 
-        return $categoryId === null ? null : (int) $categoryId;
+        return $categoryId === null ? $this->closestCategory($words, $categories) : (int) $categoryId;
+    }
+
+    /**
+     * The category with a name word closest to a word of the search (a misspelling), or
+     * null when none is close enough. Ties go to the lower category id.
+     *
+     * @param  array<int, string>  $words
+     * @param  Collection<int, FoodCategory>  $categories
+     */
+    private function closestCategory(array $words, Collection $categories): ?int
+    {
+        $best = null;
+        $bestDistance = PHP_INT_MAX;
+
+        foreach ($words as $word) {
+            if (mb_strlen($word) < self::FUZZY_MIN_WORD) {
+                continue;
+            }
+
+            foreach ($categories as $category) {
+                foreach (preg_split('/[^\p{L}\p{N}]+/u', Str::lower($category->name)) ?: [] as $nameWord) {
+                    if (mb_strlen($nameWord) < self::FUZZY_MIN_WORD) {
+                        continue;
+                    }
+
+                    $allowed = max(mb_strlen($word), mb_strlen($nameWord)) <= 6 ? 1 : 2;
+                    $distance = levenshtein($word, $nameWord);
+                    if ($distance <= $allowed && $distance < $bestDistance) {
+                        $best = $category->id;
+                        $bestDistance = $distance;
+                    }
+                }
+            }
+        }
+
+        return $best;
     }
 }

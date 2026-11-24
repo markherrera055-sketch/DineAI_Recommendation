@@ -292,7 +292,7 @@ test('a learned interest breaks ties between equally matching restaurants and ex
         ->and($after->json('dish_recommendations.0.reasons.1.factor'))->toBe('learned');
 });
 
-test('learned interests never override eligibility, budget or category rules', function () {
+test('learned interests never override eligibility, district or saved-budget rules', function () {
     $customer = hybridCustomer(['seafood']);
     $expensive = hybridRestaurant('Pricey Seafood', 'bongabong', 'seafood', [['Lobster', 900]]);
     $hidden = hybridRestaurant('Hidden Seafood', 'bongabong', 'seafood', [['Shrimp', 150]]);
@@ -309,8 +309,86 @@ test('learned interests never override eligibility, budget or category rules', f
 
     $response = $this->actingAs($customer)->getJson('/api/customer/discover')->assertOk();
 
-    expect(collect($response->json('recommendations'))->pluck('restaurant.name')->all())->toBe(['Bongabong Seafood', 'Bongabong Pasta'])
-        ->and(collect($response->json('dish_recommendations'))->pluck('dish.name')->all())->toBe(['Tilapia']);
+    // Noodles and Pasta is now an implicit preferred category, so pasta qualifies (and leads,
+    // being the strongest interest), but the pricey, hidden and out-of-district places never do:
+    // Seafood is a saved category, so its dishes keep the saved budget.
+    expect(collect($response->json('recommendations'))->pluck('restaurant.name')->all())->toBe(['Bongabong Pasta', 'Bongabong Seafood'])
+        ->and(collect($response->json('dish_recommendations'))->pluck('dish.name')->sort()->values()->all())->toBe(['Carbonara', 'Tilapia']);
+});
+
+// ------------------------------------------------------------------ implicit preferences
+
+test('the strongest learned categories become preferred categories on Discover', function () {
+    $customer = hybridCustomer(['chicken', 'pork', 'beef'], '201_300');
+    hybridRestaurant('Alpha Grill', 'bongabong', 'chicken', [['Inasal', 180], ['Liempo', 200, 'pork'], ['Tapa', 220, 'beef']]);
+    $bilao = hybridRestaurant('Zeta Bilao', 'bongabong', 'filipino-food', [['Pancit Bilao', 280]]);
+    $bilao->menuItems()->sole()->update(['food_category_id' => hybridCategoryId('desserts')]);
+
+    $before = $this->actingAs($customer)->getJson('/api/customer/discover')->assertOk();
+    expect($before->json('meta.interest_categories'))->toBe([])
+        ->and(collect($before->json('dish_recommendations'))->pluck('dish.name'))->not->toContain('Pancit Bilao');
+
+    hybridLearn($customer, BehaviorDimension::Category, hybridCategoryId('desserts'), 20.0, 30);
+    hybridLearn($customer, BehaviorDimension::Category, hybridCategoryId('chicken'), 9.0, 30);
+    hybridLearn($customer, BehaviorDimension::Category, hybridCategoryId('seafood'), 4.0, 10);
+
+    $after = $this->actingAs($customer)->getJson('/api/customer/discover')->assertOk();
+
+    // Desserts (100%) is an interest; Chicken (45%) is already saved; Seafood (20%) is too weak.
+    expect($after->json('meta.interest_categories'))->toBe([['id' => hybridCategoryId('desserts'), 'name' => 'Desserts', 'price_cap' => null]])
+        ->and($after->json('dish_recommendations.0.dish.name'))->toBe('Pancit Bilao')
+        ->and($after->json('dish_recommendations.0.reasons.0'))->toBe(['factor' => 'interest', 'text' => 'Desserts — what you’ve been exploring lately'])
+        ->and(collect($after->json('dish_recommendations.0.reasons'))->pluck('factor'))->not->toContain('learned')
+        ->and(collect(collect($after->json('recommendations'))->firstWhere('restaurant.name', 'Zeta Bilao')['reasons'])->pluck('text'))->toContain('Serves Desserts — what you’ve been exploring lately')
+        // Saved-category matches score exactly as before.
+        ->and(collect($after->json('recommendations'))->firstWhere('restaurant.name', 'Alpha Grill')['match'])
+        ->toBe(collect($before->json('recommendations'))->firstWhere('restaurant.name', 'Alpha Grill')['match']);
+});
+
+test('dishes in an interest category may be priced like the ones the customer opened', function () {
+    $customer = hybridCustomer(['chicken'], '201_300');
+    hybridRestaurant('Alpha Grill', 'bongabong', 'chicken', [['Inasal', 180]]);
+    $bilao = hybridRestaurant('Bilao House', 'bongabong', 'filipino-food', [['Small Bilao', 1299], ['Large Bilao', 2299], ['Fiesta Bilao', 2600]]);
+    $category = hybridCategoryId('filipino-food');
+    $large = $bilao->menuItems()->where('name', 'Large Bilao')->value('id');
+    $pricey = hybridRestaurant('Pricey Grill', 'bongabong', 'chicken', [['Lechon Manok Set', 900]]);
+
+    hybridLearn($customer, BehaviorDimension::Category, $category, 20.0, 30);
+    hybridLearn($customer, BehaviorDimension::MenuItem, $large, 6.0, 3);
+    hybridLearn($customer, BehaviorDimension::MenuItem, $pricey->menuItems()->value('id'), 6.0, 3);
+
+    $response = $this->actingAs($customer)->getJson('/api/customer/discover')->assertOk();
+    $dishes = collect($response->json('dish_recommendations'));
+
+    expect($response->json('meta.interest_categories'))->toBe([['id' => $category, 'name' => 'Filipino Food', 'price_cap' => 2299]])
+        ->and($dishes->pluck('dish.name')->all())->toContain('Small Bilao', 'Large Bilao', 'Inasal')
+        // Above the highest price the customer opened, and saved categories keep the budget.
+        ->and($dishes->pluck('dish.name')->all())->not->toContain('Fiesta Bilao')
+        ->and($dishes->pluck('dish.name')->all())->not->toContain('Lechon Manok Set')
+        ->and(collect($response->json('recommendations'))->pluck('restaurant.name')->all())->toContain('Bilao House')
+        ->and(collect($response->json('recommendations'))->pluck('restaurant.name')->all())->not->toContain('Pricey Grill')
+        ->and(collect($dishes->firstWhere('dish.name', 'Large Bilao')['reasons'])->pluck('text'))->toContain('Priced like the Filipino Food you’ve opened');
+});
+
+test('implicit preferences need enough activity and are off while learning is paused or switched off', function () {
+    $customer = hybridCustomer(['chicken']);
+    hybridRestaurant('Alpha Grill', 'bongabong', 'chicken', [['Inasal', 150]]);
+    hybridRestaurant('Zeta Desserts', 'bongabong', 'desserts', [['Halo-halo', 120]]);
+    $interests = fn () => $this->actingAs($customer)->getJson('/api/customer/discover')->assertOk()->json('meta.interest_categories');
+
+    hybridLearn($customer, BehaviorDimension::Category, hybridCategoryId('desserts'), 5.0, 3);
+    expect($interests())->toBe([]);
+
+    UserBehaviorScore::query()->update(['positive_events' => 12]);
+    expect($interests())->toHaveCount(1);
+
+    config(['dineai.hybrid.learned_weight' => 0.0]);
+    expect($interests())->toBe([]);
+    config(['dineai.hybrid.learned_weight' => 0.2]);
+
+    $customer->preference()->update(['behavior_learning_paused' => true]);
+    $customer->refresh();
+    expect($interests())->toBe([]);
 });
 
 test('while learning is paused, learned interests do not change the ranking, and resuming brings them back', function () {
@@ -434,7 +512,7 @@ test('the log keeps personalisation details under keys that a reset removes', fu
     $log->refresh();
 
     expect($log->user_id)->toBeNull()
-        ->and($log->criteria)->not->toHaveKeys(['behavior', 'collaborative', 'learned_categories'])
+        ->and($log->criteria)->not->toHaveKeys(['behavior', 'collaborative', 'learned_categories', 'interest_categories', 'interest_price_caps'])
         ->and($log->results)->not->toBeEmpty();
 
     $after = $this->actingAs($customer)->getJson('/api/customer/discover')->assertOk();

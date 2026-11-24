@@ -13,6 +13,11 @@ use App\Support\Geo;
  * Built from the saved onboarding preferences (see PreferenceRetriever), and optionally
  * narrowed for one request, e.g. by the chatbot ("seafood under ₱150 in Roxas").
  * Overrides never change the saved preferences.
+ *
+ * On Discover it also carries the customer's implicit preferences (see ImplicitPreferences):
+ * the food categories their activity shows they like most, which count as preferred
+ * categories alongside the saved ones, and per such category a price cap taken from the
+ * dishes they actually opened in it.
  */
 final readonly class PreferenceProfile
 {
@@ -25,6 +30,8 @@ final readonly class PreferenceProfile
      * @param  array{latitude: float, longitude: float}|null  $origin  the customer's own location, if shared
      * @param  list<string>  $foodAttributes  FoodAttribute values
      * @param  list<int>  $learnedCategoryIds  categories of restaurants the customer saved or rated highly
+     * @param  list<int>  $interestCategoryIds  implicit preferred categories (strongest learned interests not already saved), strongest first
+     * @param  array<int, float>  $interestPriceCaps  category id => highest price of a dish the customer opened in that interest category, when above maxPrice
      */
     public function __construct(
         public array $categoryIds = [],
@@ -35,7 +42,37 @@ final readonly class PreferenceProfile
         public ?array $origin = null,
         public array $foodAttributes = [],
         public array $learnedCategoryIds = [],
+        public array $interestCategoryIds = [],
+        public array $interestPriceCaps = [],
     ) {}
+
+    /**
+     * Saved and implicit preferred categories together.
+     *
+     * @return list<int>
+     */
+    public function preferredCategoryIds(): array
+    {
+        return array_values(array_unique([...$this->categoryIds, ...$this->interestCategoryIds]));
+    }
+
+    public function isInterest(int $categoryId): bool
+    {
+        return in_array($categoryId, $this->interestCategoryIds, true) && ! in_array($categoryId, $this->categoryIds, true);
+    }
+
+    /**
+     * The most a dish in this category may cost: the saved budget's limit, raised for an
+     * interest category to the price of the dishes the customer opened in it. Null = no limit.
+     */
+    public function maxPriceFor(?int $categoryId): ?float
+    {
+        if ($this->maxPrice === null) {
+            return null;
+        }
+
+        return max($this->maxPrice, $categoryId === null ? 0.0 : ($this->interestPriceCaps[$categoryId] ?? 0.0));
+    }
 
     public function hasBudget(): bool
     {
@@ -87,21 +124,23 @@ final readonly class PreferenceProfile
             && ! $this->hasBudget()
             && ! $this->hasLocation()
             && $this->foodAttributes === []
-            && $this->learnedCategoryIds === [];
+            && $this->learnedCategoryIds === []
+            && $this->interestCategoryIds === [];
     }
 
     /**
      * A copy with some values replaced for a single request. `municipality` narrows the
      * preferred municipalities to that one (null = anywhere).
      *
-     * @param  array{categoryIds?: list<int>, maxPrice?: float|null, budgetLabel?: string|null, municipality?: Municipality|null, municipalities?: list<Municipality>, origin?: array{latitude: float, longitude: float}|null, foodAttributes?: list<string>}  $overrides
+     * @param  array{categoryIds?: list<int>, maxPrice?: float|null, budgetLabel?: string|null, municipality?: Municipality|null, municipalities?: list<Municipality>, origin?: array{latitude: float, longitude: float}|null, foodAttributes?: list<string>, interestCategoryIds?: list<int>, interestPriceCaps?: array<int, float>}  $overrides
      */
     public function with(array $overrides): self
     {
         $categoryIds = $overrides['categoryIds'] ?? $this->categoryIds;
+        $interestCategoryIds = $overrides['interestCategoryIds'] ?? $this->interestCategoryIds;
         $categoryNames = $this->categoryNames;
 
-        $missingNames = array_diff($categoryIds, array_keys($categoryNames));
+        $missingNames = array_diff([...$categoryIds, ...$interestCategoryIds], array_keys($categoryNames));
         if ($missingNames !== []) {
             $categoryNames += FoodCategory::query()->whereKey($missingNames)->pluck('name', 'id')->all();
         }
@@ -119,6 +158,8 @@ final readonly class PreferenceProfile
             origin: array_key_exists('origin', $overrides) ? $overrides['origin'] : $this->origin,
             foodAttributes: $overrides['foodAttributes'] ?? $this->foodAttributes,
             learnedCategoryIds: $this->learnedCategoryIds,
+            interestCategoryIds: array_values($interestCategoryIds),
+            interestPriceCaps: $overrides['interestPriceCaps'] ?? $this->interestPriceCaps,
         );
     }
 
@@ -137,6 +178,8 @@ final readonly class PreferenceProfile
             'used_device_location' => $this->origin !== null,
             'food_attributes' => $this->foodAttributes,
             'learned_categories' => $this->learnedCategoryIds,
+            'interest_categories' => $this->interestCategoryIds,
+            'interest_price_caps' => $this->interestPriceCaps,
         ];
     }
 }

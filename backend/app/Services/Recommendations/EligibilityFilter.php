@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\DB;
  * A restaurant is eligible when it is:
  *  - listed: active (not suspended or archived) and DineAI-managed or run by an approved owner;
  *  - in one of the seven 2nd District municipalities;
- *  - serving at least one available dish the customer can afford (price ≤ the budget's upper limit).
+ *  - serving at least one available dish the customer can afford (price ≤ the budget's upper
+ *    limit, or for an interest category ≤ its price cap, see PreferenceProfile::maxPriceFor()).
  *
  * Missing ratings never exclude a restaurant, so newly joined restaurants are eligible.
  * Optional request filters (e.g. the chatbot's "in Roxas") narrow the set further.
@@ -65,7 +66,16 @@ class EligibilityFilter
             ->leftJoinSub($engagement, 'engagement_totals', 'engagement_totals.restaurant_id', '=', 'restaurants.id')
             ->listed()
             ->inSecondDistrict()
-            ->affordableWith($maxPrice)
+            ->where(fn (Builder $affordable) => $affordable
+                ->affordableWith($maxPrice)
+                ->when($maxPrice !== null, function (Builder $query) use ($profile) {
+                    foreach ($profile->interestPriceCaps as $categoryId => $cap) {
+                        $query->orWhereHas('menuItems', fn (Builder $items) => $items
+                            ->available()
+                            ->where('food_category_id', $categoryId)
+                            ->where('price', '<=', $cap));
+                    }
+                }))
             ->when($filters['municipality'] ?? null, fn (Builder $query, string $municipality) => $query->where('municipality', $municipality))
             ->when($filters['category_ids'] ?? [], fn (Builder $query, array $ids) => $query->where(fn (Builder $match) => $match
                 ->whereHas('categories', fn (Builder $categories) => $categories->whereKey($ids))

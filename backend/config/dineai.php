@@ -200,6 +200,11 @@ return [
         'explain_threshold' => 0.5,
         'min_explained_weight' => 0.03,
         'dish_category_cap' => 3,
+        // Implicit preferences (ImplicitPreferences): the strongest learned food categories
+        // count as preferred categories on Discover.
+        'interest_categories' => 3,
+        'interest_min_strength' => 0.5,
+        'interest_min_events' => 5,
     ],
 
 ];

@@ -49,14 +49,33 @@ function behaviorProfile(): BehaviorProfile
     return app(BehaviorProfileReader::class)->forUser(test()->customer);
 }
 
-test('a restaurant view adds interest to the restaurant, its categories and its municipality', function () {
+test('a restaurant view adds interest to the restaurant, the categories it serves and its municipality', function () {
     behaviorAct(['restaurant_id' => $this->grill->id, 'type' => 'restaurant_view']);
 
+    // Tagged Chicken and Seafood, but every available dish is Chicken.
     $profile = behaviorProfile();
     expect($profile->score(BehaviorDimension::Restaurant, $this->grill->id))->toEqualWithDelta(2.0, 1e-9)
-        ->and($profile->score(BehaviorDimension::Category, ($this->category)('chicken')))->toEqualWithDelta(1.0, 1e-9)
-        ->and($profile->score(BehaviorDimension::Category, ($this->category)('seafood')))->toEqualWithDelta(1.0, 1e-9)
+        ->and($profile->score(BehaviorDimension::Category, ($this->category)('chicken')))->toEqualWithDelta(2.0, 1e-9)
+        ->and($profile->score(BehaviorDimension::Category, ($this->category)('seafood')))->toBe(0.0)
         ->and($profile->score(BehaviorDimension::Municipality, 'gloria'))->toEqualWithDelta(1.0, 1e-9);
+});
+
+test('a restaurant view is shared among categories by its menu, or by its tags without dishes', function () {
+    foreach (['Lobster', 'Crab', 'Shrimp'] as $name) {
+        $this->grill->menuItems()->create(['name' => $name, 'price' => 300, 'is_available' => true, 'food_category_id' => ($this->category)('seafood')]);
+    }
+    $this->grill->menuItems()->create(['name' => 'Hidden', 'price' => 300, 'is_available' => false, 'food_category_id' => ($this->category)('pork')]);
+    $tagged = Restaurant::factory()->create(['municipality' => Municipality::Bansud]);
+    $tagged->categories()->sync([($this->category)('beef'), ($this->category)('pork')]);
+
+    behaviorAct(['restaurant_id' => $this->grill->id, 'type' => 'restaurant_view']);
+    behaviorAct(['restaurant_id' => $tagged->id, 'type' => 'restaurant_view']);
+
+    $profile = behaviorProfile();
+    expect($profile->score(BehaviorDimension::Category, ($this->category)('seafood')))->toEqualWithDelta(1.5, 1e-9)
+        ->and($profile->score(BehaviorDimension::Category, ($this->category)('chicken')))->toEqualWithDelta(0.5, 1e-9)
+        ->and($profile->score(BehaviorDimension::Category, ($this->category)('beef')))->toEqualWithDelta(1.0, 1e-9)
+        ->and($profile->score(BehaviorDimension::Category, ($this->category)('pork')))->toEqualWithDelta(1.0, 1e-9);
 });
 
 test('a dish opened from a recommendation counts more than one opened on the menu', function () {
@@ -120,6 +139,16 @@ test('only the first three searches per category a day count', function () {
     $this->travel(1)->days();
     behaviorSearch('chicken');
     expect(UserBehaviorScore::where('dimension', 'category')->sole()->positive_events)->toBe(4);
+});
+
+test('a misspelled search still teaches its category, but short or distant words never guess', function () {
+    behaviorSearch('seafod');
+    behaviorSearch('chiken inasal');
+    behaviorSearch('seao');
+    behaviorSearch('xyzzyq');
+
+    expect(CustomerInteraction::query()->orderBy('id')->pluck('food_category_id')->all())
+        ->toBe([($this->category)('seafood'), ($this->category)('chicken'), null, null]);
 });
 
 test('a search that names nothing known teaches nothing', function () {

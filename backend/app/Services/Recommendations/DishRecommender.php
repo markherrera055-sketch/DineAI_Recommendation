@@ -14,16 +14,18 @@ use Illuminate\Support\Facades\DB;
  * Step 3b: individual dishes for the customer, picked from the eligible restaurants'
  * available dishes. Content-based, like RecommendationScorer, but per dish.
  *
- * Budget is a hard rule: only dishes priced ≤ the budget's upper limit are considered.
- * When the customer gave any food preference (categories, dish attributes, or categories
- * learned from saved/highly rated restaurants), a dish must fit at least one of them, so
- * a nearby but unrelated dish is never presented as personalized.
+ * Budget is a hard rule: only dishes priced ≤ the budget's upper limit are considered,
+ * except that a dish in one of the customer's interest categories may cost up to the
+ * price of the dishes they opened in it (PreferenceProfile::maxPriceFor()).
+ * When the customer gave any food preference (categories, interest categories, dish
+ * attributes, or categories learned from saved/highly rated restaurants), a dish must fit
+ * at least one of them, so a nearby but unrelated dish is never presented as personalized.
  *
  * DISH MATCH is a weighted average over only the factors the customer gave, each 0–1:
  *
  *  | Factor     | Weight | Score                                                          |
  *  |------------|--------|----------------------------------------------------------------|
- *  | Category   | 45     | 1 when the dish is in a preferred food category                |
+ *  | Category   | 45     | 1 when the dish is in a saved or interest food category        |
  *  | Attributes | 20     | share of the preferred dish attributes this dish has           |
  *  | Location   | 20     | the restaurant's location score (see RecommendationScorer)     |
  *  | History    | 15     | 1 when the dish's category is one the customer saved or rated  |
@@ -79,14 +81,15 @@ class DishRecommender
 
         $clicks = $this->recentClicks($scoredRestaurants->pluck('restaurant.id')->all());
         $highestPopularity = log(1 + max([0, ...array_values($clicks)]));
-        $requiresFoodFit = $profile->categoryIds !== [] || $profile->foodAttributes !== [] || $profile->learnedCategoryIds !== [];
+        $requiresFoodFit = $profile->preferredCategoryIds() !== [] || $profile->foodAttributes !== [] || $profile->learnedCategoryIds !== [];
 
         $entries = [];
         foreach ($scoredRestaurants as $scored) {
             $restaurant = $scored['restaurant'];
 
             foreach ($restaurant->menuItems as $dish) {
-                if ($profile->maxPrice !== null && (float) $dish->price > $profile->maxPrice) {
+                $priceCap = $profile->maxPriceFor($dish->food_category_id === null ? null : (int) $dish->food_category_id);
+                if ($priceCap !== null && (float) $dish->price > $priceCap) {
                     continue;
                 }
 
@@ -140,7 +143,7 @@ class DishRecommender
 
     /**
      * @param  array<string, mixed>  $restaurantScore
-     * @return array{match: int|null, category_match: bool, matched_attributes: list<string>, shares_history: bool, fits_food: bool}
+     * @return array{match: int|null, category_match: bool, interest_match: bool, matched_attributes: list<string>, shares_history: bool, fits_food: bool}
      */
     private function fit(PreferenceProfile $profile, MenuItem $dish, array $restaurantScore): array
     {
@@ -148,8 +151,9 @@ class DishRecommender
         $factors = [];
 
         $categoryMatch = in_array($categoryId, $profile->categoryIds, true);
-        if ($profile->categoryIds !== []) {
-            $factors['category'] = $categoryMatch ? 1.0 : 0.0;
+        $interestMatch = $profile->isInterest($categoryId);
+        if ($profile->preferredCategoryIds() !== []) {
+            $factors['category'] = $categoryMatch || $interestMatch ? 1.0 : 0.0;
         }
 
         $matchedAttributes = array_values(array_intersect($profile->foodAttributes, $dish->food_attributes ?? []));
@@ -169,9 +173,10 @@ class DishRecommender
         return [
             'match' => $this->match($factors),
             'category_match' => $categoryMatch,
+            'interest_match' => $interestMatch,
             'matched_attributes' => $matchedAttributes,
             'shares_history' => $sharesHistory,
-            'fits_food' => $categoryMatch || $matchedAttributes !== [] || $sharesHistory,
+            'fits_food' => $categoryMatch || $interestMatch || $matchedAttributes !== [] || $sharesHistory,
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Services\Recommendations\Evaluation;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\Recommendations\Behavior\BehaviorProfile;
+use App\Services\Recommendations\Behavior\ImplicitPreferences;
 use App\Services\Recommendations\Collaborative\CollaborativeRecommendations;
 use App\Services\Recommendations\Collaborative\CollaborativeRecommender;
 use App\Services\Recommendations\Collaborative\KnnModel;
@@ -52,6 +53,7 @@ class RecommendationEvaluator
         private CollaborativeRecommender $collaborative,
         private Pseudonymizer $pseudonyms,
         private RecommendationClock $clock,
+        private ImplicitPreferences $implicit,
     ) {}
 
     /**
@@ -161,8 +163,9 @@ class RecommendationEvaluator
         $behavior = TimeSplit::behaviorProfile($window->history[$pseudonym] ?? null);
         $events = $window->eventsBefore[$pseudonym] ?? 0;
 
+        // Learned lists also get the implicit preferences, exactly as on Discover.
         $feed = fn (?HybridRanker $hybrid) => $this->lists(
-            $this->engine->feed($profile, $limit + $knownOf('restaurant'), $limit + $knownOf('menu_item'), hybrid: $hybrid),
+            $this->engine->feed($hybrid === null ? $profile : $this->implicit->apply($profile, $hybrid), $limit + $knownOf('restaurant'), $limit + $knownOf('menu_item'), hybrid: $hybrid),
             $known,
             $limit,
         );

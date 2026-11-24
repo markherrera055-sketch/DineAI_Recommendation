@@ -35,6 +35,11 @@ class RecommendationExplainer
             $reasons[] = ['factor' => 'category', 'text' => 'Serves '.self::list($names).' — your preferred '.(count($names) === 1 ? 'category' : 'categories')];
         }
 
+        if (($score['matched_interest_ids'] ?? []) !== []) {
+            $names = array_values(Arr::only($profile->categoryNames, $score['matched_interest_ids']));
+            $reasons[] = ['factor' => 'interest', 'text' => 'Serves '.self::list($names).' — what you’ve been exploring lately'];
+        }
+
         if ($profile->hasBudget() && $score['affordable_count'] > 0) {
             $reasons[] = ['factor' => 'budget', 'text' => $score['affordable_count'] === $score['available_count']
                 ? "Every listed dish fits your {$profile->budgetLabel} budget"
@@ -73,7 +78,7 @@ class RecommendationExplainer
     /**
      * Reasons for one recommended dish (see DishRecommender), most personal first.
      *
-     * @param  array{category_match: bool, matched_attributes: list<string>, shares_history: bool}  $fit
+     * @param  array{category_match: bool, interest_match?: bool, matched_attributes: list<string>, shares_history: bool}  $fit
      * @param  array<string, mixed>  $restaurantScore  RecommendationScorer::score() output for the dish's restaurant
      * @return list<array{factor: string, text: string}>
      */
@@ -86,6 +91,12 @@ class RecommendationExplainer
             $reasons[] = ['factor' => 'category', 'text' => $name ? "{$name} — your preferred category" : 'In your preferred category'];
         }
 
+        $interestName = null;
+        if ($fit['interest_match'] ?? false) {
+            $interestName = $profile->categoryNames[(int) $dish->food_category_id] ?? $dish->category?->name;
+            $reasons[] = ['factor' => 'interest', 'text' => $interestName ? "{$interestName} — what you’ve been exploring lately" : 'Like the dishes you’ve been exploring lately'];
+        }
+
         if ($fit['matched_attributes'] !== []) {
             $labels = array_map(fn (array $attribute) => strtolower($attribute['label']), FoodAttribute::describe($fit['matched_attributes']));
             $reasons[] = ['factor' => 'attributes', 'text' => ucfirst(self::list($labels)).', as you prefer'];
@@ -93,7 +104,9 @@ class RecommendationExplainer
 
         // "Above ₱500" has no price cap, so "fits your budget" would say nothing.
         if ($profile->hasBudget() && $profile->maxPrice !== null) {
-            $reasons[] = ['factor' => 'budget', 'text' => "Fits your {$profile->budgetLabel} budget"];
+            $reasons[] = ['factor' => 'budget', 'text' => (float) $dish->price > $profile->maxPrice
+                ? 'Priced like the '.($interestName ?? 'dishes').' you’ve opened'
+                : "Fits your {$profile->budgetLabel} budget"];
         }
 
         $location = $this->locationReason($profile, $restaurant, $restaurantScore['distance_km']);
@@ -101,7 +114,7 @@ class RecommendationExplainer
             $reasons[] = ['factor' => 'location', 'text' => $location];
         }
 
-        if ($fit['shares_history'] && ! $fit['category_match']) {
+        if ($fit['shares_history'] && ! $fit['category_match'] && ! ($fit['interest_match'] ?? false)) {
             $reasons[] = ['factor' => 'history', 'text' => 'Like the restaurants you saved or rated highly'];
         }
 
@@ -121,7 +134,8 @@ class RecommendationExplainer
     /**
      * Adds the learned-interest and similar-customer reasons (when they helped, see
      * HybridRanker) right after the preferred-category reason, or first without one, so
-     * cards that show only the top reasons still show what personalised the pick.
+     * cards that show only the top reasons still show what personalised the pick. The
+     * learned-interest reason is left out when an interest-category reason already says it.
      *
      * @param  list<array{factor: string, text: string}>  $reasons
      * @return list<array{factor: string, text: string}>
@@ -129,6 +143,9 @@ class RecommendationExplainer
     public function withPersonalReasons(array $reasons, ?HybridScore $score): array
     {
         $personal = $score?->reasons() ?? [];
+        if (in_array('interest', array_column($reasons, 'factor'), true)) {
+            $personal = array_values(array_filter($personal, fn (array $reason) => $reason['factor'] !== 'learned'));
+        }
         if ($personal === []) {
             return $reasons;
         }

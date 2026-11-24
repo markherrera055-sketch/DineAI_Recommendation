@@ -26,7 +26,7 @@ class BehaviorReset
     /**
      * Criteria keys that describe learned behaviour rather than the request itself.
      */
-    public const BEHAVIOR_CRITERIA_KEYS = ['learned_categories', 'behavior', 'collaborative'];
+    public const BEHAVIOR_CRITERIA_KEYS = ['learned_categories', 'interest_categories', 'interest_price_caps', 'behavior', 'collaborative'];
 
     private const CHUNK = 200;
 

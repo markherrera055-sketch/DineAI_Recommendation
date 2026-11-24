@@ -52,7 +52,7 @@ function FilterSelect({ label, options, value, onChange, placeholder, className 
   );
 }
 
-function PreferenceSummary({ preferences }) {
+function PreferenceSummary({ preferences, interests }) {
   if (!preferences) return null;
   const parts = [
     preferences.categories.map((category) => category.name).join(', '),
@@ -67,6 +67,14 @@ function PreferenceSummary({ preferences }) {
       <Link to={PERSONALIZATION_PATH} className="tap-target font-semibold text-forest hover:underline">
         Edit preferences
       </Link>
+      {interests?.length > 0 && (
+        <span className="mt-1 block">
+          And what you’ve been exploring lately: <span className="text-ink">{interests.map((interest) => interest.name).join(' · ')}</span>.{' '}
+          <Link to={LEARNED_PREFERENCES_PATH} className="tap-target font-semibold text-forest hover:underline">
+            See what DineAI learned
+          </Link>
+        </span>
+      )}
     </p>
   );
 }
@@ -76,7 +84,7 @@ function PreferenceSummary({ preferences }) {
  * `meta.personalization` from the API), or that learning is paused and the picks use only
  * the saved preferences, with a link to review, resume or reset.
  */
-function PersonalizationNote({ personalization }) {
+function PersonalizationNote({ personalization, hasInterests }) {
   if (!personalization) return null;
   const { learned_interests_used: learned, collaborative_used: collaborative, learning_paused: paused } = personalization;
 
@@ -92,6 +100,8 @@ function PersonalizationNote({ personalization }) {
   }
 
   if (!learned && !collaborative) return null;
+  // The interests line in PreferenceSummary already links to the learned page.
+  if (hasInterests && !collaborative) return null;
 
   const sources = [learned && 'what you’ve been exploring lately', collaborative && 'customers with similar tastes'].filter(Boolean).join(' and ');
 
@@ -217,8 +227,8 @@ export default function Discover() {
                 {isLocating ? 'Locating…' : data.meta.used_device_location ? 'Using your location' : 'Use my location'}
               </Button>
             </div>
-            <PreferenceSummary preferences={data.preferences} />
-            <PersonalizationNote personalization={data.meta.personalization} />
+            <PreferenceSummary preferences={data.preferences} interests={data.meta.interest_categories} />
+            <PersonalizationNote personalization={data.meta.personalization} hasInterests={data.meta.interest_categories?.length > 0} />
             {data.meta.device_location_ignored && (
               <p className="mt-2 text-[13px] text-tangerine">Your location is outside the 2nd District, so distances use your preferred municipality.</p>
             )}
@@ -252,7 +262,7 @@ export default function Discover() {
           {dishRecommendations.length > 0 && (
             <section className={cn('mt-10 transition-opacity', isLoading && 'opacity-60')}>
               <h2 className="text-2xl font-bold tracking-tight">Dishes picked for you</h2>
-              <p className="mt-1.5 text-[15px] text-muted">Specific dishes within your budget that match your favorite categories and dish preferences.</p>
+              <p className="mt-1.5 text-[15px] text-muted">Specific dishes within your budget that match your favorite categories, what you’ve been exploring lately, and your dish preferences.</p>
               <div className="mt-[22px] grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-4 xl:max-w-[1260px]">
                 {dishRecommendations.map((recommendation) => (
                   <DishRecommendationCard key={recommendation.dish.id} recommendation={recommendation} />
@@ -279,10 +289,11 @@ export default function Discover() {
               Restaurants without ratings are never excluded.
             </p>
             <p className="mt-2">
-              <span className="font-semibold text-ink">Order:</span> as you use DineAI, the interests it learns from your activity can move a
-              pick up, and once there is enough activity across DineAI, so can what customers with similar tastes liked. These only change the
-              order, never the match, your budget or which restaurants qualify, and they never reveal who those customers are. You can review,
-              pause or reset them on{' '}
+              <span className="font-semibold text-ink">What you do counts too:</span> DineAI learns from what you search, open and save. The food
+              categories you’ve been exploring most (up to three, beyond the ones you saved) count as preferred categories, and their dishes can
+              be priced like the ones you opened, even above your saved budget (a bilao or package is usually shared). Learned interests also
+              move picks up, and once there is enough activity across DineAI, so can what customers with similar tastes liked, without ever
+              revealing who those customers are. You can review, pause or reset what DineAI learned on{' '}
               <Link to={LEARNED_PREFERENCES_PATH} className="font-semibold text-forest hover:underline">
                 What DineAI learned
               </Link>

@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
  *
  *  | Factor     | Weight | Score                                                              |
  *  |------------|--------|--------------------------------------------------------------------|
- *  | Category   | 40     | matched preferred categories ÷ min(preferred, 3), capped at 1      |
+ *  | Category   | 40     | matched preferred categories ÷ min(saved, 3), capped at 1          |
  *  | Budget     | 25     | share of available dishes priced ≤ the budget's upper limit        |
  *  | Location   | 20     | 1 in a preferred municipality, else max(0, 1 − km ÷ 40) from the   |
  *  |            |        | nearest preferred one                                              |
@@ -25,6 +25,12 @@ use Illuminate\Support\Collection;
  *  |            |        | rated 4★+ (only when such history exists)                          |
  *
  *  match = round(100 × Σ(weight × score) ÷ Σ(weight of the factors given))
+ *
+ * Preferred categories are the saved ones plus, on Discover, the customer's interest
+ * categories (see ImplicitPreferences); the divisor stays the number of saved categories
+ * (or of interest categories when none are saved), so a restaurant matching only saved
+ * categories scores exactly as without interests, and each interest category it serves
+ * counts like one more saved category.
  *
  * A restaurant's categories are its own tags plus the categories of its available dishes.
  * Distance is measured from the device location when shared, otherwise from the town
@@ -69,6 +75,7 @@ class RecommendationScorer
      *     match: int|null,
      *     rating_quality: float,
      *     matched_category_ids: list<int>,
+     *     matched_interest_ids: list<int>,
      *     category_ids: list<int>,
      *     affordable_count: int,
      *     available_count: int,
@@ -85,8 +92,14 @@ class RecommendationScorer
         $factors = [];
 
         $matchedCategoryIds = array_values(array_intersect($profile->categoryIds, $restaurantCategoryIds));
-        if ($profile->categoryIds !== []) {
-            $factors['category'] = min(1, count($matchedCategoryIds) / min(count($profile->categoryIds), self::CATEGORY_SATURATION));
+        $matchedInterestIds = array_values(array_filter(
+            array_intersect($profile->interestCategoryIds, $restaurantCategoryIds),
+            fn (int $id) => $profile->isInterest($id),
+        ));
+        $preferredCount = count($profile->categoryIds) ?: count($profile->interestCategoryIds);
+        if ($preferredCount > 0) {
+            $matches = count($matchedCategoryIds) + count($matchedInterestIds);
+            $factors['category'] = min(1, $matches / min($preferredCount, self::CATEGORY_SATURATION));
         }
 
         if ($profile->hasBudget()) {
@@ -118,6 +131,7 @@ class RecommendationScorer
             'match' => $this->match($factors),
             'rating_quality' => $this->ratingQuality($restaurant),
             'matched_category_ids' => $matchedCategoryIds,
+            'matched_interest_ids' => $matchedInterestIds,
             'category_ids' => $restaurantCategoryIds,
             'affordable_count' => $affordable->count(),
             'available_count' => $dishes->count(),
@@ -148,7 +162,8 @@ class RecommendationScorer
     }
 
     /**
-     * Dishes the budget allows, best fit first: preferred category, then preferred
+     * Dishes the budget allows (an interest category's dishes up to its price cap, see
+     * PreferenceProfile::maxPriceFor()), best fit first: preferred category, then preferred
      * attributes, then most clicked recently, then cheapest.
      *
      * @param  Collection<int, MenuItem>  $dishes
@@ -156,7 +171,8 @@ class RecommendationScorer
      */
     public function rankDishes(PreferenceProfile $profile, Collection $dishes): Collection
     {
-        return $this->affordableDishes($profile, $dishes)
+        return $dishes
+            ->filter(fn (MenuItem $dish) => $this->allowsPrice($profile, $dish))
             ->sortBy([
                 fn (MenuItem $a, MenuItem $b) => $this->dishFit($profile, $b) <=> $this->dishFit($profile, $a),
                 fn (MenuItem $a, MenuItem $b) => (int) $b->recent_clicks <=> (int) $a->recent_clicks,
@@ -176,9 +192,19 @@ class RecommendationScorer
             : $dishes->filter(fn (MenuItem $dish) => (float) $dish->price <= $profile->maxPrice)->values();
     }
 
+    /**
+     * Whether a dish's price is within what the customer pays for its category.
+     */
+    public function allowsPrice(PreferenceProfile $profile, MenuItem $dish): bool
+    {
+        $cap = $profile->maxPriceFor($dish->food_category_id === null ? null : (int) $dish->food_category_id);
+
+        return $cap === null || (float) $dish->price <= $cap;
+    }
+
     private function dishFit(PreferenceProfile $profile, MenuItem $dish): int
     {
-        $categoryFit = in_array($dish->food_category_id, $profile->categoryIds, true) ? 2 : 0;
+        $categoryFit = in_array((int) $dish->food_category_id, $profile->preferredCategoryIds(), true) ? 2 : 0;
         $attributeFit = count(array_intersect($profile->foodAttributes, $dish->food_attributes ?? []));
 
         return $categoryFit + $attributeFit;

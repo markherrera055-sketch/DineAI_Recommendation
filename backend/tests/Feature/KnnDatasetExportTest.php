@@ -70,7 +70,8 @@ test('the export holds pseudonymised profile contributions exactly as Laravel co
     expect($manifest['format'])->toBe('dineai-knn-dataset')
         ->and($manifest['synthetic'])->toBeTrue()
         ->and($manifest['pseudonym_key_id'])->toBe($pseudonyms->keyId())
-        ->and($manifest['counts'])->toBe(['customers' => 1, 'events' => 2, 'contributions' => 8, 'skipped_events' => 1])
+        // The view credits only Chicken: the restaurant's one dish is Chicken, though it is also tagged Seafood.
+        ->and($manifest['counts'])->toBe(['customers' => 1, 'events' => 2, 'contributions' => 7, 'skipped_events' => 1])
         ->and($manifest['settings']['half_life_days'])->toBe(30.0)
         ->and($manifest['settings']['min_score'])->toBe(0.05);
     foreach ($manifest['files'] as $name => $info) {

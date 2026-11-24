@@ -30,8 +30,12 @@ use Illuminate\Support\Facades\DB;
  *
  * 2. Where it goes, for weight w:
  *  - a dish event: the dish +w, its food category +w, its restaurant +w × spread.restaurant;
- *  - a restaurant event: the restaurant +w, each of its food categories +w ÷ (number of
- *    categories), so tagging many categories doesn't multiply interest;
+ *  - a restaurant event: the restaurant +w, and w shared among the food categories of its
+ *    available dishes in proportion to how many dishes each has (a menu of 6 bilao and 2
+ *    silog dishes gives bilao 6/8 of w), because that is what the customer looked at.
+ *    Restaurants tag many categories they barely serve, so the tags are only used, w split
+ *    equally, when the restaurant has no categorised available dish. Either way the shares
+ *    add up to w, so a long menu or many tags doesn't multiply interest;
  *  - any restaurant or dish event: its municipality +w × spread.municipality;
  *  - a search: the resolved category +w and/or municipality +w; unresolved searches teach
  *    nothing. Only the first `search_daily_cap` searches per subject per day count;
@@ -86,9 +90,8 @@ class BehaviorSignals
             $add(BehaviorDimension::Restaurant, $event->restaurant_id, $weight * $this->settings->restaurantSpread);
         } elseif ($event->restaurant_id !== null) {
             $add(BehaviorDimension::Restaurant, $event->restaurant_id, $weight);
-            $categories = $this->restaurantCategories((int) $event->restaurant_id);
-            foreach ($categories as $categoryId) {
-                $add(BehaviorDimension::Category, $categoryId, $weight / count($categories));
+            foreach ($this->restaurantCategoryShares((int) $event->restaurant_id) as $categoryId => $share) {
+                $add(BehaviorDimension::Category, $categoryId, $weight * $share);
             }
         }
 
@@ -141,15 +144,37 @@ class BehaviorSignals
     }
 
     /**
-     * @return list<int>
+     * Each food category's share of the restaurant (adds up to 1): by its available dishes,
+     * or equally among its tags when it has no categorised available dish.
+     *
+     * @return array<int, float> category id => share
      */
-    private function restaurantCategories(int $restaurantId): array
+    private function restaurantCategoryShares(int $restaurantId): array
     {
-        return DB::table('food_category_restaurant')
+        $dishes = DB::table('menu_items')
+            ->where('restaurant_id', $restaurantId)
+            ->where('is_available', true)
+            ->whereNull('deleted_at')
+            ->whereNotNull('food_category_id')
+            ->groupBy('food_category_id')
+            ->orderBy('food_category_id')
+            ->selectRaw('food_category_id, count(*) as dishes')
+            ->pluck('dishes', 'food_category_id')
+            ->map(fn ($count) => (int) $count);
+
+        if ($dishes->sum() > 0) {
+            $total = $dishes->sum();
+
+            return $dishes->mapWithKeys(fn (int $count, $categoryId) => [(int) $categoryId => $count / $total])->all();
+        }
+
+        $tags = DB::table('food_category_restaurant')
             ->where('restaurant_id', $restaurantId)
             ->orderBy('food_category_id')
             ->pluck('food_category_id')
             ->map(fn ($id) => (int) $id)
             ->all();
+
+        return $tags === [] ? [] : array_fill_keys($tags, 1 / count($tags));
     }
 }
